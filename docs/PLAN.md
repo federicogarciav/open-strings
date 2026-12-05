@@ -709,7 +709,7 @@ Status: shipped · Read: section 11
 - [x] A commit with a lint error is blocked by pre-commit
 
 #### F0.4 CI/CD to GitHub Pages
-Status: in progress · Read: section 11 (CI)
+Status: shipped · Read: section 11 (CI)
 
 **Tasks**
 - [x] `ci-deploy.yml`: check, build, e2e, lhci, deploy (gated), Playwright report artifact on failure
@@ -719,11 +719,11 @@ Status: in progress · Read: section 11 (CI)
 - [x] Note in README: Pages source = GitHub Actions
 
 **Tests**
-- [ ] CI: a pushed commit runs every job; deploy runs only after all pass
+- [x] CI: a pushed commit runs every job; deploy runs only after all pass
 
 **Done when**
-- [ ] App is live at `https://<user>.github.io/open-strings/` and a hash route survives refresh
-- [ ] A deliberately failing test blocks deploy (then reverted)
+- [x] App is live at `https://<user>.github.io/open-strings/` and a hash route survives refresh
+- [x] A deliberately failing test blocks deploy (then reverted)
 
 ---
 
