@@ -352,12 +352,13 @@ describe('git hooks (lefthook.yml)', { timeout }, () => {
   };
   const commits = (dir: string) => git(dir, 'rev-list', '--all', '--count').output.trim();
 
-  const withoutGitleaks = () => {
+  // The environment with every PATH folder that holds one of these programs taken out.
+  const pathWithout = (...programs: string[]) => {
     const env = cleanEnv();
     for (const key of Object.keys(env).filter((k) => k.toUpperCase() === 'PATH')) {
       env[key] = (env[key] ?? '')
         .split(delimiter)
-        .filter((d) => !['gitleaks', 'gitleaks.exe'].some((exe) => existsSync(join(d, exe))))
+        .filter((d) => !programs.some((exe) => existsSync(join(d, exe))))
         .join(delimiter);
     }
     return env;
@@ -451,7 +452,11 @@ describe('git hooks (lefthook.yml)', { timeout }, () => {
     writeFileSync(hook, script);
     unlinkSync(join(dir, 'node_modules'));
     stage(dir, 'notes.txt', 'nothing secret\n');
-    const { status, output } = git(dir, 'commit', '-m', 'unchecked');
+    // `npm run` puts node_modules/.bin on PATH, and on Linux the hook would find lefthook there.
+    const { status, output } = run('git', ['commit', '-m', 'unchecked'], {
+      cwd: dir,
+      env: pathWithout('lefthook', 'lefthook.exe', 'lefthook.bat'),
+    });
     expect(output).toContain("Can't find lefthook");
     expect(status).not.toBe(0);
     expect(commits(dir)).toBe('0');
@@ -464,7 +469,7 @@ describe('git hooks (lefthook.yml)', { timeout }, () => {
     stage(dir, 'notes.txt', 'nothing secret either\n');
     const { status, output } = run(process.execPath, [lefthook, 'run', hook], {
       cwd: dir,
-      env: withoutGitleaks(),
+      env: pathWithout('gitleaks', 'gitleaks.exe'),
     });
     expect(output).toContain('winget install Gitleaks.Gitleaks');
     expect(status).not.toBe(0);
