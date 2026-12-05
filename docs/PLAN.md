@@ -709,14 +709,14 @@ Status: shipped · Read: section 11
 - [x] A commit with a lint error is blocked by pre-commit
 
 #### F0.4 CI/CD to GitHub Pages
-Status: todo · Read: section 11 (CI)
+Status: in progress · Read: section 11 (CI)
 
 **Tasks**
-- [ ] `ci-deploy.yml`: check, build, e2e, lhci, deploy (gated), Playwright report artifact on failure
-- [ ] `mutation.yml`: weekly + manual
-- [ ] `secrets` job (gitleaks-action, full history); deploy needs it
+- [x] `ci-deploy.yml`: check, build, e2e, lhci, deploy (gated), Playwright report artifact on failure
+- [x] `mutation.yml`: weekly + manual
+- [x] `secrets` job (gitleaks-action, full history); deploy needs it
 - [ ] **You:** enable GitHub secret scanning + push protection (repo Settings > Advanced Security)
-- [ ] Note in README: Pages source = GitHub Actions
+- [x] Note in README: Pages source = GitHub Actions
 
 **Tests**
 - [ ] CI: a pushed commit runs every job; deploy runs only after all pass
