@@ -13,6 +13,7 @@ Phone-first PWA to learn guitar theory and the fretboard. Plan and source of tru
 - Mobile first: 390x844 portrait and 844x390 landscape. Min tap target 44 px.
 - Design tokens and degree colors from docs/PLAN.md section 7. No raw hex values outside the tokens file.
 - Right-handed fretboard: nut left, high e on top, string 1 = high e.
+- Run the `humanizer` skill (`.claude/skills/humanizer`) on anything written for Federico to read before he sees it: replies and reports, docs and `docs/PLAN.md` text, commit messages, lesson content. It changes prose only, never code, commands, paths or data.
 - Don't add dependencies the plan doesn't name without saying why.
 - No secrets or real personal data anywhere (code, tests, content, fixtures, commits). Use `user@example.com`-style placeholders and `import.meta.env` for config. Never read or write `.env*`, keys or `secrets/`. `secret-guard.mjs` blocks this; don't work around it, ask Federico.
 

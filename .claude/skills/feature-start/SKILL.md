@@ -82,6 +82,7 @@ Read your own `git diff` and check:
   - the coverage on the touched modules
   - the **You:** boxes waiting for Federico
   - anything deferred or worth doing next
+- Run the `humanizer` skill on the report (and on any prose you added to `docs/PLAN.md`) before posting it.
 - End with: "Ready for `/ship-commit`."
 
 ## If you are truly blocked

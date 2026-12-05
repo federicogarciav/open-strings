@@ -575,6 +575,7 @@ lefthook.yml
 .claude/settings.json              hooks (below)
 .claude/skills/feature-start/SKILL.md
 .claude/skills/ship-commit/SKILL.md
+.claude/skills/humanizer/SKILL.md  removes AI writing patterns from anything Federico reads
 .claude/agents/spec-reviewer.md    does the diff meet the plan boxes?
 .claude/agents/bug-hunter.md       correctness, edge cases, tuning/offline/rotation bugs
 .claude/agents/test-auditor.md     test quality and tampering
@@ -1480,6 +1481,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 |---|---|---|---|
 | 2026-12-05 | F0.3, F0.4, section 11 | Added secret-guard hook, deny rules for secret files, required gitleaks (pre-commit + pre-push), CI secret scan, GitHub push protection; bash-guard falls back to Node when jq is missing | Federico asked for guards against secret and PII leakage |
 | 2026-12-05 | F0.1 | TypeScript pinned to 6.0.x instead of latest (7.0.2); Node upgraded to current LTS | typescript-eslint requires TypeScript < 6.1; react-router 8 requires Node >= 22.22 |
+| 2026-12-05 | Section 11, CLAUDE.md, both skills | Added the `humanizer` skill; Claude runs it on every report, doc, plan text, commit message and lesson it writes for Federico | Federico asked for it |
 | 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
 
 ---

@@ -105,3 +105,5 @@ Keep it under 15 lines and cover:
 - the **You:** boxes still open
 - the live URL
 - the next ID in the plan
+
+Run the `humanizer` skill on the report and the commit messages before posting or committing.
