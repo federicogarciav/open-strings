@@ -695,7 +695,7 @@ Status: shipped · Read: section 11
 - [x] `.claude/state/` in `.gitignore`
 - [x] Install Lefthook (`npx lefthook install`); gitleaks runs in pre-commit and pre-push and is required (hook fails with an install hint if missing)
 - [x] `secret-guard.mjs` PreToolUse hook and `permissions.deny` rules for secret files in `.claude/settings.json`
-- [ ] **You:** install gitleaks (`winget install Gitleaks.Gitleaks`)
+- [x] **You:** install gitleaks (`winget install Gitleaks.Gitleaks`)
 
 **Tests**
 - [x] script: with `.claude/state/current-feature` = `F0.3` and one open box, `scripts/claude/feature-gate.sh < /dev/null` exits 2 and lists the box; with all ticked it exits 0
@@ -715,7 +715,7 @@ Status: shipped · Read: section 11 (CI)
 - [x] `ci-deploy.yml`: check, build, e2e, lhci, deploy (gated), Playwright report artifact on failure
 - [x] `mutation.yml`: weekly + manual
 - [x] `secrets` job (gitleaks-action, full history); deploy needs it
-- [ ] **You:** enable GitHub secret scanning + push protection (repo Settings > Advanced Security)
+- [x] **You:** enable GitHub secret scanning + push protection (repo Settings > Advanced Security)
 - [x] Note in README: Pages source = GitHub Actions
 
 **Tests**
