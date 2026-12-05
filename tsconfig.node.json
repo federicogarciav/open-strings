@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": [
+    "vite.config.ts",
+    "vitest.mutation.config.ts",
+    "playwright.config.ts",
+    "scripts",
+    "e2e"
+  ]
+}

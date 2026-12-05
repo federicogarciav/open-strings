@@ -1,0 +1,5 @@
+# LF everywhere (Prettier expects it; core.autocrlf would check out CRLF on Windows)
+* text=auto eol=lf
+# Keep shell scripts LF so the Claude hooks run in Git Bash on Windows
+*.sh text eol=lf
+*.mp3 binary

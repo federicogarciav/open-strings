@@ -1,0 +1,6 @@
+/* Design tokens (docs/PLAN.md section 7). The only file allowed to contain raw hex values. */
+:root {
+  color-scheme: dark;
+  --bg: #0e0f13;
+  --text: #ecedee;
+}

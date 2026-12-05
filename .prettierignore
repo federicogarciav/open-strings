@@ -1,0 +1,14 @@
+# Hand-written docs and the Claude kit: don't let the format hook rewrite them
+docs/
+.claude/
+CLAUDE.md
+
+# Generated
+package-lock.json
+dist/
+coverage/
+reports/
+playwright-report/
+test-results/
+.stryker-tmp/
+.lighthouseci/
