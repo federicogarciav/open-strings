@@ -102,13 +102,13 @@ public/samples/guitar-electric/*.mp3
 
 ```ts
 // ---------- theory ----------
-type PitchClass = 'C'|'C#'|'Db'|'D'|'D#'|'Eb'|'E'|'F'|'F#'|'Gb'|'G'|'G#'|'Ab'|'A'|'A#'|'Bb'|'B'; // spelled
+type PitchClass = `${'C'|'D'|'E'|'F'|'G'|'A'|'B'}${''|'#'|'b'|'##'|'bb'}`; // spelled, e.g. F#, Bb, E#, F##
 type Note = { pc: PitchClass; octave: number };            // e.g. E2
 type Tuning = { id: 'standard'|'dropD'|'facgce'; name: string; strings: Note[] }; // index 0 = low string
 type FretPos = { string: number; fret: number };            // string 1 = high e (guitar convention), 6 = low
 type ScaleId = 'major'|'naturalMinor'|'minorPent'|'majorPent'|'blues'|'harmonicMinor'
              |'dorian'|'phrygian'|'lydian'|'mixolydian'|'locrian';
-type ChordQuality = '5'|'maj'|'min'|'dim'|'aug'|'sus2'|'sus4'|'maj7'|'min7'|'7'|'add9';
+type ChordQuality = '5'|'maj'|'min'|'dim'|'aug'|'sus2'|'sus4'|'maj7'|'min7'|'7'|'add9'|'m7b5';
 
 // ---------- content ----------
 type Unit   = { id: string; order: number; title: string; summary: string; color: string; lessonIds: string[] };
@@ -732,86 +732,86 @@ Status: shipped · Read: section 11 (CI)
 Pure TS in `src/theory`, no React. Wrap `tonal` for spelling; our own code for guitar logic.
 
 #### F1.1 Notes and pitch
-Status: todo · Read: section 4
+Status: shipped · Read: section 4
 
 **Tasks**
-- [ ] `Note`/`PitchClass` types, parse/format (`"F#3"`), midi number, transpose, pitch-class compare, enharmonic equivalence
-- [ ] Spelling helper: choose sharps/flats by key context or `accidentals` setting
+- [x] `Note`/`PitchClass` types, parse/format (`"F#3"`), midi number, transpose, pitch-class compare, enharmonic equivalence
+- [x] Spelling helper: choose sharps/flats by key context or `accidentals` setting
 
 **Tests**
-- [ ] unit: table tests for parse/format, midi of E2/A4/C6, enharmonics (C#=Db, E#=F)
-- [ ] prop: transpose round-trip; transpose(12) keeps pitch class
+- [x] unit: table tests for parse/format, midi of E2/A4/C6, enharmonics (C#=Db, E#=F)
+- [x] prop: transpose round-trip; transpose(12) keeps pitch class
 
 **Done when**
-- [ ] 95% coverage on the module, mutation score >= 75%
+- [x] 95% coverage on the module, mutation score >= 75%
 
 #### F1.2 Intervals
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Interval names m2 to P8 (plus tritone), semitones, quality, `intervalBetween(a, b)`, `transposeBy(note, interval)`, inversion
+- [x] Interval names m2 to P8 (plus tritone), semitones, quality, `intervalBetween(a, b)`, `transposeBy(note, interval)`, inversion
 
 **Tests**
-- [ ] unit: all 13 intervals from C and from F#; spelling (C to E is M3, C to Fb is d4)
-- [ ] prop: inversion twice = identity; interval + inversion = 12
+- [x] unit: all 13 intervals from C and from F#; spelling (C to E is M3, C to Fb is d4)
+- [x] prop: inversion twice = identity; interval + inversion = 12
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 #### F1.3 Scales and degrees
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] All `ScaleId`s from section 4 with formulas; `scaleNotes(root, id)`, `degreeOf(note, root, id)`, degree labels (1, b3, #4...)
+- [x] All `ScaleId`s from section 4 with formulas; `scaleNotes(root, id)`, `degreeOf(note, root, id)`, degree labels (1, b3, #4...)
 
 **Tests**
-- [ ] unit: C, G, D, F, Bb major spelled correctly (Bb never A#); A minor, E phrygian, A harmonic minor
-- [ ] prop: 7-note scales have 7 distinct letters; no mixed sharps/flats in major/minor
+- [x] unit: C, G, D, F, Bb major spelled correctly (Bb never A#); A minor, E phrygian, A harmonic minor
+- [x] prop: 7-note scales have 7 distinct letters; no mixed sharps/flats in major/minor
 
 **Done when**
-- [ ] Every scale for all 12 roots matches tonal's output (generated table test)
+- [x] Every scale for all 12 roots matches tonal's output (generated table test)
 
 #### F1.4 Chords and keys
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Chord qualities from section 4; `chordNotes(root, quality)`
-- [ ] Keys: diatonic triads + 7ths, roman numerals, key signature (count + accidentals), relative major/minor, circle of fifths order, borrowed bVI/bVII
+- [x] Chord qualities from section 4; `chordNotes(root, quality)`
+- [x] Keys: diatonic triads + 7ths, roman numerals, key signature (count + accidentals), relative major/minor, circle of fifths order, borrowed bVI/bVII
 
 **Tests**
-- [ ] unit: diatonic chords for all 12 major and minor keys (generated table), numerals, signatures
-- [ ] prop: every diatonic triad's notes are in the key's scale
+- [x] unit: diatonic chords for all 12 major and minor keys (generated table), numerals, signatures
+- [x] prop: every diatonic triad's notes are in the key's scale
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 #### F1.5 Tunings and fret math
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Tunings: standard E2 A2 D3 G3 B3 E4, dropD D2 A2 D3 G3 B3 E4, facgce F2 A2 C3 G3 C4 E4 (string 6 = lowest, string 1 = highest)
-- [ ] `noteAt(tuning, {string, fret})`, `positionsOf(pc, tuning, [from, to])`, `octavePositions`
+- [x] Tunings: standard E2 A2 D3 G3 B3 E4, dropD D2 A2 D3 G3 B3 E4, facgce F2 A2 C3 G3 C4 E4 (string 6 = lowest, string 1 = highest)
+- [x] `noteAt(tuning, {string, fret})`, `positionsOf(pc, tuning, [from, to])`, `octavePositions`
 
 **Tests**
-- [ ] unit: `positionsOf('C', standard, [0,12])` = s6f8, s5f3, s4f10, s3f5, s2f1, s1f8; same idea for dropD and FACGCE
-- [ ] prop: `noteAt(t, p).pc` equals the searched pc for every result, every tuning
+- [x] unit: `positionsOf('C', standard, [0,12])` = s6f8, s5f3, s4f10, s3f5, s2f1, s1f8; same idea for dropD and FACGCE
+- [x] prop: `noteAt(t, p).pc` equals the searched pc for every result, every tuning
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 #### F1.6 Shapes
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Computed (not hardcoded) shapes: 5 pentatonic boxes, major/minor scale shapes rooted on strings 6 and 5, 3-notes-per-string areas, power chord, octave, interval shapes
-- [ ] Works in any tuning (FACGCE shapes differ; that's expected)
+- [x] Computed (not hardcoded) shapes: 5 pentatonic boxes, major/minor scale shapes rooted on strings 6 and 5, 3-notes-per-string areas, power chord, octave, interval shapes
+- [x] Works in any tuning (FACGCE shapes differ; that's expected)
 
 **Tests**
-- [ ] unit: standard-tuning box 1 of A minor pent = known positions; each box spans <= 5 frets
-- [ ] prop: every shape note belongs to the scale; the 5 boxes together cover every scale note in frets 0 to 15
+- [x] unit: standard-tuning box 1 of A minor pent = known positions; each box spans <= 5 frets
+- [x] prop: every shape note belongs to the scale; the 5 boxes together cover every scale note in frets 0 to 15
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 ---
 
@@ -1481,6 +1481,8 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 |---|---|---|---|
 | 2026-12-05 | F0.3, F0.4, section 11 | Added secret-guard hook, deny rules for secret files, required gitleaks (pre-commit + pre-push), CI secret scan, GitHub push protection; bash-guard falls back to Node when jq is missing | Federico asked for guards against secret and PII leakage |
 | 2026-12-05 | F0.1 | TypeScript pinned to 6.0.x instead of latest (7.0.2); Node upgraded to current LTS | typescript-eslint requires TypeScript < 6.1; react-router 8 requires Node >= 22.22 |
+| 2026-12-05 | Section 4, F1.1 | `PitchClass` is any letter with up to two sharps or flats, not just the 17 everyday names | Correct spelling needs E#, Fb, B#, Cb and F## (G# harmonic minor) |
+| 2026-12-05 | Section 4, F1.4 | `ChordQuality` gains `m7b5` | The diatonic 7th chords need it (vii in major, ii in minor) |
 | 2026-12-05 | Section 11, CLAUDE.md, both skills | Added the `humanizer` skill; Claude runs it on every report, doc, plan text, commit message and lesson it writes for Federico | Federico asked for it |
 | 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
 

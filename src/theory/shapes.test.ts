@@ -1,0 +1,369 @@
+import { describe, expect, it } from 'vitest';
+import { formatNote, parseNote } from './notes';
+import {
+  fretSpan,
+  intervalShapes,
+  octaveShape,
+  pentatonicBox,
+  pentatonicBoxes,
+  powerChordShape,
+  scaleShape,
+  threeNotesPerString,
+  type ShapeNote,
+} from './shapes';
+import { TUNINGS } from './tunings';
+import type { PitchClass, Tuning } from './types';
+
+const { standard, dropD, facgce } = TUNINGS;
+const frets = (shape: ShapeNote[]) => shape.map((n) => `s${n.string}f${n.fret}`);
+// Frets per string, string 6 first, for compact shape tables.
+const byString = (shape: ShapeNote[]) =>
+  [6, 5, 4, 3, 2, 1].map((s) => shape.filter((n) => n.string === s).map((n) => n.fret));
+
+const ROOTS: PitchClass[] = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+describe('pentatonic boxes', () => {
+  it('box 1 of A minor pentatonic in standard tuning', () => {
+    const box = pentatonicBox('A', 'minorPent', 1, standard);
+    expect(frets(box)).toEqual([
+      's6f5',
+      's6f8',
+      's5f5',
+      's5f7',
+      's4f5',
+      's4f7',
+      's3f5',
+      's3f7',
+      's2f5',
+      's2f8',
+      's1f5',
+      's1f8',
+    ]);
+    expect(box.map((n) => formatNote(n.note))).toEqual([
+      'A2',
+      'C3',
+      'D3',
+      'E3',
+      'G3',
+      'A3',
+      'C4',
+      'D4',
+      'E4',
+      'G4',
+      'A4',
+      'C5',
+    ]);
+    expect(box.map((n) => n.label)).toEqual([
+      '1',
+      'b3',
+      '4',
+      '5',
+      'b7',
+      '1',
+      'b3',
+      '4',
+      '5',
+      'b7',
+      '1',
+      'b3',
+    ]);
+  });
+
+  it.each([
+    [
+      2,
+      [
+        [8, 10],
+        [7, 10],
+        [7, 10],
+        [7, 9],
+        [8, 10],
+        [8, 10],
+      ],
+    ],
+    [
+      3,
+      [
+        [10, 12],
+        [10, 12],
+        [10, 12],
+        [9, 12],
+        [10, 13],
+        [10, 12],
+      ],
+    ],
+    [
+      4,
+      [
+        [0, 3],
+        [0, 3],
+        [0, 2],
+        [0, 2],
+        [1, 3],
+        [0, 3],
+      ],
+    ],
+    [
+      5,
+      [
+        [3, 5],
+        [3, 5],
+        [2, 5],
+        [2, 5],
+        [3, 5],
+        [3, 5],
+      ],
+    ],
+  ] as const)('box %i of A minor pentatonic', (n, expected) => {
+    expect(byString(pentatonicBox('A', 'minorPent', n, standard))).toEqual(expected);
+  });
+
+  it('moves a box up to the first place at or above minFret', () => {
+    expect(byString(pentatonicBox('A', 'minorPent', 4, standard, 5))[0]).toEqual([12, 15]);
+    expect(byString(pentatonicBox('A', 'minorPent', 1, standard, 6))[0]).toEqual([17, 20]);
+  });
+
+  it('box 1 of a major pentatonic starts on its root', () => {
+    const box = pentatonicBox('C', 'majorPent', 1, standard);
+    expect(byString(box)[0]).toEqual([8, 10]);
+    expect(box[0]?.label).toBe('1');
+    expect(box.map((n) => n.label)).toContain('6');
+  });
+
+  it.each(ROOTS.flatMap((r) => [1, 2, 3, 4, 5].map((b) => [r, b] as const)))(
+    '%s minor and major box %i span at most 5 frets in standard tuning',
+    (root, box) => {
+      expect(fretSpan(pentatonicBox(root, 'minorPent', box, standard))).toBeLessThanOrEqual(5);
+      expect(fretSpan(pentatonicBox(root, 'majorPent', box, standard))).toBeLessThanOrEqual(5);
+    },
+  );
+
+  it('lists every box overlapping a fret range, in neck order', () => {
+    const boxes = pentatonicBoxes('A', 'minorPent', standard, [0, 15]);
+    expect(boxes.map((b) => b.box)).toEqual([3, 4, 5, 1, 2, 3, 4, 5]);
+    expect(boxes.map((b) => b.complete)).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(byString(boxes[0]?.positions ?? [])).toEqual([[0], [0], [0], [0], [1], [0]]);
+    for (const b of boxes) {
+      for (const n of b.positions) {
+        expect(n.fret).toBeGreaterThanOrEqual(0);
+        expect(n.fret).toBeLessThanOrEqual(15);
+      }
+    }
+  });
+
+  it('refuses a box number outside 1..5', () => {
+    expect(() => pentatonicBox('A', 'minorPent', 0, standard)).toThrow(RangeError);
+    expect(() => pentatonicBox('A', 'minorPent', 6, standard)).toThrow(RangeError);
+  });
+});
+
+describe('scale shapes rooted on strings 6 and 5', () => {
+  it('G major, root on string 6', () => {
+    expect(byString(scaleShape('G', 'major', 6, standard))).toEqual([
+      [2, 3, 5],
+      [2, 3, 5],
+      [2, 4, 5],
+      [2, 4, 5],
+      [3, 5],
+      [2, 3, 5],
+    ]);
+  });
+
+  it('A minor, root on string 6', () => {
+    expect(byString(scaleShape('A', 'naturalMinor', 6, standard))).toEqual([
+      [5, 7, 8],
+      [5, 7, 8],
+      [5, 7],
+      [4, 5, 7],
+      [5, 6, 8],
+      [5, 7, 8],
+    ]);
+  });
+
+  it('C major, root on string 5', () => {
+    const shape = scaleShape('C', 'major', 5, standard);
+    expect(byString(shape)).toEqual([
+      [3, 5],
+      [2, 3, 5],
+      [2, 3, 5],
+      [2, 4, 5],
+      [3, 5, 6],
+      [3, 5],
+    ]);
+    expect(shape.find((n) => n.string === 5 && n.fret === 3)?.label).toBe('1');
+  });
+
+  it('an open-position root keeps the window on the neck', () => {
+    const shape = scaleShape('E', 'major', 6, standard);
+    expect(Math.min(...shape.map((n) => n.fret))).toBe(0);
+    expect(fretSpan(shape)).toBeLessThanOrEqual(5);
+  });
+
+  it('respects minFret', () => {
+    const shape = scaleShape('G', 'major', 6, standard, 10);
+    expect(byString(shape)[0]).toEqual([14, 15, 17]);
+  });
+
+  it('works in drop D', () => {
+    // The root on string 6 moves up two frets (G is fret 5 on low D), and the window moves with it.
+    expect(byString(scaleShape('G', 'major', 6, dropD))).toEqual([
+      [4, 5, 7],
+      [5, 7],
+      [4, 5, 7],
+      [4, 5, 7],
+      [5, 7, 8],
+      [5, 7, 8],
+    ]);
+  });
+});
+
+describe('3 notes per string', () => {
+  it('G major from the root', () => {
+    expect(byString(threeNotesPerString('G', 'major', 1, standard))).toEqual([
+      [3, 5, 7],
+      [3, 5, 7],
+      [4, 5, 7],
+      [4, 5, 7],
+      [5, 7, 8],
+      [5, 7, 8],
+    ]);
+  });
+
+  it('starts on the given degree', () => {
+    const shape = threeNotesPerString('G', 'major', 2, standard);
+    expect(byString(shape)[0]).toEqual([5, 7, 8]);
+    expect(shape[0]?.label).toBe('2');
+    expect(shape).toHaveLength(18);
+  });
+
+  it('refuses a degree the scale does not have', () => {
+    expect(() => threeNotesPerString('G', 'major', 8, standard)).toThrow(RangeError);
+    expect(() => threeNotesPerString('G', 'major', 0, standard)).toThrow(RangeError);
+  });
+});
+
+describe('power chords and octaves', () => {
+  it('power chord rooted on string 6 and 5', () => {
+    expect(frets(powerChordShape('G', 6, standard))).toEqual(['s6f3', 's5f5', 's4f5']);
+    expect(frets(powerChordShape('C', 5, standard))).toEqual(['s5f3', 's4f5', 's3f5']);
+    expect(powerChordShape('G', 6, standard).map((n) => n.label)).toEqual(['1', '5', '1']);
+    expect(powerChordShape('G', 6, standard).map((n) => formatNote(n.note))).toEqual([
+      'G2',
+      'D3',
+      'G3',
+    ]);
+  });
+
+  it('power chord without the octave, and rooted on string 4 across the B string', () => {
+    expect(frets(powerChordShape('G', 6, standard, { octave: false }))).toEqual(['s6f3', 's5f5']);
+    expect(frets(powerChordShape('E', 4, standard))).toEqual(['s4f2', 's3f4', 's2f5']);
+  });
+
+  it('drop D power chords are one finger on string 6', () => {
+    expect(frets(powerChordShape('D', 6, dropD))).toEqual(['s6f0', 's5f0', 's4f0']);
+    expect(frets(powerChordShape('G', 6, dropD))).toEqual(['s6f5', 's5f5', 's4f5']);
+  });
+
+  it('power chord respects minFret', () => {
+    expect(frets(powerChordShape('G', 6, standard, { minFret: 4 }))).toEqual([
+      's6f15',
+      's5f17',
+      's4f17',
+    ]);
+  });
+
+  it('refuses a root string with no room above it', () => {
+    expect(() => powerChordShape('E', 1, standard)).toThrow(RangeError);
+    expect(() => powerChordShape('B', 2, standard)).toThrow(RangeError);
+    expect(frets(powerChordShape('B', 2, standard, { octave: false }))).toEqual(['s2f0', 's1f2']);
+  });
+
+  it('moves up an octave when a note would fall below the nut', () => {
+    // An extreme tuning with an octave between strings 6 and 5: the fifth of C at fret 0 would be
+    // at fret -5 on string 5, so the shape is placed at fret 12 instead.
+    const wide: Tuning = {
+      id: 'standard',
+      name: 'Wide test tuning',
+      strings: ['C2', 'C3', 'G3', 'D4', 'A4', 'E5'].map(parseNote),
+    };
+    expect(frets(powerChordShape('C', 6, wide))).toEqual(['s6f12', 's5f7', 's4f5']);
+  });
+
+  it('octave shape skips one string', () => {
+    expect(frets(octaveShape('A', 6, standard))).toEqual(['s6f5', 's4f7']);
+    expect(frets(octaveShape('C', 5, standard))).toEqual(['s5f3', 's3f5']);
+    expect(frets(octaveShape('G', 4, standard))).toEqual(['s4f5', 's2f8']);
+    expect(frets(octaveShape('F', 6, facgce))).toEqual(['s6f0', 's4f5']);
+    expect(frets(octaveShape('A', 6, standard, 6))).toEqual(['s6f17', 's4f19']);
+    expect(() => octaveShape('A', 2, standard)).toThrow(RangeError);
+  });
+});
+
+describe('interval shapes', () => {
+  it('a major 3rd from A on string 6', () => {
+    const options = intervalShapes(standard, { string: 6, fret: 5 }, 'M3');
+    expect(options.map((o) => frets([o.root, o.target]))).toEqual([
+      ['s6f5', 's6f9'],
+      ['s6f5', 's5f4'],
+    ]);
+    expect(options[0]?.target.label).toBe('3');
+    expect(formatNote(options[0]?.target.note ?? { pc: 'C', octave: 0 })).toBe('C#3');
+  });
+
+  it('a perfect 5th from A on string 6 has three places', () => {
+    expect(
+      intervalShapes(standard, { string: 6, fret: 5 }, 'P5').map(
+        (o) => `s${o.target.string}f${o.target.fret}`,
+      ),
+    ).toEqual(['s6f12', 's5f7', 's4f2']);
+  });
+
+  it('looks at most two strings up', () => {
+    const at = (rootFret: number, name: string, maxFret?: number) =>
+      intervalShapes(standard, { string: 6, fret: rootFret }, name, maxFret).map(
+        (o) => `s${o.target.string}f${o.target.fret}`,
+      );
+    // An octave from A on string 6 would also fit at s3f2, three strings up: not included.
+    expect(at(5, 'P8')).toEqual(['s6f17', 's5f12', 's4f7']);
+    // An open-string target counts (fret 0).
+    expect(at(0, 'P4')).toEqual(['s6f5', 's5f0']);
+    // A target exactly on maxFret counts.
+    expect(at(5, 'P5', 12)).toEqual(['s6f12', 's5f7', 's4f2']);
+  });
+
+  it('drops places past maxFret', () => {
+    expect(
+      intervalShapes(standard, { string: 6, fret: 5 }, 'P5', 10).map((o) => o.target.string),
+    ).toEqual([5, 4]);
+  });
+
+  it('a minor 3rd from string 3 crosses the B string', () => {
+    expect(
+      intervalShapes(standard, { string: 3, fret: 2 }, 'm3').map(
+        (o) => `s${o.target.string}f${o.target.fret}`,
+      ),
+    ).toEqual(['s3f5', 's2f1']);
+  });
+});
+
+describe('fretSpan', () => {
+  it('counts frets inclusively', () => {
+    expect(fretSpan([])).toBe(0);
+    expect(fretSpan([{ string: 1, fret: 5 }])).toBe(1);
+    expect(
+      fretSpan([
+        { string: 1, fret: 5 },
+        { string: 2, fret: 8 },
+      ]),
+    ).toBe(4);
+  });
+});
