@@ -23,6 +23,11 @@ test('UI showcase with the sheet open has no axe violations', async ({ page }) =
   await page.goto('./#/dev/ui');
   await page.getByRole('button', { name: 'Open sheet' }).click();
   await expect(page.getByRole('dialog', { name: 'Tuning' })).toBeVisible();
+  // Scan the settled sheet: mid slide-in its text is still fading in, which axe reads as low contrast.
+  await page.waitForFunction(() => {
+    const { document: doc } = globalThis as unknown as { document: { getAnimations(): unknown[] } };
+    return doc.getAnimations().length === 0;
+  });
 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
 
