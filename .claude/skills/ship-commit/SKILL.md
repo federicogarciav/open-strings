@@ -1,6 +1,6 @@
 ---
 name: ship-commit
-description: Ships built Open Strings work straight to main. Runs every test suite, checks the tests were not weakened, launches independent reviewer subagents in parallel to hunt bugs, verifies and fixes confirmed findings, then commits, pushes and watches CI. Use when the user runs /ship, optionally with a feature ID.
+description: Ships built Open Strings work straight to main. Runs every test suite, checks the tests were not weakened, launches independent reviewer subagents in parallel to hunt bugs, verifies and fixes confirmed findings, then commits, pushes and watches CI. Use when the user runs /ship-commit, optionally with a feature ID.
 argument-hint: [feature-id, optional]
 disable-model-invocation: true
 ---

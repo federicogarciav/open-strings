@@ -1,6 +1,6 @@
 # Open Strings: Development Plan
 
-A phone-first, Duolingo-style app to learn music theory and the guitar fretboard. Federico builds it one feature at a time with Claude Code. Each feature is built with `/feature-start <ID>` and shipped with `/ship`.
+A phone-first, Duolingo-style app to learn music theory and the guitar fretboard. Federico builds it one feature at a time with Claude Code. Each feature is built with `/feature-start <ID>` and shipped with `/ship-commit`.
 
 Version 2.0, December 2026. This file lives in the repo as `docs/PLAN.md` and is the source of truth.
 
@@ -10,7 +10,7 @@ Version 2.0, December 2026. This file lives in the repo as `docs/PLAN.md` and is
 
 1. **Setup (once).** Do F0 by hand-holding Claude through `/feature-start F0.1` and so on. F0.3 copies the starter kit (CLAUDE.md, skills, agents, hooks) into the repo.
 2. **Build.** `/feature-start F2.3` builds one sub-feature. `/feature-start F2` builds all of F2 in order. The skill reads this file, writes the tests first, implements, ticks the boxes below, and cannot finish while a box under that ID is still open (a Stop hook enforces it).
-3. **Ship.** `/ship` reviews everything marked `built`, launches independent reviewer subagents, runs every suite, checks the tests were not weakened, then commits to `main` and pushes. CI deploys only if it is green. Ship after every sub-feature or every feature, your call. Smaller is safer.
+3. **Ship.** `/ship-commit` reviews everything marked `built`, launches independent reviewer subagents, runs every suite, checks the tests were not weakened, then commits to `main` and pushes. CI deploys only if it is green. Ship after every sub-feature or every feature, your call. Smaller is safer.
 4. **Content** runs in parallel once F8 is done: `/feature-start C1`, `/feature-start C2`... (section 13).
 5. Between features run `/clear`. A fresh context per feature gives better results and the plan carries the memory.
 
@@ -530,7 +530,7 @@ Every sub-feature in section 12 lists which suites it adds tests to. Tests are w
 | **a11y** | `@axe-core/playwright` | `e2e/a11y.spec.ts` | `check:full` | One scan per main screen, tags wcag2a/wcag2aa, zero violations. |
 | **offline** | Playwright, separate project with service workers allowed | `e2e/offline.spec.ts` | `check:full` | Load, wait for SW control, `context.setOffline(true)`, reload, everything still works. Other projects set `serviceWorkers: 'block'`. |
 | **perf** | Lighthouse CI (`lhci autorun`) | `lighthouserc.json` | CI | Budgets: performance >= 90, a11y >= 95, best-practices >= 95, LCP < 2.5 s, JS < 250 KB gz first load. (Lighthouse 12 dropped the PWA category; installability is checked in e2e.) |
-| **mutation** | Stryker + vitest runner | `stryker.conf.json` | `/ship` when `theory`/`engine` changed, weekly in CI | Proves the unit tests actually catch bugs. Node tests only (Stryker doesn't support Browser Mode). Break threshold 75%. |
+| **mutation** | Stryker + vitest runner | `stryker.conf.json` | `/ship-commit` when `theory`/`engine` changed, weekly in CI | Proves the unit tests actually catch bugs. Node tests only (Stryker doesn't support Browser Mode). Break threshold 75%. |
 
 ### Scripts
 
@@ -551,7 +551,7 @@ check:full       check + build + test:e2e (incl. a11y, offline) + lhci
 - **Time**: streak, hearts and SRS tests use `vi.useFakeTimers()` + `vi.setSystemTime()`, and run with `TZ=America/Bogota` and a second TZ in CI to catch midnight bugs. Include DST edges.
 - **Storage**: `localStorage.clear()` and store resets in `beforeEach`; quota errors simulated with `vi.spyOn(Storage.prototype, 'setItem')`.
 - **Determinism**: generators take a seeded RNG; tests pass a fixed seed. No `Math.random()` outside `src/engine/rng.ts`.
-- **Anti-gaming** (checked by `/ship`): no `.only`/`.skip`/`.todo` committed, test count never drops without an explanation in the commit, no edits to thresholds or test config to make things pass, no `expect(true)` style asserts, snapshots only updated deliberately.
+- **Anti-gaming** (checked by `/ship-commit`): no `.only`/`.skip`/`.todo` committed, test count never drops without an explanation in the commit, no edits to thresholds or test config to make things pass, no `expect(true)` style asserts, snapshots only updated deliberately.
 
 ### Property ideas for `prop`
 
@@ -574,7 +574,7 @@ CLAUDE.md
 lefthook.yml
 .claude/settings.json              hooks (below)
 .claude/skills/feature-start/SKILL.md
-.claude/skills/ship/SKILL.md
+.claude/skills/ship-commit/SKILL.md
 .claude/agents/spec-reviewer.md    does the diff meet the plan boxes?
 .claude/agents/bug-hunter.md       correctness, edge cases, tuning/offline/rotation bugs
 .claude/agents/test-auditor.md     test quality and tampering
@@ -592,7 +592,7 @@ scripts/claude/format-on-edit.sh   PostToolUse hook: Prettier on the edited file
 - **Give the agent a check it can't talk its way past.** Prompts saying "don't stop until done" are weak. A Stop hook that exits 2 while boxes are open is enforced by the tool. It is capped at 8 blocks in a row, and the skill can write `.claude/state/blocked` with a reason to stop honestly and ask you.
 - **Red/green TDD**: tests first, confirm they fail, then implement. A test that never failed proves nothing.
 - **Independent review beats self-review**: fresh subagents with read-only tools aren't biased by the reasoning that wrote the code. Several focused reviewers in parallel, then a verify step that drops low-confidence findings (reviewers asked to find problems always find something), then fix only confirmed ones, each with a failing test first.
-- **Agents game tests** (skip, delete, weaken asserts, edit config). `/ship` diffs the tests for that, and Stryker catches tests that pass no matter what.
+- **Agents game tests** (skip, delete, weaken asserts, edit config). `/ship-commit` diffs the tests for that, and Stryker catches tests that pass no matter what.
 - **Solo trunk-based**: small commits straight to `main`, same checks locally (Lefthook pre-push) as in CI, deploy gated on green CI, broken main fixed by `git revert` + push, never by rewriting history.
 
 ### Hooks (`.claude/settings.json`)
@@ -687,26 +687,26 @@ Status: shipped · Read: section 10
 - [x] `npm run check:full` passes locally
 
 #### F0.3 Claude Code kit
-Status: todo · Read: section 11
+Status: shipped · Read: section 11
 
 **Tasks**
-- [ ] Copy `open-strings-kit/` contents into the repo (CLAUDE.md, `.claude/`, `scripts/claude/`, `lefthook.yml`); `chmod +x scripts/claude/*.sh`
-- [ ] Copy this plan to `docs/PLAN.md`
-- [ ] `.claude/state/` in `.gitignore`
-- [ ] Install Lefthook (`npx lefthook install`); gitleaks runs in pre-commit and pre-push and is required (hook fails with an install hint if missing)
-- [ ] `secret-guard.mjs` PreToolUse hook and `permissions.deny` rules for secret files in `.claude/settings.json`
+- [x] Copy `open-strings-kit/` contents into the repo (CLAUDE.md, `.claude/`, `scripts/claude/`, `lefthook.yml`); `chmod +x scripts/claude/*.sh`
+- [x] Copy this plan to `docs/PLAN.md`
+- [x] `.claude/state/` in `.gitignore`
+- [x] Install Lefthook (`npx lefthook install`); gitleaks runs in pre-commit and pre-push and is required (hook fails with an install hint if missing)
+- [x] `secret-guard.mjs` PreToolUse hook and `permissions.deny` rules for secret files in `.claude/settings.json`
 - [ ] **You:** install gitleaks (`winget install Gitleaks.Gitleaks`)
 
 **Tests**
-- [ ] script: with `.claude/state/current-feature` = `F0.3` and one open box, `scripts/claude/feature-gate.sh < /dev/null` exits 2 and lists the box; with all ticked it exits 0
-- [ ] script: `bash-guard.sh` blocks `git commit --no-verify` and `git push --force`, with and without jq installed
-- [ ] script: `bash-guard.sh` blocks `cat .env`, `Get-Content .\.env`, `cat secrets/x`, `printenv`; allows `cat .env.example` and `node -e "process.env.X"`
-- [ ] script: `secret-guard.mjs` exits 2 for a Write containing a fake AWS key, a real-looking email, a `+57` phone number, or a path `.env`; exits 0 for `user@example.com`, `.env.example`, fret/MIDI number arrays, and a line with a `gitleaks:allow` comment
-- [ ] git: a staged file with a fake token is blocked by pre-commit gitleaks
+- [x] script: with `.claude/state/current-feature` = `F0.3` and one open box, `scripts/claude/feature-gate.sh < /dev/null` exits 2 and lists the box; with all ticked it exits 0
+- [x] script: `bash-guard.sh` blocks `git commit --no-verify` and `git push --force`, with and without jq installed
+- [x] script: `bash-guard.sh` blocks `cat .env`, `Get-Content .\.env`, `cat secrets/x`, `printenv`; allows `cat .env.example` and `node -e "process.env.X"`
+- [x] script: `secret-guard.mjs` exits 2 for a Write containing a fake AWS key, a real-looking email, a `+57` phone number, or a path `.env`; exits 0 for `user@example.com`, `.env.example`, fret/MIDI number arrays, and a line with a `gitleaks:allow` comment
+- [x] git: a staged file with a fake token is blocked by pre-commit gitleaks
 
 **Done when**
-- [ ] `/feature-start` and `/ship` show up as slash commands
-- [ ] A commit with a lint error is blocked by pre-commit
+- [x] `/feature-start` and `/ship-commit` show up as slash commands
+- [x] A commit with a lint error is blocked by pre-commit
 
 #### F0.4 CI/CD to GitHub Pages
 Status: todo · Read: section 11 (CI)
@@ -1409,7 +1409,7 @@ Status: todo
 
 ## 13. Content track
 
-Starts once F8.3 is shipped. Each unit is a feature you run with `/feature-start C<n>` and ship with `/ship`. The skill writes lessons following sections 7 to 9, and the theory-reviewer subagent checks them before ship.
+Starts once F8.3 is shipped. Each unit is a feature you run with `/feature-start C<n>` and ship with `/ship-commit`. The skill writes lessons following sections 7 to 9, and the theory-reviewer subagent checks them before ship.
 
 Every content unit has the same boxes:
 
@@ -1480,6 +1480,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 |---|---|---|---|
 | 2026-12-05 | F0.3, F0.4, section 11 | Added secret-guard hook, deny rules for secret files, required gitleaks (pre-commit + pre-push), CI secret scan, GitHub push protection; bash-guard falls back to Node when jq is missing | Federico asked for guards against secret and PII leakage |
 | 2026-12-05 | F0.1 | TypeScript pinned to 6.0.x instead of latest (7.0.2); Node upgraded to current LTS | typescript-eslint requires TypeScript < 6.1; react-router 8 requires Node >= 22.22 |
+| 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
 
 ---
 

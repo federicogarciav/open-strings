@@ -19,7 +19,7 @@ Working tree:
 - Never reword, delete or weaken a box. If a box is wrong or impossible, ask Federico. If he agrees to a change, edit the box and add a row to the **Plan changes** table.
 - Never skip, delete or loosen a test, coverage threshold or lint rule to get green. If a test looks wrong, explain why and ask.
 - Boxes starting with **You:** are Federico's. Don't tick them; list them at the end.
-- No commits, no pushes, no branches. `/ship` does that.
+- No commits, no pushes, no branches. `/ship-commit` does that.
 - New dependency not named in the plan: say why before adding it.
 
 ## Checklist
@@ -82,7 +82,7 @@ Read your own `git diff` and check:
   - the coverage on the touched modules
   - the **You:** boxes waiting for Federico
   - anything deferred or worth doing next
-- End with: "Ready for `/ship`."
+- End with: "Ready for `/ship-commit`."
 
 ## If you are truly blocked
 This covers things like a missing credential, a decision only Federico can make, or a box that contradicts another box. In that case:

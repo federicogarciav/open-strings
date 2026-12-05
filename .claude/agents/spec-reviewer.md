@@ -1,6 +1,6 @@
 ---
 name: spec-reviewer
-description: Checks that a diff fully and only implements the docs/PLAN.md boxes for the given feature IDs. Used by /ship.
+description: Checks that a diff fully and only implements the docs/PLAN.md boxes for the given feature IDs. Used by /ship-commit.
 tools: Read, Grep, Glob, Bash
 ---
 You verify the work against the plan, box by box.

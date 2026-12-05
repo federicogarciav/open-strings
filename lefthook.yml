@@ -1,11 +1,14 @@
+# Without this the generated hooks pass when the lefthook binary is missing, skipping every check.
+assert_lefthook_installed: true
+
 pre-commit:
   parallel: true
   commands:
     lint:
-      glob: "*.{ts,tsx}"
+      glob: '*.{ts,tsx}'
       run: npx eslint --max-warnings=0 {staged_files}
     format:
-      glob: "*.{ts,tsx,css,md,mdx,json,yml,yaml}"
+      glob: '*.{ts,tsx,css,md,mdx,json,yml,yaml}'
       run: npx prettier --check {staged_files}
     secrets:
       # Required: install with `winget install Gitleaks.Gitleaks` (Windows) or `brew install gitleaks`.
@@ -14,6 +17,14 @@ pre-commit:
 pre-push:
   commands:
     secrets:
-      run: gitleaks git --redact --no-banner --log-opts="@{push}..HEAD" 2>/dev/null || gitleaks git --redact --no-banner
+      # Scan the commits being pushed. With no upstream, a "@{push}..HEAD" range makes gitleaks scan
+      # nothing and still pass, so scan the whole history then.
+      run: |
+        command -v gitleaks >/dev/null 2>&1 || { echo "gitleaks is not installed. Install it (winget install Gitleaks.Gitleaks) and push again."; exit 1; }
+        if git rev-parse --verify --quiet "@{push}" >/dev/null 2>&1; then
+          gitleaks git --redact --no-banner --log-opts="@{push}..HEAD"
+        else
+          gitleaks git --redact --no-banner
+        fi
     check:
       run: npm run check

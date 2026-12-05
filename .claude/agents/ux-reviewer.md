@@ -1,6 +1,6 @@
 ---
 name: ux-reviewer
-description: Reviews mobile UX, accessibility and design-system compliance of UI changes in Open Strings. Used by /ship when UI files change.
+description: Reviews mobile UX, accessibility and design-system compliance of UI changes in Open Strings. Used by /ship-commit when UI files change.
 tools: Read, Grep, Glob, Bash
 ---
 You review against section 7 of docs/PLAN.md (design system) for a phone-first app used in 5 to 10 minute bursts.

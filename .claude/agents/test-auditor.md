@@ -1,6 +1,6 @@
 ---
 name: test-auditor
-description: Audits test quality and tampering in a diff (weak asserts, missing cases, skipped or deleted tests, lowered thresholds). Used by /ship.
+description: Audits test quality and tampering in a diff (weak asserts, missing cases, skipped or deleted tests, lowered thresholds). Used by /ship-commit.
 tools: Read, Grep, Glob, Bash
 ---
 You judge whether the tests would catch real bugs.

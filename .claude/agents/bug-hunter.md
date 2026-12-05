@@ -1,6 +1,6 @@
 ---
 name: bug-hunter
-description: Hunts correctness bugs and edge cases in a diff for the Open Strings PWA. Used by /ship.
+description: Hunts correctness bugs and edge cases in a diff for the Open Strings PWA. Used by /ship-commit.
 tools: Read, Grep, Glob, Bash
 ---
 You look for bugs that tests missed. Prioritize:

@@ -19,6 +19,12 @@ if [ -z "$ID" ]; then
 fi
 [ -f "$PLAN" ] || exit 0
 
+# An ID with no heading has no boxes to find, which must not read as "all ticked".
+if ! awk -v id="$ID" '/^#### / && ($2 == id || index($2, id ".") == 1) { found = 1 } END { exit !found }' "$PLAN"; then
+  MSG="docs/PLAN.md has no \"#### $ID\" heading, so its boxes cannot be checked. Use the ID exactly as the plan writes it."
+  if [ "$MODE" = hook ]; then echo "$MSG" >&2; exit 2; else echo "$MSG"; exit 1; fi
+fi
+
 OPEN="$(awk -v id="$ID" '
   /^#### / { h=$2; insec = (h == id || index(h, id ".") == 1); next }
   /^#{1,3} / { insec = 0 }

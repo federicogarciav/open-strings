@@ -2,7 +2,7 @@
 Phone-first PWA to learn guitar theory and the fretboard. Plan and source of truth: docs/PLAN.md.
 
 ## Workflow
-- Build with `/feature-start <ID>`, ship with `/ship`. Work on `main` only; no branches, no PRs.
+- Build with `/feature-start <ID>`, ship with `/ship-commit`. Work on `main` only; no branches, no PRs.
 - Tests first (red/green). Never skip, delete or weaken a test or threshold to get green.
 
 ## Rules
