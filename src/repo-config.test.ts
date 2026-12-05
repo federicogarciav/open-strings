@@ -54,3 +54,32 @@ describe('.gitignore', () => {
     expect(ignored('.env.example')).toBe(false);
   });
 });
+
+describe('Playwright visual project', () => {
+  // The config reads process.env.CI at import time, so each case loads a fresh copy.
+  const load = async (ci: string | undefined) => {
+    const { vi } = await import('vitest');
+    vi.resetModules();
+    vi.stubEnv('CI', ci);
+    try {
+      const { default: pw } = await import('../playwright.config');
+      return pw.projects ?? [];
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  };
+
+  it('runs screenshot specs only in CI, where the Linux baselines live', async () => {
+    expect((await load(undefined)).map((p) => p.name)).not.toContain('visual');
+    const ci = await load('true');
+    const visual = ci.find((p) => p.name === 'visual');
+    expect(visual?.testMatch).toBe('**/visual/**/*.spec.ts');
+  });
+
+  it('keeps screenshot specs out of every other project', async () => {
+    for (const project of await load('true')) {
+      if (project.name === 'visual' || project.name === 'offline') continue;
+      expect(project.testIgnore).toContain('**/visual/**/*.spec.ts');
+    }
+  });
+});

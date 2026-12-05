@@ -49,6 +49,7 @@ Versions checked on npm Dec 5, 2026. Let Claude Code install `latest` and pin wh
 | Routing | React Router, **HashRouter** | GitHub Pages has no SPA fallback; hash routes avoid 404s on refresh. |
 | State | Zustand | Tiny, no boilerplate, easy to persist. |
 | Styling | Tailwind CSS 4 + CSS variables for tokens | Fast iteration with Claude Code; tokens keep the theme in one place. |
+| Fonts | Libre Caslon Text + Instrument Sans via `@fontsource/libre-caslon-text` and `@fontsource-variable/instrument-sans` (OFL) | Self-hosted, so the offline PWA has its fonts and nothing loads from a third party. |
 | Theory math | `tonal` (6.x) wrapped by our own `src/theory` module | Correct enharmonic spelling (F# vs Gb) is fiddly; tonal does it. Our wrapper adds fretboard/tuning logic and keeps tonal swappable. |
 | Content | MDX (`@mdx-js/rollup`) + YAML frontmatter, validated with `zod` | Markdown text with real React diagram components inline. |
 | Audio | Tone.js `Sampler` + self-hosted clean electric samples (see section 6) | Real sampled guitar, pitch-shifts between sample points. |
@@ -241,42 +242,50 @@ Gotchas: iOS needs a user gesture before audio starts; the iPhone silent switch 
 
 ## 7. Visual design system
 
-**Feel:** dark, chunky, friendly. Big tap targets, minimal text, the fretboard is the hero.
+**Feel:** light, classic and a little editorial, taken from Federico's Les Paul Traditional Pro: aged-cream paper, black ink and dark gold hardware. Big tap targets, little text, and the fretboard is the hero. v1 ships in light mode only; dark mode is in section 14.
+
+**Rules:** hairline borders, no drop shadows. 6 px corners. Primary buttons are black with ivory text. Gold is kept for achievement: done lessons, XP and progress. The one ornament is the body binding, a black, cream, black stripe, used above the tab bar and on unit headers. No gradients, no emoji.
 
 ### Tokens
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#0E0F13` | App background |
-| `--surface` | `#181A20` | Cards |
-| `--surface-2` | `#23262E` | Raised, inputs, chips |
-| `--border` | `#2E323C` | Hairlines |
-| `--text` | `#ECEDEE` | Primary text |
-| `--text-muted` | `#9BA1A6` | Secondary text |
-| `--accent` | `#7C5CFF` | Primary buttons, XP, progress |
-| `--success` | `#22C55E` | Correct |
-| `--error` | `#EF4444` | Wrong, hearts |
-| `--streak` | `#FF9F1C` | Streak flame |
-| `--wood` | `#2A211B` | Fretboard |
-| `--fret` | `#8A8F98` | Fret wires |
-| `--string` | `#C9CED6` | Strings (thicker for low strings) |
+| `--bg` | `#F2ECDF` | App background (aged cream) |
+| `--surface` | `#FBF8F1` | Cards, tab bar, sheets (ivory) |
+| `--surface-2` | `#EAE2D2` | Raised, inputs, chips |
+| `--border` | `#D9CFBD` | Hairlines, empty progress track |
+| `--text` | `#1B1815` | Primary text and primary buttons (ebony) |
+| `--text-muted` | `#645B50` | Secondary text |
+| `--on-primary` | `#FBF8F1` | Text on primary buttons, dark degree markers and the fretboard |
+| `--gold` | `#8B6B2E` | Done lessons, XP, progress, ornaments (not for small text) |
+| `--gold-text` | `#6E5320` | Gold text: eyebrows, labels |
+| `--success` | `#2F6B45` | Correct |
+| `--success-bg` | `#E3EBDD` | Correct-answer panel |
+| `--error` | `#A3242C` | Wrong, hearts |
+| `--streak` | `#B4470F` | Streak flame |
+| `--wood` | `#2E211A` | Fretboard (rosewood) |
+| `--fret` | `#B9AE9C` | Fret wires (nickel) |
+| `--string` | `#D8D2C6` | Strings (thicker for low strings) |
+| `--inlay` | `#E9E0CC` | Fret inlays (cream dots) |
 
 ### Degree colors (used everywhere: fretboard, chips, diagrams)
 
-| Degree | Color | Hex |
-|---|---|---|
-| Root (1) | Orange-red | `#FF5A36` |
-| 3rd / b3 | Yellow | `#FACC15` |
-| 5th | Sky blue | `#38BDF8` |
-| 7th / b7 | Violet | `#A78BFA` |
-| 2, 4, 6 and others | Slate | `#94A3B8` |
-| b5 (blue note) | Teal | `#2DD4BF` |
+Named after classic guitar finishes. Label is the color of text drawn on top of the fill.
 
-Roots are always also drawn as a **square-ish rounded marker** (others are circles) so it works for color-blind users too.
+| Degree | Color | Hex | Label |
+|---|---|---|---|
+| Root (1) | Cherry | `#B3202F` | `--on-primary` |
+| 3rd / b3 | Mustard | `#D9A42B` | `--text` |
+| 5th | Pelham blue | `#2F6A9A` | `--on-primary` |
+| 7th / b7 | Inverness green | `#2C6B4E` | `--on-primary` |
+| 2, 4, 6 and others | Nickel | `#B9B0A4` | `--text` |
+| b5 (blue note) | Seafoam | `#3E9C93` | `--text` |
+
+Roots are always also drawn as a **square-ish rounded marker** (others are circles) so it works for color-blind users too. Every marker has a 2 px `--on-primary` ring, so the darker fills still stand out on the rosewood board.
 
 ### Type and layout
 
-- System font stack (`-apple-system, Segoe UI, Roboto, sans-serif`), no web font download. Tabular numbers for XP.
+- Libre Caslon Text (bold) for titles, unit names and quiz questions; Instrument Sans for everything you read and tap. Both are self-hosted through Fontsource so the app works offline and makes no third-party requests. Tabular numbers for XP.
 - Sizes: 28 title, 20 heading, 16 body, 13 caption. Lesson cards max ~40 words.
 - Min tap target 44x44 px. Bottom tab bar, thumb-reachable primary button pinned at bottom.
 - Motion: 150 to 250 ms ease-out. Correct = green pulse + soft "ding" style feedback via the played note. Wrong = short shake + correct answer revealed.
@@ -818,48 +827,48 @@ Status: shipped
 ### F2. Design system and app shell
 
 #### F2.1 Tokens
-Status: todo · Read: section 7
+Status: shipped · Read: section 7
 
 **Tasks**
-- [ ] CSS variables for every token and degree color; Tailwind 4 theme mapped to them
-- [ ] `degreeColor(degree)` helper shared by UI and diagrams
-- [ ] ESLint/stylelint rule or test that bans raw hex outside `tokens.css`
+- [x] CSS variables for every token and degree color; Tailwind 4 theme mapped to them
+- [x] `degreeColor(degree)` helper shared by UI and diagrams
+- [x] ESLint/stylelint rule or test that bans raw hex outside `tokens.css`
 
 **Tests**
-- [ ] unit: `degreeColor` maps 1, b3, 3, 5, b7, 7, b5, others correctly
-- [ ] unit: repo scan finds no hex literals outside the tokens file
+- [x] unit: `degreeColor` maps 1, b3, 3, 5, b7, 7, b5, others correctly
+- [x] unit: repo scan finds no hex literals outside the tokens file
 
 **Done when**
-- [ ] Text/background pairs meet WCAG AA contrast (checked in test)
+- [x] Text/background pairs meet WCAG AA contrast (checked in test)
 
 #### F2.2 UI primitives
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Button, IconButton, Card, Chip, ProgressBar, HeartBar, XpBadge, StreakFlame, Sheet, Toast; `reduceMotion` respected
-- [ ] `#/dev/ui` showcase with every state
+- [x] Button, IconButton, Card, Chip, ProgressBar, HeartBar, XpBadge, StreakFlame, Sheet, Toast; `reduceMotion` respected
+- [x] `#/dev/ui` showcase with every state
 
 **Tests**
-- [ ] component: each primitive renders its states; Button/Sheet keyboard and focus behavior
-- [ ] a11y: showcase page zero axe violations
-- [ ] visual: showcase baseline screenshot
+- [x] component: each primitive renders its states; Button/Sheet keyboard and focus behavior
+- [x] a11y: showcase page zero axe violations
+- [x] visual: showcase baseline screenshot
 
 **Done when**
-- [ ] All tap targets >= 44 px (asserted in component tests)
+- [x] All tap targets >= 44 px (asserted in component tests)
 
 #### F2.3 App shell
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Bottom tab bar (Learn, Practice, Jam, Profile), routes, placeholder screens
-- [ ] Safe-area insets, `useOrientation` hook, tab bar hidden in landscape on Jam
+- [x] Bottom tab bar (Learn, Practice, Jam, Profile), routes, placeholder screens
+- [x] Safe-area insets, `useOrientation` hook, tab bar hidden in landscape on Jam
 
 **Tests**
-- [ ] component: tab navigation changes route and active state
-- [ ] e2e: navigate all tabs in portrait and landscape projects; no horizontal overflow at 390 px
+- [x] component: tab navigation changes route and active state
+- [x] e2e: navigate all tabs in portrait and landscape projects; no horizontal overflow at 390 px
 
 **Done when**
-- [ ] **You:** looks right on your actual phone (note the device)
+- [x] **You:** looks right on your actual phone (note the device) (checked on a Pixel 7 Pro in Chrome, 2026-12-06)
 
 ---
 
@@ -1370,7 +1379,7 @@ Status: todo · Read: sections 4, 8, 9
 Status: todo · Read: sections 2, 6
 
 **Tasks**
-- [ ] `vite-plugin-pwa`: manifest (name, dark colors, `orientation: any`, scope/start_url match the base path, maskable icons), Workbox precache of shell, lesson chunks and samples
+- [ ] `vite-plugin-pwa`: manifest (name, theme colors from the tokens, `orientation: any`, scope/start_url match the base path, maskable icons), Workbox precache of shell, lesson chunks and samples
 - [ ] "New version available" reload toast
 
 **Tests**
@@ -1390,7 +1399,7 @@ Status: todo
 - [ ] component: About shows the attribution string from F4.1
 
 **Done when**
-- [ ] **You:** installed on your phone, opens fullscreen dark
+- [ ] **You:** installed on your phone, opens fullscreen in the light theme
 
 #### F15.3 Performance and final pass
 Status: todo
@@ -1462,6 +1471,9 @@ Units C2 to C12 copy this block with their unit number and title:
 - New question types with `audioOnly: true`; a new unit inserted after Unit 4 and a Practice drill.
 - Later: microphone pitch detection (e.g. `pitchy`) to check notes played on a real guitar.
 
+### Dark mode (v2)
+- A dark theme built from the same token names (ebony and rosewood base, cream text, gold accents), chosen by a setting or `prefers-color-scheme`. Degree colors and contrast tests get a dark set.
+
 ### Other ideas
 - Backing tracks / drone in Jam (root drone + simple drum loop).
 - Rhythm unit (subdivisions, palm-mute patterns).
@@ -1485,6 +1497,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-05 | Section 4, F1.4 | `ChordQuality` gains `m7b5` | The diatonic 7th chords need it (vii in major, ii in minor) |
 | 2026-12-05 | Section 11, CLAUDE.md, both skills | Added the `humanizer` skill; Claude runs it on every report, doc, plan text, commit message and lesson it writes for Federico | Federico asked for it |
 | 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
+| 2026-12-06 | Sections 2, 7, 14; F2; F15.1, F15.2 | Light "Goldtop" theme (aged cream, black, dark gold, rosewood neck) replaces the dark purple theme; new token set and degree colors; Libre Caslon Text + Instrument Sans self-hosted via Fontsource; dark mode moved to v2; F15 boxes say theme colors instead of dark | Federico found the dark UI generic and picked Goldtop from three directions based on his guitars |
 
 ---
 

@@ -3,9 +3,9 @@ import { render } from 'vitest-browser-react';
 import '../index.css';
 import { App } from './App';
 
-it('renders the placeholder home in a real browser', async () => {
+it('renders the home tab in a real browser', async () => {
   const screen = await render(<App />);
-  const heading = screen.getByRole('heading', { level: 1, name: 'Open Strings' });
+  const heading = screen.getByRole('heading', { level: 1, name: 'Learn' });
 
   await expect.element(heading).toBeVisible();
   // Real layout and real CSS (Tailwind + tokens): neither exists under jsdom.

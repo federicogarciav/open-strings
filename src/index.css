@@ -1,8 +1,109 @@
+/* Self-hosted fonts (section 7): the PWA must render offline, with no third-party requests. */
+@import '@fontsource/libre-caslon-text/latin-400.css';
+@import '@fontsource/libre-caslon-text/latin-700.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
 @import 'tailwindcss';
 @import './ui/tokens.css';
+
+/* Tailwind utilities read the tokens: bg-surface, text-muted, border-border, bg-degree-root... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-on-primary: var(--on-primary);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-error: var(--error);
+  --color-streak: var(--streak);
+  --color-wood: var(--wood);
+  --color-fret: var(--fret);
+  --color-string: var(--string);
+  --color-inlay: var(--inlay);
+  --color-degree-root: var(--degree-root);
+  --color-degree-third: var(--degree-third);
+  --color-degree-fifth: var(--degree-fifth);
+  --color-degree-seventh: var(--degree-seventh);
+  --color-degree-other: var(--degree-other);
+  --color-degree-blue: var(--degree-blue);
+
+  --font-sans: 'Instrument Sans Variable', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --radius-ui: 6px;
+  --text-title: 28px;
+  --text-heading: 20px;
+  --text-body: 16px;
+  --text-caption: 13px;
+}
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Les Paul body binding: black, cream, black. The one ornament (section 7). */
+.binding {
+  height: 6px;
+  border-block: 1px solid var(--text);
+  background: var(--surface);
+}
+
+/* Section 7: motion is 150 to 250 ms ease-out, and off when the OS asks for less motion. */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes pulse-once {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

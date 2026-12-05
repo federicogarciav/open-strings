@@ -1,6 +1,31 @@
-/* Design tokens (docs/PLAN.md section 7). The only file allowed to contain raw hex values. */
+/* Design tokens: the light Goldtop theme (docs/PLAN.md section 7). The only file allowed to contain
+   raw hex values. */
 :root {
-  color-scheme: dark;
-  --bg: #0e0f13;
-  --text: #ecedee;
+  color-scheme: light;
+
+  --bg: #f2ecdf;
+  --surface: #fbf8f1;
+  --surface-2: #eae2d2;
+  --border: #d9cfbd;
+  --text: #1b1815;
+  --text-muted: #645b50;
+  --on-primary: #fbf8f1;
+  --gold: #8b6b2e;
+  --gold-text: #6e5320;
+  --success: #2f6b45;
+  --success-bg: #e3ebdd;
+  --error: #a3242c;
+  --streak: #b4470f;
+  --wood: #2e211a;
+  --fret: #b9ae9c;
+  --string: #d8d2c6;
+  --inlay: #e9e0cc;
+
+  /* Degree colors, named after guitar finishes. Pick them with degreeColor() in src/ui. */
+  --degree-root: #b3202f;
+  --degree-third: #d9a42b;
+  --degree-fifth: #2f6a9a;
+  --degree-seventh: #2c6b4e;
+  --degree-other: #b9b0a4;
+  --degree-blue: #3e9c93;
 }

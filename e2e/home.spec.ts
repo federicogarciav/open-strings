@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('placeholder home loads', async ({ page }) => {
+test('home (the Learn tab) loads', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -9,18 +9,18 @@ test('placeholder home loads', async ({ page }) => {
 
   await page.goto('./');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Open Strings' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
   await expect(page).toHaveTitle('Open Strings');
   expect(errors).toEqual([]);
 });
 
-test('home is on the dark background', async ({ page }) => {
+test('home is on the aged-cream background', async ({ page }) => {
   await page.goto('./');
 
   // --bg and --text from docs/PLAN.md section 7.
   const body = page.locator('body');
-  await expect(body).toHaveCSS('background-color', 'rgb(14, 15, 19)');
-  await expect(body).toHaveCSS('color', 'rgb(236, 237, 238)');
+  await expect(body).toHaveCSS('background-color', 'rgb(242, 236, 223)');
+  await expect(body).toHaveCSS('color', 'rgb(27, 24, 21)');
 });
 
 // GitHub Pages serves the app under /open-strings/. `vite preview` falls back to index.html for
