@@ -83,7 +83,7 @@ const describe = (p: FretPos) => `string ${p.string}, fret ${p.fret}`;
 
 /**
  * `#/dev/fretboard`: the fretboard with every option, for review, e2e and the visual baselines.
- * The state lives in the URL query (tuning, range, focus, labels, markers, multi) so tests can
+ * The state lives in the URL query (tuning, range, focus, labels, markers, multi, view) so tests can
  * open any combination directly.
  */
 export function DevFretboard() {
@@ -102,6 +102,7 @@ export function DevFretboard() {
     'none',
   );
   const multi = params.get('multi') === '1';
+  const view = params.get('view') === 'vertical' ? 'vertical' : 'horizontal';
   const tuning = TUNINGS[tuningId];
   const [readout, setReadout] = useState('Tap a fret.');
 
@@ -133,6 +134,8 @@ export function DevFretboard() {
         markers={markersFor(markerSet, tuning)}
         labels={labels}
         multiSelect={multi}
+        orientation={view}
+        onOrientationChange={(next) => set({ view: next === 'vertical' ? next : null })}
         onTap={(pos) => {
           if (!multi) setReadout(`Tapped ${describe(pos)}`);
         }}

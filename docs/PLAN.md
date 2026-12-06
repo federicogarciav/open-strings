@@ -914,7 +914,7 @@ Status: shipped
 - [x] e2e: tap targets work in iPhone portrait and landscape
 
 **Done when**
-- [ ] **You:** no mis-taps between adjacent strings on your phone
+- [x] **You:** no mis-taps between adjacent strings on your phone (Federico checked on his phone, 2026-12-06)
 
 #### F3.4 Responsive windowing
 Status: shipped
@@ -932,16 +932,16 @@ Status: shipped
 - [x] Rotating (viewport switch in e2e) keeps the same fret in view
 
 #### F3.5 Vertical view
-Status: todo · Read: section 7 (Fretboard component)
+Status: shipped · Read: section 7 (Fretboard component)
 
 **Tasks**
-- [ ] `orientation: 'horizontal' | 'vertical'` prop. Vertical puts the nut on top and low E on the left, like a chord chart; markers, taps, inlays, fret numbers and the highlight work the same
-- [ ] Portrait: a 44 px button on the board switches between horizontal and vertical. It shows only when the range doesn't fit without panning
+- [x] `orientation: 'horizontal' | 'vertical'` prop. Vertical puts the nut on top and low E on the left, like a chord chart; markers, taps, inlays, fret numbers and the highlight work the same
+- [x] Portrait: a 44 px button on the board switches between horizontal and vertical. It shows only when the range doesn't fit without panning
 
 **Tests**
-- [ ] component: vertical renders the same strings, frets and markers; tapping each cell corner returns the right position
-- [ ] e2e: in iPhone portrait, 0 to 12 vertical has no horizontal scroll, and the button switches both ways
-- [ ] visual: standard 0 to 12 vertical, A minor pentatonic box 1 vertical
+- [x] component: vertical renders the same strings, frets and markers; tapping each cell corner returns the right position
+- [x] e2e: in iPhone portrait, 0 to 12 vertical has no horizontal scroll, and the button switches both ways
+- [x] visual: standard 0 to 12 vertical, A minor pentatonic box 1 vertical
 
 **Done when**
 - [ ] **You:** 0 to 12 is easier to read vertical than panning horizontally on your phone

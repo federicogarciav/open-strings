@@ -17,10 +17,12 @@ import {
   type PitchClass,
   type Tuning,
 } from '../theory';
+import { Chip } from '../ui/Chip';
 import { useMotionAttr } from '../ui/motion';
 import { useOrientation } from '../ui/useOrientation';
 import {
   STRING_SPACING,
+  VERTICAL_FRET_SCALE,
   fitWindow,
   fretAtX,
   inlaysFor,
@@ -43,9 +45,11 @@ export type FretMarker = FretPos & {
   pulse?: boolean;
 };
 
-/** What markers show inside them. */
-/** The same values as `Settings.labels` (docs/PLAN.md section 4). */
+/** What markers show inside them: the same values as `Settings.labels` (docs/PLAN.md section 4). */
 export type MarkerLabels = 'names' | 'degrees' | 'none';
+
+/** Across like tab (nut on the left), or down like a chord chart (nut on top, low E on the left). */
+export type BoardOrientation = 'horizontal' | 'vertical';
 
 export type FretboardProps = {
   tuning: Tuning;
@@ -64,9 +68,19 @@ export type FretboardProps = {
   interactive?: boolean;
   /** The start of the board's accessible name. */
   label?: string;
+  /**
+   * The vertical view is drawn only in portrait, and only when the range doesn't fit across
+   * without panning; anywhere else the board is horizontal. Leave it out and the board's own
+   * "Vertical view" button decides.
+   */
+  orientation?: BoardOrientation;
+  /** Called with the view the player asks for with the "Vertical view" button. */
+  onOrientationChange?: (orientation: BoardOrientation) => void;
 };
 
 const NUMBER_ROW = 22;
+/** The open-string names above the nut on the vertical board. */
+const OPEN_ROW = 22;
 const NUT_WIDTH = 6;
 const WIRE_WIDTH = 2;
 const INLAY_RADIUS = 6;
@@ -91,7 +105,8 @@ const centerOf = (layout: FretLayout, fret: number) => {
 };
 
 /** Wood, inlays, nut, fret wires, strings and fret numbers: everything that never changes on tap. */
-function Neck({ layout, strings }: { layout: FretLayout; strings: number }) {
+function Neck(props: { layout: FretLayout; strings: number; vertical: boolean }) {
+  const { layout, strings, vertical } = props;
   const [from, to] = layout.range;
   const height = strings * STRING_SPACING;
   const wires: number[] = [];
@@ -166,20 +181,26 @@ function Neck({ layout, strings }: { layout: FretLayout; strings: number }) {
       ))}
       {layout.columns
         .filter((col) => col.fret > 0)
-        .map((col) => (
-          <text
-            key={col.fret}
-            data-fret-number={col.fret}
-            x={centerOf(layout, col.fret)}
-            y={height + NUMBER_ROW / 2 + 2}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={13}
-            style={{ fill: 'var(--text-muted)' }}
-          >
-            {col.fret}
-          </text>
-        ))}
+        .map((col) => {
+          const x = centerOf(layout, col.fret);
+          const y = height + NUMBER_ROW / 2 + 2;
+          return (
+            <text
+              key={col.fret}
+              data-fret-number={col.fret}
+              x={x}
+              y={y}
+              // The vertical board turns the whole neck; each number turns back to read upright.
+              transform={vertical ? `rotate(-90 ${x} ${y})` : undefined}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={13}
+              style={{ fill: 'var(--text-muted)' }}
+            >
+              {col.fret}
+            </text>
+          );
+        })}
     </g>
   );
 }
@@ -211,7 +232,8 @@ function MiniMap(props: { layout: FretLayout; scrollLeft: number; viewportWidth:
 /**
  * The guitar neck: nut on the left, high e on top (section 7). Draws markers in degree colors and,
  * when interactive, makes every fret cell a button. In portrait it shows a 5 to 7 fret window
- * that pans with a swipe; in landscape 0 to 12 (or 15) at once.
+ * that pans with a swipe; in landscape 0 to 12 (or 15) at once. In portrait a range that doesn't
+ * fit across can be turned vertical (nut on top, low E on the left), and the page scrolls instead.
  */
 export function Fretboard({
   tuning,
@@ -224,12 +246,14 @@ export function Fretboard({
   onSelectionChange,
   interactive = onTap !== undefined || multiSelect,
   label = 'Fretboard',
+  orientation: orientationProp,
+  onOrientationChange,
 }: FretboardProps) {
   const [from, to] = fretRange;
   const focusFrom = highlightRange?.[0];
   const focusTo = highlightRange?.[1];
   const strings = stringCount(tuning);
-  const orientation = useOrientation();
+  const screenOrientation = useOrientation();
   const motion = useMotionAttr();
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -242,15 +266,32 @@ export function Fretboard({
         range: [from, to],
         focus: focusFrom === undefined || focusTo === undefined ? undefined : [focusFrom, focusTo],
         viewportWidth,
-        orientation,
+        orientation: screenOrientation,
       }),
-    [from, to, focusFrom, focusTo, viewportWidth, orientation],
+    [from, to, focusFrom, focusTo, viewportWidth, screenOrientation],
   );
   // Drawn on whole pixels, so no column comes out a hair under 44 px.
   const layout = useMemo(
     () => snapLayout(layoutFrets([from, to], fit.scale)),
     [from, to, fit.scale],
   );
+
+  // The vertical view: only where the range would otherwise need panning, and only in portrait.
+  const [ownChoice, setOwnChoice] = useState<BoardOrientation>('horizontal');
+  const needsPanning = viewportWidth > 0 && layout.width > viewportWidth + 1;
+  const canTurn = screenOrientation === 'portrait' && needsPanning;
+  const vertical = canTurn && (orientationProp ?? ownChoice) === 'vertical';
+  const verticalLayout = useMemo(
+    () => snapLayout(layoutFrets([from, to], VERTICAL_FRET_SCALE)),
+    [from, to],
+  );
+  // The layout drawn. The scroll logic below always works on the horizontal one.
+  const drawn = vertical ? verticalLayout : layout;
+  const turnView = () => {
+    const next: BoardOrientation = vertical ? 'horizontal' : 'vertical';
+    if (orientationProp === undefined) setOwnChoice(next);
+    onOrientationChange?.(next);
+  };
 
   // The board's own width, kept up to date through rotations and resizes.
   useLayoutEffect(() => {
@@ -274,7 +315,8 @@ export function Fretboard({
   const windowFrom = fit.window[0];
   useLayoutEffect(() => {
     const el = scrollRef.current!;
-    if (viewportWidth === 0) return;
+    // The vertical board doesn't scroll sideways. The anchor waits for the turn back.
+    if (viewportWidth === 0 || vertical) return;
     const key = `${from}-${to}|${focusFrom}-${focusTo}`;
     if (placed.current.key !== key || anchor.current === null) {
       // A new range or question: start at the fitted window.
@@ -285,7 +327,7 @@ export function Fretboard({
     }
     placed.current = { key, layout, width: viewportWidth, left: el.scrollLeft };
     setScrollLeft(el.scrollLeft);
-  }, [layout, viewportWidth, windowFrom, from, to, focusFrom, focusTo]);
+  }, [layout, viewportWidth, windowFrom, from, to, focusFrom, focusTo, vertical]);
 
   // When the player last touched, wheeled, keyed or focused into the board. Scrolls soon after
   // that are theirs; each one extends the window, so a long momentum fling still counts.
@@ -301,6 +343,8 @@ export function Fretboard({
   const onScroll = () => {
     const el = scrollRef.current!;
     const { layout: current, width, left } = placed.current;
+    // Turning vertical shrinks the content and resets the scroll: that is no pan.
+    if (vertical) return setScrollLeft(el.scrollLeft);
     // Mid-rotation the box has its new width but the old layout; the re-layout will place it.
     // The echo of a position set above changes nothing either.
     if (current && el.clientWidth === width && Math.abs(el.scrollLeft - left) >= 1) {
@@ -370,11 +414,15 @@ export function Fretboard({
   const onCellKey = (event: KeyboardEvent, pos: FretPos) => {
     const clampFret = (fret: number) => Math.min(Math.max(fret, from), to);
     const clampString = (string: number) => Math.min(Math.max(string, 1), strings);
+    // The arrows follow the drawing: up the neck is right across, down when vertical.
+    const [upNeck, downNeck, towardLow, towardHigh] = vertical
+      ? ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']
+      : ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
     const moves: Record<string, FretPos> = {
-      ArrowRight: { string: pos.string, fret: clampFret(pos.fret + 1) },
-      ArrowLeft: { string: pos.string, fret: clampFret(pos.fret - 1) },
-      ArrowDown: { string: clampString(pos.string + 1), fret: pos.fret },
-      ArrowUp: { string: clampString(pos.string - 1), fret: pos.fret },
+      [upNeck]: { string: pos.string, fret: clampFret(pos.fret + 1) },
+      [downNeck]: { string: pos.string, fret: clampFret(pos.fret - 1) },
+      [towardLow]: { string: clampString(pos.string + 1), fret: pos.fret },
+      [towardHigh]: { string: clampString(pos.string - 1), fret: pos.fret },
       Home: { string: pos.string, fret: from },
       End: { string: pos.string, fret: to },
     };
@@ -388,7 +436,10 @@ export function Fretboard({
     }
   };
 
-  const neck = useMemo(() => <Neck layout={layout} strings={strings} />, [layout, strings]);
+  const neck = useMemo(
+    () => <Neck layout={drawn} strings={strings} vertical={vertical} />,
+    [drawn, strings, vertical],
+  );
 
   const markerEls = useMemo(
     () =>
@@ -406,7 +457,7 @@ export function Fretboard({
           return (
             <Marker
               key={posKey(m)}
-              cx={centerOf(layout, m.fret)}
+              cx={centerOf(drawn, m.fret)}
               cy={rowCenter(m.string)}
               string={m.string}
               fret={m.fret}
@@ -416,10 +467,11 @@ export function Fretboard({
               variant={m.variant ?? 'filled'}
               pulse={m.pulse ?? false}
               motion={motion}
+              textRotation={vertical ? -90 : 0}
             />
           );
         }),
-    [markers, tuning, labels, layout, motion, from, to, strings],
+    [markers, tuning, labels, drawn, motion, from, to, strings, vertical],
   );
 
   // Selected cells get an ivory border, which reads at 3:1 or better on the wood (WCAG 1.4.11);
@@ -435,7 +487,7 @@ export function Fretboard({
     const selected = new Set(selection.map(posKey));
     const rects = [];
     for (let string = 1; string <= strings; string++) {
-      for (const col of layout.columns) {
+      for (const col of drawn.columns) {
         const key = `${string}:${col.fret}`;
         rects.push(
           <rect
@@ -456,90 +508,128 @@ export function Fretboard({
       }
     }
     return rects;
-  }, [interactive, strings, layout, multiSelect, selection, stopKey]);
+  }, [interactive, strings, drawn, multiSelect, selection, stopKey]);
 
   const neckHeight = strings * STRING_SPACING;
-  const scrollable = layout.width > viewportWidth + 1;
-  const showMiniMap = orientation === 'portrait' && viewportWidth > 0 && scrollable;
+  const scrollable = !vertical && layout.width > viewportWidth + 1;
+  const showMiniMap = screenOrientation === 'portrait' && viewportWidth > 0 && scrollable;
+  // Drawn across, then turned a quarter clockwise as a whole when vertical: the nut goes to the
+  // top, low E to the left, and the fret numbers to the left of the neck.
+  const across = neckHeight + NUMBER_ROW;
+  const svgWidth = vertical ? across : drawn.width;
+  const svgHeight = vertical ? OPEN_ROW + drawn.width : across;
+  const turn = vertical ? `matrix(0 1 -1 0 ${across} ${OPEN_ROW})` : undefined;
   const name = `${label}: ${tuning.name}, frets ${from} to ${to}`;
 
   return (
-    <div data-testid="fretboard" className="flex w-full items-start gap-1.5">
-      <div aria-hidden="true" className="flex w-6 shrink-0 flex-col">
-        {Array.from({ length: strings }, (_, i) => i + 1).map((string) => (
-          <div
-            key={string}
-            data-open-label={string}
-            className="flex items-center justify-end text-caption font-semibold text-muted"
-            style={{ height: STRING_SPACING }}
-          >
-            {openNote(tuning, string).pc}
-          </div>
-        ))}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div
-          ref={scrollRef}
-          data-testid="fretboard-scroll"
-          role="group"
-          aria-label={name}
-          // A read-only board that scrolls must be reachable from the keyboard to scroll it.
-          tabIndex={!interactive && scrollable ? 0 : undefined}
-          onScroll={onScroll}
-          className="overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
-        >
-          <svg
-            ref={svgRef}
-            data-testid="fretboard-svg"
-            width={layout.width}
-            height={neckHeight + NUMBER_ROW}
-            viewBox={`0 0 ${layout.width} ${neckHeight + NUMBER_ROW}`}
-            className="block select-none [-webkit-tap-highlight-color:transparent]"
-            // Delegated from the cells (role="button" rects), which are the interactive elements.
-            onPointerDown={withCell((pos) => setPressed(posKey(pos)))}
-            onPointerUp={release}
-            onPointerCancel={release}
-            onPointerOut={release}
-            onFocus={withCell(setActive)}
-            onClick={withCell(activate)}
-            onKeyDown={(event) => {
-              const pos = cellOf(event.target);
-              if (pos) onCellKey(event, pos);
-            }}
-          >
-            {/* Nothing to draw until the width is known: the first pass would be thrown away. */}
-            {viewportWidth > 0 && neck}
-            {viewportWidth > 0 &&
-              highlights.map(({ pos, kind }) => {
-                const col = columnOf(layout, pos.fret);
-                const selected = kind === 'selected';
-                // The border is drawn inside the cell, so neighbouring borders never overlap.
-                const inset = selected ? SELECTED_BORDER / 2 : 0;
-                return (
-                  <rect
-                    key={`${kind}-${posKey(pos)}`}
-                    {...{ [`data-${kind}`]: posKey(pos) }}
-                    aria-hidden="true"
-                    x={col.x + inset}
-                    y={(pos.string - 1) * STRING_SPACING + inset}
-                    width={col.width - 2 * inset}
-                    height={STRING_SPACING - 2 * inset}
-                    style={{
-                      fill: 'var(--on-primary)',
-                      fillOpacity: 0.18,
-                      stroke: selected ? 'var(--on-primary)' : 'none',
-                      strokeWidth: selected ? SELECTED_BORDER : 0,
-                    }}
-                  />
-                );
-              })}
-            {viewportWidth > 0 && markerEls}
-            {viewportWidth > 0 && cells}
-          </svg>
+    <div data-testid="fretboard" className="flex w-full flex-col">
+      {canTurn && (
+        <div className="mb-2 flex justify-end">
+          <Chip selected={vertical} onClick={turnView}>
+            Vertical view
+          </Chip>
         </div>
-        {showMiniMap && (
-          <MiniMap layout={layout} scrollLeft={scrollLeft} viewportWidth={viewportWidth} />
-        )}
+      )}
+      <div className="flex w-full items-start gap-1.5">
+        {/* Kept when vertical, though empty, so the board measures the same width either way. */}
+        <div aria-hidden="true" className="flex w-6 shrink-0 flex-col">
+          {!vertical &&
+            Array.from({ length: strings }, (_, i) => i + 1).map((string) => (
+              <div
+                key={string}
+                data-open-label={string}
+                className="flex items-center justify-end text-caption font-semibold text-muted"
+                style={{ height: STRING_SPACING }}
+              >
+                {openNote(tuning, string).pc}
+              </div>
+            ))}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={scrollRef}
+            data-testid="fretboard-scroll"
+            role="group"
+            aria-label={name}
+            // A read-only board that scrolls must be reachable from the keyboard to scroll it.
+            tabIndex={!interactive && scrollable ? 0 : undefined}
+            onScroll={onScroll}
+            className="overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
+          >
+            <svg
+              ref={svgRef}
+              data-testid="fretboard-svg"
+              width={svgWidth}
+              height={svgHeight}
+              viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+              className={`block select-none [-webkit-tap-highlight-color:transparent] ${vertical ? 'mx-auto' : ''}`}
+              // Delegated from the cells (role="button" rects), which are the interactive elements.
+              onPointerDown={withCell((pos) => setPressed(posKey(pos)))}
+              onPointerUp={release}
+              onPointerCancel={release}
+              onPointerOut={release}
+              onFocus={withCell(setActive)}
+              onClick={withCell(activate)}
+              onKeyDown={(event) => {
+                const pos = cellOf(event.target);
+                if (pos) onCellKey(event, pos);
+              }}
+            >
+              {vertical && (
+                <g aria-hidden="true">
+                  {Array.from({ length: strings }, (_, i) => i + 1).map((string) => (
+                    <text
+                      key={string}
+                      data-open-label={string}
+                      x={across - rowCenter(string)}
+                      y={OPEN_ROW / 2}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={13}
+                      fontWeight={600}
+                      style={{ fill: 'var(--text-muted)' }}
+                    >
+                      {openNote(tuning, string).pc}
+                    </text>
+                  ))}
+                </g>
+              )}
+              <g transform={turn}>
+                {/* Nothing to draw until the width is known: the first pass would be thrown away. */}
+                {viewportWidth > 0 && neck}
+                {viewportWidth > 0 &&
+                  highlights.map(({ pos, kind }) => {
+                    const col = columnOf(drawn, pos.fret);
+                    const selected = kind === 'selected';
+                    // The border is drawn inside the cell, so neighbouring borders never overlap.
+                    const inset = selected ? SELECTED_BORDER / 2 : 0;
+                    return (
+                      <rect
+                        key={`${kind}-${posKey(pos)}`}
+                        {...{ [`data-${kind}`]: posKey(pos) }}
+                        aria-hidden="true"
+                        x={col.x + inset}
+                        y={(pos.string - 1) * STRING_SPACING + inset}
+                        width={col.width - 2 * inset}
+                        height={STRING_SPACING - 2 * inset}
+                        style={{
+                          fill: 'var(--on-primary)',
+                          fillOpacity: 0.18,
+                          stroke: selected ? 'var(--on-primary)' : 'none',
+                          strokeWidth: selected ? SELECTED_BORDER : 0,
+                        }}
+                      />
+                    );
+                  })}
+                {viewportWidth > 0 && markerEls}
+                {viewportWidth > 0 && cells}
+              </g>
+            </svg>
+          </div>
+          {showMiniMap && (
+            <MiniMap layout={layout} scrollLeft={scrollLeft} viewportWidth={viewportWidth} />
+          )}
+        </div>
       </div>
     </div>
   );

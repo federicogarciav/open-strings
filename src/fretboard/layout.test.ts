@@ -3,6 +3,7 @@ import {
   FRET_RATIO,
   MAX_FRET_WIDTH,
   MIN_FRET_WIDTH,
+  VERTICAL_FRET_SCALE,
   fitWindow,
   fretAtX,
   layoutFrets,
@@ -236,6 +237,19 @@ describe('fitWindow with no width yet', () => {
   it('uses the minimum width before the container is measured', () => {
     const fit = fitWindow({ range: [0, 12], viewportWidth: 0, orientation: 'portrait' });
     expect(fit.window).toEqual([0, 4]);
+  });
+});
+
+describe('the vertical board', () => {
+  it('fits frets 0 to 12 in a portrait phone with room to spare, fret 1 at 56 px', () => {
+    const layout = snapLayout(layoutFrets([0, 12], VERTICAL_FRET_SCALE));
+    expect(layout.columns[1]!.width).toBe(56);
+    expect(layout.width).toBeLessThanOrEqual(640);
+  });
+
+  it('never draws a fret under 44 px, all the way to 24', () => {
+    const layout = snapLayout(layoutFrets([0, 24], VERTICAL_FRET_SCALE));
+    for (const width of widths(layout)) expect(width).toBeGreaterThanOrEqual(MIN_FRET_WIDTH);
   });
 });
 

@@ -123,6 +123,50 @@ test('rotating keeps the same fret in view', async ({ page }) => {
   await expect.poll(() => columnInView(page, 16)).toBe(true);
 });
 
+test('in portrait a long range turns vertical with no sideways scroll, and back', async ({
+  page,
+}) => {
+  await open(page, 'range=0-12');
+  const toggle = page.getByRole('button', { name: 'Vertical view' });
+  const svg = page.getByTestId('fretboard-svg');
+  const tall = async () => {
+    const b = (await svg.boundingBox())!;
+    return b.height > b.width;
+  };
+  if (isLandscape(page)) {
+    // 0 to 12 fits across a landscape screen, so there is nothing to turn.
+    await expect(page.locator('[data-fret-column]')).toHaveCount(13);
+    await expect(toggle).toHaveCount(0);
+    return;
+  }
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/view=vertical/);
+  await expect.poll(tall).toBe(true);
+  type Box = { scrollWidth: number; clientWidth: number };
+  const scroll = page.getByTestId('fretboard-scroll');
+  expect(
+    await scroll.evaluate(
+      (el) => (el as unknown as Box).scrollWidth <= (el as unknown as Box).clientWidth,
+    ),
+  ).toBe(true);
+  expect(await noHorizontalOverflow(page)).toBe(true);
+  // Every fret is on screen across; the page scrolls down to the high ones.
+  const width = page.viewportSize()!.width;
+  for (const col of await page.locator('[data-fret-column]').all()) {
+    const b = (await col.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('button', { name: 'String 6, fret 12' }).tap();
+  await expect(page.getByTestId('tap-readout')).toHaveText('Tapped string 6, fret 12');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(tall).toBe(false);
+  await expect(page).not.toHaveURL(/view=vertical/);
+});
+
 test('the playground controls change the board', async ({ page }) => {
   await open(page, 'range=0-5');
   const lowest = page.locator('[data-open-label="6"]');

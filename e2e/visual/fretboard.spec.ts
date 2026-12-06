@@ -35,3 +35,18 @@ test('A minor pentatonic box 1 in grayscale', async ({ page }) => {
     animations: 'disabled',
   });
 });
+
+// Portrait, where the vertical view is offered for ranges that don't fit across.
+test('standard tuning, frets 0 to 12, vertical', async ({ page }) => {
+  const fretboard = await board(page, 'tuning=standard&range=0-12&view=vertical');
+  await expect(fretboard).toHaveScreenshot('standard-0-12-vertical.png', {
+    animations: 'disabled',
+  });
+});
+
+test('A minor pentatonic box 1, vertical', async ({ page }) => {
+  const fretboard = await board(page, 'range=0-12&markers=pent&labels=degrees&view=vertical');
+  await expect(fretboard).toHaveScreenshot('a-minor-pent-box-1-vertical.png', {
+    animations: 'disabled',
+  });
+});

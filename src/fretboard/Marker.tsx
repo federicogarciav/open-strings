@@ -15,6 +15,8 @@ type MarkerProps = {
   variant: MarkerVariant;
   pulse: boolean;
   motion: 'full' | 'reduced';
+  /** Turns the label about its centre, in degrees: -90 on the vertical board keeps it upright. */
+  textRotation?: number;
 };
 
 /** Fits a 44 px row with room for the ivory ring. */
@@ -30,7 +32,7 @@ const OUTLINE = 3;
  * rounded square so it reads without color. Ghost is a faint hint; outline is a ring only.
  */
 export function Marker(props: MarkerProps) {
-  const { cx, cy, degree, text, variant, pulse, motion } = props;
+  const { cx, cy, degree, text, variant, pulse, motion, textRotation = 0 } = props;
   const color = degreeColor(degree ?? '');
   const isRoot = degreeRole(degree ?? '') === 'root';
   const outline = variant === 'outline';
@@ -105,6 +107,7 @@ export function Marker(props: MarkerProps) {
           dominantBaseline="central"
           fontSize={13}
           fontWeight={600}
+          transform={textRotation === 0 ? undefined : `rotate(${textRotation} ${cx} ${cy})`}
           style={{ fill: labelColor }}
         >
           {text}

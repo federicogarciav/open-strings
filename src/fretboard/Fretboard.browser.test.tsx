@@ -5,7 +5,7 @@ import '../index.css';
 import { TUNINGS, openNote, pentatonicBox, type FretPos } from '../theory';
 import { MotionProvider } from '../ui';
 import { countTapTargets, smallTapTargets } from '../ui/testing/tapTargets';
-import { Fretboard, type FretMarker } from './Fretboard';
+import { Fretboard, type FretMarker, type FretboardProps } from './Fretboard';
 
 afterEach(async () => {
   await page.viewport(390, 844);
@@ -16,6 +16,20 @@ const all = (root: ParentNode, selector: string) => [
 ];
 const box = (el: Element) => el.getBoundingClientRect();
 const attr = (el: Element, name: string) => Number(el.getAttribute(name));
+
+// The centre and four corners of a cell, 3 px in from its edges, in the board's own coordinates.
+function cellPoints(board: Element, cell: Element) {
+  const b = box(board);
+  const c = box(cell);
+  const inset = 3;
+  return [
+    { x: c.left + c.width / 2, y: c.top + c.height / 2 },
+    { x: c.left + inset, y: c.top + inset },
+    { x: c.right - inset, y: c.top + inset },
+    { x: c.left + inset, y: c.bottom - inset },
+    { x: c.right - inset, y: c.bottom - inset },
+  ].map(({ x, y }) => ({ x: x - b.left, y: y - b.top }));
+}
 
 describe('static render', () => {
   it('draws one line per string, high e on top and low E at the bottom', async () => {
@@ -349,20 +363,6 @@ describe('markers', () => {
 });
 
 describe('interaction', () => {
-  // The centre and four corners of a cell, 3 px in from its edges, in the board's own coordinates.
-  function cellPoints(board: Element, cell: Element) {
-    const b = box(board);
-    const c = box(cell);
-    const inset = 3;
-    return [
-      { x: c.left + c.width / 2, y: c.top + c.height / 2 },
-      { x: c.left + inset, y: c.top + inset },
-      { x: c.right - inset, y: c.top + inset },
-      { x: c.left + inset, y: c.bottom - inset },
-      { x: c.right - inset, y: c.bottom - inset },
-    ].map(({ x, y }) => ({ x: x - b.left, y: y - b.top }));
-  }
-
   it.each([
     { string: 1, fret: 0 },
     { string: 1, fret: 5 },
@@ -709,5 +709,240 @@ describe('selected cells', () => {
       .not.toBeNull()
       .then(() => screen.container.querySelector('[data-pressed]')!);
     expect(getComputedStyle(pressed).stroke).not.toBe(getComputedStyle(selected).stroke);
+  });
+});
+
+describe('vertical view', () => {
+  const vertical = (props: Partial<FretboardProps> = {}) =>
+    render(
+      <Fretboard tuning={TUNINGS.standard} fretRange={[0, 12]} orientation="vertical" {...props} />,
+    );
+  const stringEl = (root: ParentNode, string: number) =>
+    root.querySelector(`[data-string="${string}"]`)!;
+  /** Drawn like a chord chart: low E to the left of high e. */
+  const drawnVertical = (root: ParentNode) =>
+    root.querySelector('[data-string]') !== null &&
+    box(stringEl(root, 6)).left < box(stringEl(root, 1)).left - 1;
+  /** Text that reads left to right on screen, not turned on its side. */
+  const upright = (el: SVGElement) => {
+    const m = (el as SVGGraphicsElement).getScreenCTM()!;
+    return Math.abs(m.a - 1) < 1e-6 && Math.abs(m.b) < 1e-6;
+  };
+  /** Drawn like tab: high e above low E. */
+  const drawnHorizontal = (root: ParentNode) =>
+    root.querySelector('[data-string]') !== null &&
+    box(stringEl(root, 1)).top < box(stringEl(root, 6)).top - 1;
+
+  it('puts the nut on top, the frets running down and low E on the left, like a chord chart', async () => {
+    const screen = await vertical();
+    const root = screen.container;
+    await expect.poll(() => drawnVertical(root)).toBe(true);
+    const xs = all(root, '[data-string]').map((s) => box(s).left);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThan(xs[i - 1]!);
+    const tops = all(root, '[data-fret-column]').map((c) => box(c).top);
+    for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1]!);
+    const nut = root.querySelector('[data-nut]')!;
+    expect(box(nut).width).toBeGreaterThan(box(nut).height);
+    expect(box(nut).top).toBeLessThanOrEqual(
+      box(root.querySelector('[data-fret-column="1"]')!).top + 1,
+    );
+  });
+
+  it('draws the same strings, frets, inlays, wires, numbers, markers and cells as the horizontal board', async () => {
+    const markers = pentatonicBox('A', 'minorPent', 1, TUNINGS.standard).map((n) => ({
+      string: n.string,
+      fret: n.fret,
+      degree: n.label,
+    }));
+    const props = { markers, onTap: () => {} };
+    const across = await render(
+      <Fretboard tuning={TUNINGS.standard} fretRange={[0, 12]} {...props} />,
+    );
+    const down = await vertical(props);
+    await expect.poll(() => drawnVertical(down.container)).toBe(true);
+    const parts = (root: ParentNode) =>
+      [
+        ['[data-string]', 'data-string'],
+        ['[data-fret-column]', 'data-fret-column'],
+        ['[data-inlay]', 'data-inlay'],
+        ['[data-fret-wire]', 'data-fret-wire'],
+        ['[data-fret-number]', 'data-fret-number'],
+        ['[data-cell]', 'data-cell'],
+        ['[data-open-label]', 'data-open-label'],
+      ].map(([selector, name]) =>
+        all(root, selector!)
+          .map((el) => el.getAttribute(name!))
+          .sort(),
+      );
+    const markerSpots = (root: ParentNode) =>
+      all(root, '[data-marker]')
+        .map(
+          (m) =>
+            `${m.getAttribute('data-string-pos')}:${m.getAttribute('data-fret-pos')}:${m.getAttribute('data-degree')}`,
+        )
+        .sort();
+    expect(parts(down.container)).toEqual(parts(across.container));
+    expect(markerSpots(down.container)).toEqual(markerSpots(across.container));
+    expect(markerSpots(down.container)).toHaveLength(markers.length);
+  });
+
+  it.each([
+    { string: 1, fret: 0 },
+    { string: 6, fret: 0 },
+    { string: 3, fret: 5 },
+    { string: 4, fret: 7 },
+    { string: 1, fret: 12 },
+    { string: 6, fret: 12 },
+  ])('returns string $string fret $fret for a tap anywhere in its cell', async (pos) => {
+    const onTap = vi.fn<(p: FretPos) => void>();
+    const screen = await vertical({ markers: [{ ...pos, degree: '1' }], onTap });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    const board = screen.getByTestId('fretboard-svg');
+    const cell = screen.getByRole('button', { name: `String ${pos.string}, fret ${pos.fret}` });
+    cell.element().scrollIntoView({ block: 'center' });
+    for (const position of cellPoints(board.element(), cell.element())) {
+      await board.click({ position });
+    }
+    expect(onTap.mock.calls.map(([p]) => p)).toEqual(Array(5).fill(pos));
+  });
+
+  it('keeps every cell at least 44 by 44 px', async () => {
+    const screen = await vertical({ fretRange: [0, 24], onTap: () => {} });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    expect(screen.container.querySelectorAll('[role="button"]')).toHaveLength(6 * 25);
+    expect(smallTapTargets(screen.container)).toEqual([]);
+  });
+
+  it('centres each marker in its cell and keeps its label upright', async () => {
+    const screen = await vertical({
+      markers: [
+        { string: 2, fret: 3, degree: 'b3' },
+        { string: 5, fret: 10, degree: '1' },
+      ],
+      onTap: () => {},
+    });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    for (const marker of all(screen.container, '[data-marker]')) {
+      const name = `String ${marker.getAttribute('data-string-pos')}, fret ${marker.getAttribute('data-fret-pos')}`;
+      const cell = box(screen.getByRole('button', { name }).element());
+      const shape = box(marker.querySelector('[data-marker-shape]')!);
+      expect(shape.left + shape.width / 2).toBeCloseTo(cell.left + cell.width / 2, 0);
+      expect(shape.top + shape.height / 2).toBeCloseTo(cell.top + cell.height / 2, 0);
+    }
+    for (const label of all(screen.container, '[data-marker] text'))
+      expect(upright(label)).toBe(true);
+  });
+
+  it('writes the open strings above the nut, low E first, and the fret numbers beside the neck', async () => {
+    const screen = await vertical();
+    const root = screen.container;
+    await expect.poll(() => drawnVertical(root)).toBe(true);
+    const labels = all(root, '[data-open-label]').sort((a, b) => box(a).left - box(b).left);
+    expect(labels.map((l) => l.textContent)).toEqual(
+      [6, 5, 4, 3, 2, 1].map((s) => openNote(TUNINGS.standard, s).pc),
+    );
+    const nut = box(root.querySelector('[data-nut]')!);
+    for (const label of labels) expect(box(label).bottom).toBeLessThanOrEqual(nut.top);
+    const lowE = box(stringEl(root, 6)).left;
+    const numbers = all(root, '[data-fret-number]');
+    expect(numbers).toHaveLength(12);
+    for (const n of numbers) {
+      expect(box(n).right).toBeLessThan(lowE);
+      // Upright, and level with its own fret.
+      expect(upright(n)).toBe(true);
+      const col = box(root.querySelector(`[data-fret-column="${n.textContent}"]`)!);
+      expect(box(n).top + box(n).height / 2).toBeCloseTo(col.top + col.height / 2, -1);
+    }
+  });
+
+  it('draws a selection and a press over the cell they belong to', async () => {
+    const screen = await vertical({ multiSelect: true });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    const cell = screen.getByRole('button', { name: 'String 5, fret 9' });
+    await cell.click();
+    const selected = screen.container.querySelector('[data-selected="5:9"]')!;
+    cell.element().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+    await expect.poll(() => screen.container.querySelector('[data-pressed="5:9"]')).not.toBeNull();
+    const pressed = screen.container.querySelector('[data-pressed="5:9"]')!;
+    const c = box(cell.element());
+    for (const mark of [selected, pressed]) {
+      const b = box(mark);
+      expect(b.left + b.width / 2).toBeCloseTo(c.left + c.width / 2, 0);
+      expect(b.top + b.height / 2).toBeCloseTo(c.top + c.height / 2, 0);
+      expect(b.width).toBeGreaterThan(c.width - 3);
+      expect(b.height).toBeGreaterThan(c.height - 3);
+    }
+  });
+
+  it('moves with the arrow keys the way the board is drawn', async () => {
+    const screen = await vertical({ onTap: () => {} });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    const focused = () => document.activeElement!.getAttribute('aria-label');
+    // The "Vertical view" button comes first, then the board's one tab stop.
+    await userEvent.tab();
+    expect(document.activeElement!.textContent).toBe('Vertical view');
+    await userEvent.tab();
+    expect(focused()).toBe('String 1, fret 0');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    expect(focused()).toBe('String 1, fret 2');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(focused()).toBe('String 2, fret 2');
+    await userEvent.keyboard('{ArrowRight}{ArrowUp}');
+    expect(focused()).toBe('String 1, fret 1');
+  });
+
+  it('never scrolls sideways, even with 24 frets, and has no mini-map', async () => {
+    const screen = await vertical({ fretRange: [0, 24] });
+    await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    const el = screen.getByTestId('fretboard-scroll').element();
+    expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
+    expect(screen.container.querySelector('[data-minimap-thumb]')).toBeNull();
+  });
+
+  describe('the toggle button', () => {
+    it('shows in portrait when the range needs panning and switches both ways', async () => {
+      const screen = await render(<Fretboard tuning={TUNINGS.standard} fretRange={[0, 12]} />);
+      const toggle = screen.getByRole('button', { name: 'Vertical view' });
+      await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
+      expect(drawnHorizontal(screen.container)).toBe(true);
+      expect(smallTapTargets(toggle.element().parentElement!)).toEqual([]);
+      await toggle.click();
+      await expect.element(toggle).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+      await toggle.click();
+      await expect.element(toggle).toHaveAttribute('aria-pressed', 'false');
+      await expect.poll(() => drawnHorizontal(screen.container)).toBe(true);
+    });
+
+    it('tells a parent that controls the view, and draws what the parent says', async () => {
+      const onOrientationChange = vi.fn();
+      const screen = await render(
+        <Fretboard
+          tuning={TUNINGS.standard}
+          fretRange={[0, 12]}
+          orientation="horizontal"
+          onOrientationChange={onOrientationChange}
+        />,
+      );
+      await screen.getByRole('button', { name: 'Vertical view' }).click();
+      expect(onOrientationChange).toHaveBeenCalledWith('vertical');
+      expect(drawnHorizontal(screen.container)).toBe(true);
+    });
+
+    it('is not offered, and the board stays horizontal, when the range fits without panning', async () => {
+      const screen = await vertical({ fretRange: [0, 5] });
+      await expect.poll(() => drawnHorizontal(screen.container)).toBe(true);
+      expect(screen.container.querySelector('button')).toBeNull();
+    });
+
+    it('is not offered in landscape, where the board is always horizontal', async () => {
+      const screen = await vertical();
+      await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+      await page.viewport(844, 390);
+      await expect.poll(() => drawnHorizontal(screen.container)).toBe(true);
+      expect(screen.container.querySelector('button')).toBeNull();
+      await page.viewport(390, 844);
+      await expect.poll(() => drawnVertical(screen.container)).toBe(true);
+    });
   });
 });

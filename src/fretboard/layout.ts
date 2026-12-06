@@ -8,6 +8,11 @@ export const MIN_FRET_WIDTH = 44;
 export const MAX_FRET_WIDTH = 96;
 /** Height of one string's row. Also the tap target's height. */
 export const STRING_SPACING = 44;
+/**
+ * Fret 1's length on the vertical board (nut on top), which the page scrolls instead of the board:
+ * 0 to 12 comes to about 630 px, so it fits a portrait phone with the frets still taller than wide.
+ */
+export const VERTICAL_FRET_SCALE = 56;
 
 /**
  * Each fret is this much narrower than the one before. A real neck uses 2^(-1/12) = 0.944; we
