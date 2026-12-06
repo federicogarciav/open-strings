@@ -14,10 +14,26 @@ async function columnInView(page: Page, fret: number) {
   return col.x >= view.x - 0.5 && col.x + col.width <= view.x + view.width + 0.5;
 }
 
+/**
+ * The frets 0..last whose whole column is inside the scroll area, measured with the same rule as
+ * columnInView but in one browser call: 26 round trips per poll ran past the timeout on a busy
+ * machine.
+ */
 async function columnsInView(page: Page, last: number) {
-  const shown: number[] = [];
-  for (let fret = 0; fret <= last; fret++) if (await columnInView(page, fret)) shown.push(fret);
-  return shown;
+  // Runs in the page; e2e is typed for Node, so the DOM shapes it reads are declared here.
+  type Rect = { x: number; width: number };
+  type El = { getBoundingClientRect(): Rect };
+  type Doc = { querySelector(selector: string): El | null };
+  return page.evaluate((lastFret) => {
+    const doc = (globalThis as unknown as { document: Doc }).document;
+    const view = doc.querySelector('[data-testid="fretboard-scroll"]')!.getBoundingClientRect();
+    const shown: number[] = [];
+    for (let fret = 0; fret <= lastFret; fret++) {
+      const col = doc.querySelector(`[data-fret-column="${fret}"]`)!.getBoundingClientRect();
+      if (col.x >= view.x - 0.5 && col.x + col.width <= view.x + view.width + 0.5) shown.push(fret);
+    }
+    return shown;
+  }, last);
 }
 
 const noHorizontalOverflow = (page: Page) =>

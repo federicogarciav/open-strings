@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { TYPE_URLS, startingWith } from './quiz-cases';
 
 // Scans the settled page. Toasts and sheets fade in, and axe reads half-transparent text as low
 // contrast, so wait until no animation is running.
@@ -64,3 +65,27 @@ test('settings screen with the reset sheet open has no axe violations', async ({
 
   expect(await axeViolations(page)).toEqual([]);
 });
+
+// F6.4: each question type is screen-reader labelled: its answer area is named by the prompt.
+for (const [type, query] of Object.entries(TYPE_URLS)) {
+  test(`quiz playground with a ${type} question has no axe violations`, async ({ page }) => {
+    await page.goto(`./#/dev/quiz?tuning=standard&seed=3&${query}`);
+    const json = (await page.getByTestId('question-json').textContent())!;
+    const { prompt } = JSON.parse(json) as { prompt: string };
+    await expect(page.getByRole('group', { name: startingWith(prompt) }).first()).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+}
+
+for (const [result, option] of [
+  ['right', '7'],
+  ['wrong', '12'],
+] as const) {
+  test(`quiz feedback after a ${result} answer has no axe violations`, async ({ page }) => {
+    await page.goto(`./#/dev/quiz?seed=3&${TYPE_URLS.multipleChoice}`);
+    await page.getByRole('radio', { name: option, exact: true }).click();
+    await page.getByRole('button', { name: 'Check' }).click();
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+  });
+}

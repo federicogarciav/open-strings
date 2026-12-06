@@ -7,6 +7,7 @@ import { MotionProvider } from '../ui';
 import { AppShell } from './AppShell';
 import { DevAudio } from './DevAudio';
 import { DevFretboard } from './DevFretboard';
+import { DevQuiz } from './DevQuiz';
 import { DevUi } from './DevUi';
 import { HydrationGate } from './HydrationGate';
 
@@ -39,6 +40,7 @@ export function App() {
             <Route path="/dev/ui" element={<DevUi />} />
             <Route path="/dev/fretboard" element={<DevFretboard />} />
             <Route path="/dev/audio" element={<DevAudio />} />
+            <Route path="/dev/quiz" element={<DevQuiz />} />
             <Route path="*" element={<Navigate to="/learn" replace />} />
           </Routes>
         </HashRouter>

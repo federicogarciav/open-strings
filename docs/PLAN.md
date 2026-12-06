@@ -1060,69 +1060,69 @@ Status: shipped
 ### F6. Questions
 
 #### F6.1 Model, registry, note generators
-Status: todo · Read: sections 4, 8, 9
+Status: shipped · Read: sections 4, 8, 9
 
 **Tasks**
-- [ ] `Question` model, generator registry, `(params, tuning, rng, difficulty) => Question`
-- [ ] Generators: `findNote` (multi-answer), `nameNote`, `alphabetStep`, `enharmonic`, `findOctave`
+- [x] `Question` model, generator registry, `(params, tuning, rng, difficulty) => Question`
+- [x] Generators: `findNote` (multi-answer), `nameNote`, `alphabetStep`, `enharmonic`, `findOctave`
 
 **Tests**
-- [ ] unit: each generator with fixed seeds, all 3 tunings
-- [ ] prop: generated answers always valid per `src/theory`; params respected (strings, frets, naturalsOnly)
+- [x] unit: each generator with fixed seeds, all 3 tunings
+- [x] prop: generated answers always valid per `src/theory`; params respected (strings, frets, naturalsOnly)
 
 **Done when**
-- [ ] Difficulty 1 to 5 maps to the drill table for these generators
+- [x] Difficulty 1 to 5 maps to the drill table for these generators
 
 #### F6.2 Interval and scale generators
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `buildInterval`, `nameInterval`, `completeScale`, `spellScale`, `scaleDegree`
+- [x] `buildInterval`, `nameInterval`, `completeScale`, `spellScale`, `scaleDegree`
 
 **Tests**
-- [ ] unit + prop: as F6.1, including B-string crossing cases
+- [x] unit + prop: as F6.1, including B-string crossing cases
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 #### F6.3 Chord, key, shape and authored questions
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `spellChord`, `keyQuestion`, `keyFromNotes`, `placeShape`, `multipleChoice` (static, from content)
+- [x] `spellChord`, `keyQuestion`, `keyFromNotes`, `placeShape`, `multipleChoice` (static, from content)
 
 **Tests**
-- [ ] unit + prop: as F6.1; `keyFromNotes` never returns a key missing a given note
+- [x] unit + prop: as F6.1; `keyFromNotes` never returns a key missing a given note
 
 **Done when**
-- [ ] Coverage and mutation thresholds met
+- [x] Coverage and mutation thresholds met
 
 #### F6.4 Question UIs and feedback
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] One component per question type in `src/quiz`; answer checking; correct = green pulse + note sound, wrong = shake + show correct answer
-- [ ] One-handed layout at 390 px, check button pinned bottom
+- [x] One component per question type in `src/quiz`; answer checking; correct = green pulse + note sound, wrong = shake + show correct answer
+- [x] One-handed layout at 390 px, check button pinned bottom
 
 **Tests**
-- [ ] component: each type, right and wrong answer paths, multi-answer partial isn't counted correct
-- [ ] a11y: each type screen-reader labelled
-- [ ] visual: one screenshot per type
+- [x] component: each type, right and wrong answer paths, multi-answer partial isn't counted correct
+- [x] a11y: each type screen-reader labelled
+- [x] visual: one screenshot per type
 
 **Done when**
-- [ ] Every type playable in `#/dev/quiz`
+- [x] Every type playable in `#/dev/quiz`
 
 #### F6.5 Quiz playground
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `#/dev/quiz`: pick generator, JSON params, seed, tuning, difficulty; regenerate
+- [x] `#/dev/quiz`: pick generator, JSON params, seed, tuning, difficulty; regenerate
 
 **Tests**
-- [ ] e2e: playground generates and answers one question of each type
+- [x] e2e: playground generates and answers one question of each type
 
 **Done when**
-- [ ] Dev routes excluded from production nav (still reachable by URL)
+- [x] Dev routes excluded from production nav (still reachable by URL)
 
 ---
 

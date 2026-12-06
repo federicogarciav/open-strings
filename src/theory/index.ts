@@ -8,3 +8,4 @@ export * from './chords';
 export * from './keys';
 export * from './tunings';
 export * from './shapes';
+export * from './names';

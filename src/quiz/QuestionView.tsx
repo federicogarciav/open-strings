@@ -1,0 +1,129 @@
+import { useId, useState, type ComponentType } from 'react';
+import { useAudio, type AudioEngine } from '../audio';
+import { isChoiceQuestion, isTapQuestion, type Question, type Sound } from '../engine';
+import { parseNote } from '../theory';
+import { Button } from '../ui';
+import { useMotionAttr } from '../ui/motion';
+import type { BodyProps, Result } from './bodies';
+import { canCheck, checkAnswer, emptyResponse, type Response } from './check';
+import { QUESTION_COMPONENTS } from './questions';
+
+export type QuestionViewProps = {
+  question: Question;
+  /** Called once, when the player checks. */
+  onAnswered?: (result: { correct: boolean; response: Response }) => void;
+  /** Called with Continue, after the feedback. */
+  onContinue?: () => void;
+};
+
+function play(audio: AudioEngine, sound: Sound) {
+  const notes = sound.notes.map(parseNote);
+  if (notes.length === 1) audio.playNote(notes[0]!);
+  else audio.playNotes(notes, sound.mode);
+}
+
+/** The right answer in words, for the wrong-answer panel. */
+function answerText(q: Question): string {
+  if (isTapQuestion(q)) return 'The right spots are marked on the board.';
+  if (isChoiceQuestion(q)) return `Answer: ${q.payload.options[q.answer]}`;
+  return `Answer: ${q.answer.join(' ')}`;
+}
+
+/**
+ * One question, one-handed: the prompt, the way to answer, and the Check button pinned to the
+ * bottom in portrait. A landscape phone is too short to pin it over the neck, so there it follows.
+ * Right = green pulse and the note sound; wrong = a short shake and the right answer shown
+ * (docs/PLAN.md section 7).
+ */
+// One key per question object: a new question starts from nothing (no leftover taps, picks or
+// feedback), even when it is the same question again, like a missed one coming back in a lesson.
+const runKeys = new WeakMap<Question, number>();
+let nextRunKey = 0;
+function runKey(q: Question): number {
+  let k = runKeys.get(q);
+  if (k === undefined) {
+    k = nextRunKey++;
+    runKeys.set(q, k);
+  }
+  return k;
+}
+
+export function QuestionView(props: QuestionViewProps) {
+  return <QuestionRun key={runKey(props.question)} {...props} />;
+}
+
+function QuestionRun({ question: q, onAnswered, onContinue }: QuestionViewProps) {
+  const [response, setResponse] = useState<Response>(() => emptyResponse(q));
+  const [result, setResult] = useState<Result>(null);
+  const audio = useAudio();
+  const motion = useMotionAttr();
+  const promptId = useId();
+  // The map pairs each type with its own component; the question's type picks the right pair.
+  const Body = QUESTION_COMPONENTS[q.type] as unknown as ComponentType<
+    BodyProps<Question> & { labelledBy: string }
+  >;
+
+  const check = () => {
+    const correct = checkAnswer(q, response);
+    setResult(correct ? 'correct' : 'wrong');
+    if (correct && q.sound) play(audio, q.sound);
+    onAnswered?.({ correct, response });
+  };
+  const animate = motion === 'full';
+
+  return (
+    <section
+      aria-labelledby={promptId}
+      // Landscape: the neck gets the full width (frets 0 to 12 at once) and the bar follows it.
+      className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 landscape:max-w-5xl"
+    >
+      <h2 id={promptId} className="text-heading leading-snug">
+        {q.prompt}
+      </h2>
+      <div
+        data-testid="question-body"
+        data-result={result ?? undefined}
+        data-motion={motion}
+        className={result === 'wrong' && animate ? 'animate-[shake_250ms_ease-out]' : ''}
+      >
+        <Body
+          question={q}
+          response={response}
+          onChange={setResponse}
+          result={result}
+          labelledBy={promptId}
+        />
+      </div>
+      <div className="sticky bottom-0 -mx-4 mt-auto landscape:static flex flex-col gap-3 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div role="status" aria-live="polite">
+          {result && (
+            <div
+              data-testid="feedback"
+              data-result={result}
+              data-motion={motion}
+              className={`rounded-ui border px-4 py-3 ${
+                result === 'correct'
+                  ? `border-success bg-success-bg text-success ${animate ? 'animate-[pulse-once_250ms_ease-out]' : ''}`
+                  : 'border-error bg-surface text-error'
+              }`}
+            >
+              <p className="font-display text-heading">
+                {result === 'correct' ? 'Correct' : 'Not quite.'}
+              </p>
+              {result === 'wrong' && <p className="text-body text-text">{answerText(q)}</p>}
+            </div>
+          )}
+        </div>
+        {result === null ? (
+          <Button block disabled={!canCheck(response)} onClick={check}>
+            Check
+          </Button>
+        ) : (
+          <Button block onClick={onContinue}>
+            Continue
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
