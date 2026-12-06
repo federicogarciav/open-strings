@@ -118,6 +118,39 @@ it('explains params the generator refuses', async () => {
   await expect.element(screen.getByRole('alert')).toBeVisible();
 });
 
+it('explains refused params one field per line, in words', async () => {
+  const screen = await renderAt('?gen=multipleChoice');
+  const text = screen.getByRole('alert').element().textContent!;
+  expect(text).toContain('prompt: Invalid input: expected string, received undefined');
+  expect(text).toContain('options: Invalid input: expected array, received undefined');
+  // No raw issue JSON, and nothing cut off.
+  expect(text).not.toContain('"code"');
+  expect(text).toMatch(/undefined$/);
+});
+
+it("shows the generator's own reason when the window has no question", async () => {
+  const params = { intervals: ['P8'], strings: [1], frets: [0, 5] };
+  const screen = await renderAt(
+    `?gen=buildInterval&params=${encodeURIComponent(JSON.stringify(params))}`,
+  );
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('No interval fits this window');
+});
+
+it('picking multipleChoice fills in example params that work', async () => {
+  const screen = await renderAt('?gen=findNote&seed=1');
+  await screen.getByRole('button', { name: 'multipleChoice', exact: true }).click();
+  const shown = () => json(screen.getByTestId('question-json').element().textContent!);
+  await expect.poll(() => shown().type).toBe('multipleChoice');
+  const q = shown();
+  await expect.element(screen.getByRole('heading', { level: 2, name: q.prompt })).toBeVisible();
+  const draft = JSON.parse(
+    (screen.getByLabelText('Params (JSON)').element() as HTMLTextAreaElement).value,
+  ) as { prompt: string };
+  expect(draft.prompt).toBe(q.prompt);
+  const search = new URLSearchParams(screen.getByTestId('search').element().textContent!);
+  expect(JSON.parse(search.get('params')!)).toEqual(draft);
+});
+
 it('keeps every control at 44 px', async () => {
   const screen = await renderAt('?gen=spellScale&seed=1');
   expect(countTapTargets(screen.container)).toBeGreaterThan(20);

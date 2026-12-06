@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
+import { z } from 'zod';
 import {
   DIFFICULTIES,
   GENERATOR_IDS,
@@ -51,8 +52,27 @@ function parseParams(text: string): Record<string, unknown> | string {
   }
 }
 
-/** First line of a generator or zod error, short enough to read on a phone. */
-const shortError = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 300);
+/** A refusal in words: one line per bad param for a schema error, else the generator's message. */
+function errorText(e: unknown): string {
+  if (e instanceof z.ZodError) {
+    return e.issues
+      .map((issue) => `${issue.path.map(String).join('.') || 'params'}: ${issue.message}`)
+      .join('\n');
+  }
+  return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * Generators with no difficulty defaults (multipleChoice is written in lesson content), so picking
+ * one starts from params that work.
+ */
+const EXAMPLE_PARAMS: Partial<Record<GeneratorId, Record<string, unknown>>> = {
+  multipleChoice: {
+    prompt: 'How many letters are in the musical alphabet?',
+    options: ['7', '12', '5'],
+    answer: 0,
+  },
+};
 
 /**
  * `#/dev/quiz`: any generator with any params, seed, tuning and difficulty, answered for real.
@@ -93,7 +113,7 @@ export function DevQuiz() {
         question: generateQuestion(gen, params, TUNINGS[tuningId], createRng(seed), difficulty),
       };
     } catch (e) {
-      return { error: shortError(e) };
+      return { error: errorText(e) };
     }
   }, [gen, paramsText, tuningId, seed, difficulty]);
 
@@ -108,10 +128,13 @@ export function DevQuiz() {
           <Chip
             key={id}
             selected={id === gen}
-            // Params belong to one generator: a new one starts from its difficulty defaults.
+            // Params belong to one generator: a new one starts from its difficulty defaults, or
+            // from an example when it has none.
             onClick={() => {
-              setDraft('{}');
-              set({ gen: id, params: null });
+              const example = EXAMPLE_PARAMS[id];
+              const params = example ? JSON.stringify(example) : null;
+              setDraft(params ?? '{}');
+              set({ gen: id, params });
             }}
           >
             {id}
@@ -171,7 +194,7 @@ export function DevQuiz() {
       {outcome.error !== undefined ? (
         <p
           role="alert"
-          className="rounded-ui border border-error bg-surface p-3 text-body text-error"
+          className="rounded-ui border border-error bg-surface p-3 text-body whitespace-pre-line text-error"
         >
           {outcome.error}
         </p>
