@@ -35,8 +35,30 @@ export abstract class LazyEngine implements AudioEngine {
   private loading: Promise<void> | null = null;
   private waiting: Strike[] | null = null;
   private readonly listeners = new Set<() => void>();
+  private level = 1;
 
   protected constructor(private readonly unlock: () => AudioContext) {}
+
+  /** 0 to 1, the Volume setting: a gain on every note from the next one on. */
+  get volume(): number {
+    return this.level;
+  }
+
+  set volume(value: number) {
+    this.level = Math.min(1, Math.max(0, value));
+    this.volumeChanged();
+  }
+
+  /** Called after every volume change, for an engine that applies it somewhere other than velocity. */
+  protected volumeChanged(): void {}
+
+  /**
+   * The velocity to strike with at the current volume. Velocity is a linear gain in Tone, so the
+   * volume multiplies it; an engine that maps velocity to gain differently overrides this.
+   */
+  protected atVolume(velocity: number): number {
+    return velocity * this.level;
+  }
 
   get state(): EngineState {
     return this.current;
@@ -85,7 +107,7 @@ export abstract class LazyEngine implements AudioEngine {
         note: n,
         offset: 0,
         duration: opts.duration ?? DEFAULT_DURATION,
-        velocity: opts.velocity ?? DEFAULT_VELOCITY,
+        velocity: this.atVolume(opts.velocity ?? DEFAULT_VELOCITY),
       },
     ]);
   }
@@ -97,7 +119,7 @@ export abstract class LazyEngine implements AudioEngine {
         note,
         offset: i * gap,
         duration: DEFAULT_DURATION,
-        velocity: DEFAULT_VELOCITY,
+        velocity: this.atVolume(DEFAULT_VELOCITY),
       })),
     );
   }

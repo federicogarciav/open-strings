@@ -12,6 +12,7 @@ type SamplerLike = {
 };
 
 type NodeLike = { connect(node: unknown): unknown };
+type VolumeLike = NodeLike & { volume: { value: number } };
 type ReverbLike = { toDestination(): unknown; ready: Promise<void> };
 
 /** The parts of Tone the engine uses, so tests can hand in a fake. */
@@ -31,7 +32,7 @@ export type ToneLike = {
     frequency: number;
     rolloff: -12 | -24;
   }) => NodeLike;
-  Volume: new (options: { volume: number }) => NodeLike;
+  Volume: new (options: { volume: number }) => VolumeLike;
 };
 
 /** The sounds the sampler can make (docs/PLAN.md F4.4): clean, or the clean samples driven. */
@@ -76,6 +77,8 @@ export class ToneSamplerEngine extends LazyEngine {
   private currentVoice: GuitarVoice = 'clean';
   /** The first node of each voice's chain, built when first used. */
   private readonly chains = new Map<GuitarVoice, unknown>();
+  /** The level trim at the end of each driven voice's chain, which also carries the volume. */
+  private readonly trims = new Map<Exclude<GuitarVoice, 'clean'>, VolumeLike>();
   /** Pending release per note name, so Stop can cancel them and a re-strike can push one back. */
   private readonly releases = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -118,6 +121,8 @@ export class ToneSamplerEngine extends LazyEngine {
 
   /** Changes the sound from the next note on. The samples stay loaded; only the effects change. */
   setVoice(voice: GuitarVoice): void {
+    // Rerouting cuts off ringing notes, so only do it for a real change.
+    if (voice === this.currentVoice) return;
     this.currentVoice = voice;
     if (this.sampler) this.route();
   }
@@ -133,18 +138,40 @@ export class ToneSamplerEngine extends LazyEngine {
     let input = this.chains.get(voice);
     if (!input) {
       const Tone = this.tone!;
-      const { lowCut, drive, highCut, trimDb } = DRIVE[voice];
+      const { lowCut, drive, highCut } = DRIVE[voice];
+      const trim = new Tone.Volume({ volume: this.trimDb(voice) });
+      this.trims.set(voice, trim);
       const nodes: NodeLike[] = [
         new Tone.Filter({ type: 'highpass', frequency: lowCut, rolloff: -12 }),
         new Tone.Distortion({ distortion: drive, oversample: '4x' }),
         new Tone.Filter({ type: 'lowpass', frequency: highCut, rolloff: -24 }),
-        new Tone.Volume({ volume: trimDb }),
+        trim,
       ];
       nodes.forEach((node, i) => node.connect(nodes[i + 1] ?? this.reverb));
       input = nodes[0];
       this.chains.set(voice, input);
     }
     return input;
+  }
+
+  /**
+   * A distorted note is about as loud however hard it hits the drive, so on a driven voice the
+   * volume is a gain after the drive, on the trim, like an amp's master volume. Clean scales the
+   * velocity as usual.
+   */
+  protected override atVolume(velocity: number): number {
+    return this.currentVoice === 'clean' ? super.atVolume(velocity) : velocity;
+  }
+
+  protected override volumeChanged(): void {
+    this.trims.forEach((trim, voice) => (trim.volume.value = this.trimDb(voice)));
+  }
+
+  /** The voice's level trim with the volume on top, in dB (-Infinity at 0). */
+  private trimDb(voice: Exclude<GuitarVoice, 'clean'>): number {
+    return this.volume === 1
+      ? DRIVE[voice].trimDb
+      : DRIVE[voice].trimDb + 20 * Math.log10(this.volume);
   }
 
   // Attacks go on the context's own clock: Tone.now() adds a 0.1 s look-ahead to every tap.

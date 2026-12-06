@@ -1,0 +1,42 @@
+{
+  "os:progress": {
+    "completedLessons": {
+      "u1-l1": { "firstAt": "2026-11-20T18:00:00.000Z", "bestAccuracy": 0.9, "timesDone": 2 }
+    },
+    "xp": { "total": 45, "byDay": { "2026-11-20": 25, "2026-11-21": 20 } },
+    "streak": { "current": 2, "longest": 2, "lastActiveDay": "2026-11-21", "freezes": 0 },
+    "hearts": { "current": 4, "max": 5, "lastRefillDay": "2026-11-21" },
+    "dailyGoalXp": 20
+  },
+  "os:settings": {
+    "tuning": "dropD",
+    "labels": "names",
+    "sound": false,
+    "volume": 0.5,
+    "accidentals": "flats",
+    "fretCount": 22,
+    "reduceMotion": true
+  },
+  "os:srs": [
+    {
+      "id": "note:standard:s6f5",
+      "kind": "note",
+      "box": 2,
+      "due": "2026-11-24T00:00:00.000Z",
+      "seen": 3,
+      "correct": 2,
+      "lastAt": "2026-11-21T18:05:00.000Z"
+    }
+  ],
+  "os:attempts": [
+    {
+      "id": "6f1c2a52-4d1e-4b8a-9c3e-2f7d8a9b0c11",
+      "at": "2026-11-21T18:05:00.000Z",
+      "questionType": "findNote",
+      "srsItemId": "note:standard:s6f5",
+      "correct": true,
+      "ms": 2400,
+      "source": "lesson"
+    }
+  ]
+}

@@ -29,11 +29,33 @@ const theoryBoundary = Array.from({ length: 8 }, (_, depth) => ({
 }));
 
 // no-restricted-properties only sees `Math.random`, not `globalThis.Math.random`.
+const randomMessage = 'Use createRng from src/engine/rng.ts.';
 const randomViaGlobal = {
   selector:
     "MemberExpression[property.name='random'][object.type='MemberExpression'][object.property.name='Math']",
-  message: 'Use createRng from src/engine/rng.ts.',
+  message: randomMessage,
 };
+const noMathRandom = {
+  'no-restricted-properties': [
+    'error',
+    { object: 'Math', property: 'random', message: randomMessage },
+  ],
+};
+
+// Storage goes through the repositories in src/storage; only the adapter touches localStorage
+// (docs/PLAN.md section 4). Bare `localStorage` is a global; the selectors catch window.localStorage,
+// globalThis['localStorage'] and destructuring it out of window.
+const storageMessage =
+  'Use the repositories in src/storage: only src/storage/adapter.ts touches localStorage.';
+const noLocalStorageGlobal = {
+  'no-restricted-globals': ['error', { name: 'localStorage', message: storageMessage }],
+};
+const localStorageSyntax = [
+  "MemberExpression[property.name='localStorage']",
+  "MemberExpression[property.value='localStorage']",
+  "ObjectPattern > Property[key.name='localStorage']",
+].map((selector) => ({ selector, message: storageMessage }));
+const restrictSyntax = (...selectors) => ({ 'no-restricted-syntax': ['error', ...selectors] });
 
 export default defineConfig(
   globalIgnores([
@@ -58,21 +80,30 @@ export default defineConfig(
   },
   theoryBoundary,
   {
-    // Randomness only through the seeded RNG, so tests and quizzes stay reproducible.
-    ignores: ['src/engine/rng.ts'],
+    // Randomness only through the seeded RNG, so tests and quizzes stay reproducible. Storage only
+    // through the repositories.
     rules: {
-      'no-restricted-properties': [
-        'error',
-        { object: 'Math', property: 'random', message: 'Use createRng from src/engine/rng.ts.' },
-      ],
-      'no-restricted-syntax': ['error', randomViaGlobal],
+      ...noMathRandom,
+      ...noLocalStorageGlobal,
+      ...restrictSyntax(randomViaGlobal, ...localStorageSyntax),
     },
   },
+  // Each exception below replaces the rule options above for its files, so it repeats the rest.
   {
-    // no-restricted-imports ignores import(). This replaces the options above, so repeat them.
+    files: ['src/engine/rng.ts'],
+    rules: { 'no-restricted-properties': 'off', ...restrictSyntax(...localStorageSyntax) },
+  },
+  {
+    // Section 10: tests clear and seed the real storage.
+    files: ['src/storage/adapter.ts', '**/*.test.{ts,tsx}', 'e2e/**/*.ts'],
+    rules: { 'no-restricted-globals': 'off', ...restrictSyntax(randomViaGlobal) },
+  },
+  {
+    // no-restricted-imports ignores import().
     files: ['src/theory/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-syntax': ['error', randomViaGlobal, { selector: 'ImportExpression', message }],
-    },
+    rules: restrictSyntax(randomViaGlobal, ...localStorageSyntax, {
+      selector: 'ImportExpression',
+      message,
+    }),
   },
 );

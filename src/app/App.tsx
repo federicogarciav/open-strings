@@ -1,30 +1,48 @@
+import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AudioProvider } from '../audio';
 import { JamScreen, LearnScreen, PracticeScreen, ProfileScreen } from '../features';
+import { useSettingsStore } from '../storage';
+import { MotionProvider } from '../ui';
 import { AppShell } from './AppShell';
 import { DevAudio } from './DevAudio';
 import { DevFretboard } from './DevFretboard';
 import { DevUi } from './DevUi';
+import { HydrationGate } from './HydrationGate';
+
+/** Hands the saved settings to the parts of the app that read them through context. */
+function SettingsProviders({ children }: { children: ReactNode }) {
+  const { sound, guitarSound, volume, reduceMotion } = useSettingsStore((s) => s.settings);
+  return (
+    // Off means "follow the phone", so a phone set to reduce motion still gets it.
+    <MotionProvider reduceMotion={reduceMotion || undefined}>
+      <AudioProvider sound={sound} voice={guitarSound} volume={volume}>
+        {children}
+      </AudioProvider>
+    </MotionProvider>
+  );
+}
 
 // Hash routes: GitHub Pages has no SPA fallback, so a refresh on a deep path would 404.
-// Sound is on until the Sound setting exists (F5) to turn it off.
 export function App() {
   return (
-    <AudioProvider sound>
-      <HashRouter>
-        <Routes>
-          <Route element={<AppShell />}>
-            <Route path="/learn" element={<LearnScreen />} />
-            <Route path="/practice" element={<PracticeScreen />} />
-            <Route path="/jam" element={<JamScreen />} />
-            <Route path="/profile" element={<ProfileScreen />} />
-          </Route>
-          <Route path="/dev/ui" element={<DevUi />} />
-          <Route path="/dev/fretboard" element={<DevFretboard />} />
-          <Route path="/dev/audio" element={<DevAudio />} />
-          <Route path="*" element={<Navigate to="/learn" replace />} />
-        </Routes>
-      </HashRouter>
-    </AudioProvider>
+    <HydrationGate>
+      <SettingsProviders>
+        <HashRouter>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/learn" element={<LearnScreen />} />
+              <Route path="/practice" element={<PracticeScreen />} />
+              <Route path="/jam" element={<JamScreen />} />
+              <Route path="/profile" element={<ProfileScreen />} />
+            </Route>
+            <Route path="/dev/ui" element={<DevUi />} />
+            <Route path="/dev/fretboard" element={<DevFretboard />} />
+            <Route path="/dev/audio" element={<DevAudio />} />
+            <Route path="*" element={<Navigate to="/learn" replace />} />
+          </Routes>
+        </HashRouter>
+      </SettingsProviders>
+    </HydrationGate>
   );
 }

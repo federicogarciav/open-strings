@@ -51,8 +51,11 @@ function fakeTone() {
     }
   }
   class Volume extends FakeNode {
+    /** Tone.Volume's gain in dB, as a signal the engine can set later. */
+    volume: { value: number };
     constructor(options: Record<string, unknown>) {
       super('volume', options);
+      this.volume = { value: options.volume as number };
     }
   }
   const samplers: Sampler[] = [];
@@ -504,5 +507,92 @@ describe('ToneSamplerEngine voices', () => {
     await done;
     expect(engine.voice).toBe('highGain');
     expect(path(fake)).toEqual(['highpass', 'distortion', 'lowpass', 'volume']);
+  });
+});
+
+describe('ToneSamplerEngine voice changes', () => {
+  it('setting the voice it already has leaves the routing alone, so ringing notes go on', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('highGain');
+    const connects = fake.calls.connect.mock.calls.length;
+    const disconnect = vi.spyOn(fake.sampler(), 'disconnect');
+    engine.setVoice('highGain');
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(fake.calls.connect).toHaveBeenCalledTimes(connects);
+  });
+});
+
+describe('ToneSamplerEngine volume', () => {
+  it('scales the velocity of every note', async () => {
+    const { engine, fake } = await readyEngine();
+    expect(engine.volume).toBe(1);
+    engine.volume = 0.25;
+    engine.playNote(parseNote('E2'), { velocity: 0.6 });
+    expect(fake.sources.at(-1)!.velocity).toBeCloseTo(0.15);
+    engine.playNotes(['A2', 'D3'].map(parseNote), 'chord');
+    expect(fake.sources.slice(-2).map((s) => s.velocity)).toEqual([
+      DEFAULT_VELOCITY * 0.25,
+      DEFAULT_VELOCITY * 0.25,
+    ]);
+  });
+
+  it('is silent at 0', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.volume = 0;
+    engine.playNote(parseNote('E2'));
+    expect(fake.sources.at(-1)!.velocity).toBe(0);
+  });
+});
+
+describe('ToneSamplerEngine volume on the driven voices', () => {
+  const trimOf = (fake: ReturnType<typeof fakeTone>, i: number) =>
+    nodeOf(fake, 'volume')[i] as unknown as { volume: { value: number } };
+
+  // Turning the velocity down before the drive barely changes how loud a distorted note is, so
+  // the volume goes after it, on the level trim, like an amp's master volume.
+  it.each(['crunch', 'highGain'] as const)(
+    '%s keeps full velocity and turns the trim down instead',
+    async (voice) => {
+      const { engine, fake } = await readyEngine();
+      engine.setVoice(voice);
+      engine.volume = 0.5;
+      engine.playNote(parseNote('E2'));
+      expect(fake.sources.at(-1)!.velocity).toBe(DEFAULT_VELOCITY);
+      expect(trimOf(fake, 0).volume.value).toBeCloseTo(DRIVE[voice].trimDb - 6.02, 2);
+    },
+  );
+
+  it('builds a chain at the volume already set', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.volume = 0.25;
+    engine.setVoice('highGain');
+    expect(trimOf(fake, 0).volume.value).toBeCloseTo(DRIVE.highGain.trimDb - 12.04, 2);
+  });
+
+  it('updates every chain built so far, and back up to the plain trim at full volume', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('crunch');
+    engine.setVoice('highGain');
+    engine.volume = 0.5;
+    expect(trimOf(fake, 0).volume.value).toBeCloseTo(DRIVE.crunch.trimDb - 6.02, 2);
+    expect(trimOf(fake, 1).volume.value).toBeCloseTo(DRIVE.highGain.trimDb - 6.02, 2);
+    engine.volume = 1;
+    expect(trimOf(fake, 0).volume.value).toBe(DRIVE.crunch.trimDb);
+    expect(trimOf(fake, 1).volume.value).toBe(DRIVE.highGain.trimDb);
+  });
+
+  it('mutes at 0', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('highGain');
+    engine.volume = 0;
+    expect(trimOf(fake, 0).volume.value).toBe(-Infinity);
+  });
+
+  it('clean still scales the velocity, and has no trim to set', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.volume = 0.5;
+    engine.playNote(parseNote('E2'));
+    expect(fake.sources.at(-1)!.velocity).toBe(DEFAULT_VELOCITY * 0.5);
+    expect(nodeOf(fake, 'volume')).toEqual([]);
   });
 });

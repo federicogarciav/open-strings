@@ -10,6 +10,7 @@ export { MotionProvider, useReducedMotion } from './motion';
 export { ProgressBar } from './ProgressBar';
 export { Sheet } from './Sheet';
 export { StreakFlame } from './StreakFlame';
+export { Switch } from './Switch';
 export { Toast, type ToastTone } from './Toast';
 export { useOrientation, type Orientation } from './useOrientation';
 export { XpBadge } from './XpBadge';

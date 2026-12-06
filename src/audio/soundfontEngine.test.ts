@@ -97,3 +97,51 @@ describe('SoundfontEngine instruments', () => {
     expect(engine.state).toBe('ready');
   });
 });
+
+describe('SoundfontEngine self-hosted', () => {
+  it('loads from its own URL with the extra gain it was given', async () => {
+    const Soundfont = vi.fn(() => ({ load: Promise.resolve(), start: vi.fn(), stop: vi.fn() }));
+    const context = { state: 'running', currentTime: 0 } as AudioContext;
+    const engine = new SoundfontEngine({
+      loadSmplr: async () => ({ Soundfont }),
+      unlock: () => context,
+      instrument: 'overdriven_guitar',
+      kit: 'FluidR3_GM',
+      instrumentUrl: '/base/samples/overdriven-guitar/overdriven_guitar-mp3.js',
+      extraGain: 12,
+    });
+    await engine.init();
+    // Only the URL: smplr ignores kit and instrument once it has one, and warns about them.
+    expect(Soundfont).toHaveBeenCalledWith(context, {
+      instrumentUrl: '/base/samples/overdriven-guitar/overdriven_guitar-mp3.js',
+      extraGain: 12,
+    });
+    expect(engine.source).toMatchObject({ instrument: 'overdriven_guitar', kit: 'FluidR3_GM' });
+  });
+});
+
+describe('SoundfontEngine volume', () => {
+  // smplr plays velocity v at gain (v / 127)², so the volume must scale velocity by its square
+  // root for the gain to follow the volume, as it does on the sampler.
+  it('scales the gain of every note by the volume, as on the sampler', async () => {
+    const { engine, start } = await ready();
+    expect(engine.volume).toBe(1);
+    const gain = () => (start.mock.lastCall![0].velocity / 127) ** 2;
+    engine.playNote(parseNote('E2'), { velocity: 1 });
+    expect(gain()).toBe(1);
+    engine.volume = 0.25;
+    engine.playNote(parseNote('E2'), { velocity: 1 });
+    expect(start.mock.lastCall![0].velocity).toBe(64);
+    expect(gain()).toBeCloseTo(0.25, 2);
+    engine.playNotes([parseNote('A2')], 'chord');
+    expect(start.mock.lastCall![0].velocity).toBe(Math.round(0.8 * 0.5 * 127));
+  });
+
+  it('keeps the volume between 0 and 1', async () => {
+    const { engine } = await ready();
+    engine.volume = 3;
+    expect(engine.volume).toBe(1);
+    engine.volume = -1;
+    expect(engine.volume).toBe(0);
+  });
+});

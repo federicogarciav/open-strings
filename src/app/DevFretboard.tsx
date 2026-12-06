@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { Fretboard, type FretMarker, type MarkerLabels } from '../fretboard';
+import { useSettingsStore } from '../storage';
 import {
   TUNINGS,
   TUNING_IDS,
@@ -88,7 +89,9 @@ const describe = (p: FretPos) => `string ${p.string}, fret ${p.fret}`;
  */
 export function DevFretboard() {
   const [params, setParams] = useSearchParams();
-  const tuningId = pickOne(params.get('tuning'), TUNING_IDS, 'standard');
+  // The URL wins; without one, the board starts from the Tuning setting.
+  const savedTuning = useSettingsStore((s) => s.settings.tuning);
+  const tuningId = pickOne(params.get('tuning'), TUNING_IDS, savedTuning);
   const range = parseRange(params.get('range')) ?? [0, 12];
   const focus = parseRange(params.get('focus'));
   const labels = pickOne(

@@ -49,3 +49,18 @@ for (const tab of ['practice', 'jam', 'profile']) {
     expect(await axeViolations(page)).toEqual([]);
   });
 }
+
+test('settings screen has no axe violations', async ({ page }) => {
+  await page.goto('./#/profile');
+  await expect(page.getByRole('region', { name: 'Settings' })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test('settings screen with the reset sheet open has no axe violations', async ({ page }) => {
+  await page.goto('./#/profile');
+  await page.getByRole('button', { name: 'Reset everything' }).click();
+  await expect(page.getByRole('dialog', { name: 'Reset everything?' })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});

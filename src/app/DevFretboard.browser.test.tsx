@@ -3,6 +3,7 @@ import { cdp, page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { MemoryRouter, useLocation } from 'react-router';
 import '../index.css';
+import { resetStores, useSettingsStore } from '../storage';
 import { DevFretboard } from './DevFretboard';
 
 function Search() {
@@ -18,6 +19,7 @@ const renderAt = (search: string) =>
   );
 
 afterEach(async () => {
+  resetStores();
   await cdp().send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
   await page.viewport(390, 844);
 });
@@ -48,4 +50,30 @@ it('keeps its usual 16 px margin on a phone without a notch', async () => {
   const main = screen.getByRole('main').element();
   expect(getComputedStyle(main).paddingLeft).toBe('16px');
   expect(getComputedStyle(main).paddingRight).toBe('16px');
+});
+
+it('starts from the tuning setting when the URL names none', async () => {
+  useSettingsStore.setState({
+    settings: { ...useSettingsStore.getState().settings, tuning: 'facgce' },
+  });
+  const screen = await renderAt('?range=0-5');
+  const tunings = screen.getByRole('group', { name: 'Tuning' });
+  await expect
+    .element(tunings.getByRole('button', { name: 'FACGCE' }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .element(tunings.getByRole('button', { name: 'Standard' }))
+    .toHaveAttribute('aria-pressed', 'false');
+  // The open strings drawn are FACGCE's: F on string 6.
+  expect(screen.container.querySelector('[data-open-label="6"]')!.textContent).toBe('F');
+});
+
+it('lets the URL override the tuning setting', async () => {
+  useSettingsStore.setState({
+    settings: { ...useSettingsStore.getState().settings, tuning: 'facgce' },
+  });
+  const screen = await renderAt('?range=0-5&tuning=dropD');
+  await expect
+    .element(screen.getByRole('group', { name: 'Tuning' }).getByRole('button', { name: 'Drop D' }))
+    .toHaveAttribute('aria-pressed', 'true');
 });

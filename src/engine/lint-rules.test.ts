@@ -80,3 +80,38 @@ describe('src/theory import boundary', { timeout }, () => {
     expect(await lint(importing(from), filePath)).toEqual([]);
   });
 });
+
+describe('localStorage ban', { timeout }, () => {
+  it.each([
+    ['localStorage.getItem("a");', 'src/app/f.ts'],
+    ['localStorage.setItem("a", "1");', 'src/features/profile/f.tsx'],
+    ['export const s = localStorage;', 'src/storage/repos.ts'],
+    ['window.localStorage.clear();', 'src/app/f.ts'],
+    ['globalThis.localStorage.clear();', 'src/engine/f.ts'],
+    ['self.localStorage.clear();', 'src/theory/f.ts'],
+    ['globalThis["localStorage"].clear();', 'src/ui/f.ts'],
+    ['const { localStorage: ls } = window;\nls.clear();', 'src/app/f.ts'],
+    ['localStorage.clear();', 'src/engine/rng.ts'],
+  ])('reports %s in %s', async (code, filePath) => {
+    const rules = await rulesReported(`${code}\n`, filePath);
+    expect(rules.some((r) => r === 'no-restricted-globals' || r === 'no-restricted-syntax')).toBe(
+      true,
+    );
+  });
+
+  it('still reports Math.random next to it', async () => {
+    expect(
+      await rulesReported('export const x = Math.random();\n', 'src/storage/adapter.ts'),
+    ).toContain('no-restricted-properties');
+  });
+
+  it.each([
+    ['export const s = () => localStorage;', 'src/storage/adapter.ts'],
+    ['export const s = () => globalThis.localStorage;', 'src/storage/adapter.ts'],
+    // Section 10: tests clear and seed the real storage.
+    ['localStorage.clear();', 'src/app/App.browser.test.tsx'],
+    ['localStorage.clear();', 'src/storage/repos.test.ts'],
+  ])('allows %s in %s', async (code, filePath) => {
+    expect(await lint(`${code}\n`, filePath)).toEqual([]);
+  });
+});

@@ -1012,48 +1012,48 @@ Status: shipped · Read: section 6
 ### F5. Storage and settings
 
 #### F5.1 Adapter, repositories, migrations
-Status: todo · Read: section 4 (storage)
+Status: shipped · Read: section 4 (storage)
 
 **Tasks**
-- [ ] Async `StorageAdapter`, `LocalStorageAdapter`, namespaced keys
-- [ ] `ProgressRepo`, `SrsRepo`, `SettingsRepo`, `AttemptLog` (UUIDs, cap 5,000), `updatedAt` everywhere
-- [ ] `schemaVersion` + `migrations/`
+- [x] Async `StorageAdapter`, `LocalStorageAdapter`, namespaced keys
+- [x] `ProgressRepo`, `SrsRepo`, `SettingsRepo`, `AttemptLog` (UUIDs, cap 5,000), `updatedAt` everywhere
+- [x] `schemaVersion` + `migrations/`
 
 **Tests**
-- [ ] unit: defaults on empty storage, corrupt JSON falls back, quota error handled, v0 fixture migrates to v1, attempt log cap
-- [ ] lint: no `localStorage` outside the adapter (ESLint rule)
+- [x] unit: defaults on empty storage, corrupt JSON falls back, quota error handled, v0 fixture migrates to v1, attempt log cap
+- [x] lint: no `localStorage` outside the adapter (ESLint rule)
 
 **Done when**
-- [ ] Coverage thresholds met
+- [x] Coverage thresholds met
 
 #### F5.2 Stores
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Zustand stores hydrated from repos, write-through on change, hydration gate in the app shell
+- [x] Zustand stores hydrated from repos, write-through on change, hydration gate in the app shell
 
 **Tests**
-- [ ] unit: store actions persist and rehydrate (reset stores in `beforeEach`)
+- [x] unit: store actions persist and rehydrate (reset stores in `beforeEach`)
 
 **Done when**
-- [ ] Reload keeps state (e2e)
+- [x] Reload keeps state (e2e)
 
 #### F5.3 Settings UI and backup
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Profile > Settings with every `Settings` field + daily goal
-- [ ] Guitar sound picker: the fretboard and lessons play the chosen voice
-- [ ] Self-host the FluidR3_GM `overdriven_guitar` soundfont with its CC BY 3.0 credit, and raise its level to within 3 dB of clean on the same note
-- [ ] Export JSON, import JSON (validated with zod), confirmed reset
+- [x] Profile > Settings with every `Settings` field + daily goal
+- [x] Guitar sound picker: the fretboard and lessons play the chosen voice
+- [x] Self-host the FluidR3_GM `overdriven_guitar` soundfont with its CC BY 3.0 credit, and raise its level to within 3 dB of clean on the same note
+- [x] Export JSON, import JSON (validated with zod), confirmed reset
 
 **Tests**
-- [ ] unit: export then import round-trips exactly; invalid import rejected with message
-- [ ] e2e: change tuning, reload, Fretboard playground shows the new tuning
-- [ ] a11y: settings screen
+- [x] unit: export then import round-trips exactly; invalid import rejected with message
+- [x] e2e: change tuning, reload, Fretboard playground shows the new tuning
+- [x] a11y: settings screen
 
 **Done when**
-- [ ] **You:** export file downloads on your phone
+- [x] **You:** export file downloads on your phone (Federico checked on his phone, 2026-12-06: export, import and reset all work)
 
 ---
 
