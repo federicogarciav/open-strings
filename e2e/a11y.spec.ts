@@ -34,6 +34,13 @@ test('UI showcase with the sheet open has no axe violations', async ({ page }) =
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test('fretboard playground has no axe violations', async ({ page }) => {
+  await page.goto('./#/dev/fretboard?range=0-12&markers=pent&labels=degrees');
+  await expect(page.getByRole('heading', { level: 1, name: 'Fretboard playground' })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 for (const tab of ['practice', 'jam', 'profile']) {
   test(`${tab} tab has no axe violations`, async ({ page }) => {
     await page.goto(`./#/${tab}`);

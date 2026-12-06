@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const isLandscape = (page: Page) => page.viewportSize()!.width > page.viewportSize()!.height;
+
+async function open(page: Page, query: string) {
+  await page.goto(`./#/dev/fretboard?${query}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Fretboard playground' })).toBeVisible();
+}
+
+/** True when the fret's whole column is inside the board's scroll area. */
+async function columnInView(page: Page, fret: number) {
+  const view = (await page.getByTestId('fretboard-scroll').boundingBox())!;
+  const col = (await page.locator(`[data-fret-column="${fret}"]`).boundingBox())!;
+  return col.x >= view.x - 0.5 && col.x + col.width <= view.x + view.width + 0.5;
+}
+
+async function columnsInView(page: Page, last: number) {
+  const shown: number[] = [];
+  for (let fret = 0; fret <= last; fret++) if (await columnInView(page, fret)) shown.push(fret);
+  return shown;
+}
+
+const noHorizontalOverflow = (page: Page) =>
+  page.evaluate(() => {
+    const { document: doc, innerWidth } = globalThis as unknown as {
+      document: { documentElement: { scrollWidth: number } };
+      innerWidth: number;
+    };
+    return doc.documentElement.scrollWidth <= innerWidth;
+  });
+
+test('tapping a cell reports its string and fret', async ({ page }) => {
+  await open(page, 'range=0-5');
+  const readout = page.getByTestId('tap-readout');
+  for (const [string, fret] of [
+    [1, 0],
+    [3, 2],
+    [6, 5],
+    [2, 4],
+    [5, 1],
+  ] as const) {
+    await page.getByRole('button', { name: `String ${string}, fret ${fret}` }).tap();
+    await expect(readout).toHaveText(`Tapped string ${string}, fret ${fret}`);
+  }
+});
+
+test('every cell is at least 44 by 44 px', async ({ page }) => {
+  await open(page, 'range=0-5');
+  const cells = page.locator('[data-cell]');
+  await expect(cells).toHaveCount(36);
+  for (const cell of await cells.all()) {
+    const b = (await cell.boundingBox())!;
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('a tap just either side of the line between two strings lands on the nearer one', async ({
+  page,
+}) => {
+  await open(page, 'range=0-5');
+  const readout = page.getByTestId('tap-readout');
+  const upper = (await page.getByRole('button', { name: 'String 3, fret 2' }).boundingBox())!;
+  const lower = (await page.getByRole('button', { name: 'String 4, fret 2' }).boundingBox())!;
+  const x = upper.x + upper.width / 2;
+  const line = (upper.y + upper.height + lower.y) / 2;
+  await page.touchscreen.tap(x, line - 4);
+  await expect(readout).toHaveText('Tapped string 3, fret 2');
+  await page.touchscreen.tap(x, line + 4);
+  await expect(readout).toHaveText('Tapped string 4, fret 2');
+});
+
+test('portrait shows the requested range; landscape shows 0 to 12 with no scroll', async ({
+  page,
+}) => {
+  if (isLandscape(page)) {
+    await open(page, 'range=0-12');
+    const scroll = page.getByTestId('fretboard-scroll');
+    await expect
+      .poll(() => columnsInView(page, 12))
+      .toEqual(Array.from({ length: 13 }, (_, f) => f));
+    // Runs in the page; e2e is typed for Node, so the element's box sizes are declared here.
+    type Box = { scrollWidth: number; clientWidth: number };
+    expect(
+      await scroll.evaluate(
+        (el) => (el as unknown as Box).scrollWidth <= (el as unknown as Box).clientWidth,
+      ),
+    ).toBe(true);
+    expect(await noHorizontalOverflow(page)).toBe(true);
+
+    // A 24-fret board shows 0 to 12 first and scrolls for the rest.
+    await open(page, 'range=0-24');
+    await expect.poll(() => columnInView(page, 12)).toBe(true);
+    expect(await columnInView(page, 0)).toBe(true);
+    expect(await columnInView(page, 24)).toBe(false);
+    // Mobile WebKit has no mouse wheel and Playwright no touch swipe, so pan the way a keyboard
+    // user would: End moves focus to fret 24 and the board scrolls it into view.
+    await page.getByRole('button', { name: 'String 1, fret 0' }).focus();
+    await page.keyboard.press('End');
+    await expect(page.getByRole('button', { name: 'String 1, fret 24' })).toBeFocused();
+    await expect.poll(() => columnInView(page, 24)).toBe(true);
+  } else {
+    await open(page, 'range=0-24&focus=9-10');
+    await expect.poll(() => columnInView(page, 9)).toBe(true);
+    expect(await columnInView(page, 10)).toBe(true);
+    const shown = await columnsInView(page, 24);
+    expect(shown.length).toBeGreaterThanOrEqual(5);
+    expect(shown.length).toBeLessThanOrEqual(7);
+    await expect(
+      page.getByRole('img', { name: /^Frets \d+ to \d+ of 0 to 24 in view$/ }),
+    ).toBeVisible();
+    expect(await noHorizontalOverflow(page)).toBe(true);
+  }
+});
+
+test('rotating keeps the same fret in view', async ({ page }) => {
+  await open(page, 'range=0-24&focus=16-16');
+  await expect.poll(() => columnInView(page, 16)).toBe(true);
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(() => columnInView(page, 16)).toBe(true);
+  await page.setViewportSize({ width, height });
+  await expect.poll(() => columnInView(page, 16)).toBe(true);
+});
+
+test('the playground controls change the board', async ({ page }) => {
+  await open(page, 'range=0-5');
+  const lowest = page.locator('[data-open-label="6"]');
+  await expect(lowest).toHaveText('E');
+  await page.getByRole('button', { name: 'FACGCE' }).click();
+  await expect(lowest).toHaveText('F');
+  await expect(page).toHaveURL(/tuning=facgce/);
+  await page.getByRole('button', { name: '0–24' }).click();
+  await expect(page.locator('[data-fret-column]')).toHaveCount(25);
+  await page.getByRole('button', { name: 'A minor pentatonic box 1' }).click();
+  await expect(page.locator('[data-marker]')).not.toHaveCount(0);
+});

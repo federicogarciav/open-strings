@@ -15,12 +15,13 @@
     "lint": "eslint --max-warnings=0 .",
     "test:unit": "node scripts/upper-drive.mjs node_modules/vitest/vitest.mjs run --project unit",
     "test:component": "node scripts/upper-drive.mjs node_modules/vitest/vitest.mjs run --project component",
-    "test:coverage": "node scripts/upper-drive.mjs node_modules/vitest/vitest.mjs run --coverage",
+    "test:coverage": "node scripts/upper-drive.mjs node_modules/vitest/vitest.mjs run --coverage --project unit --project component",
+    "test:perf": "node scripts/upper-drive.mjs node_modules/vitest/vitest.mjs run --project perf",
     "test:e2e": "playwright test",
     "test:lighthouse": "lhci autorun",
     "test:mutation": "node scripts/upper-drive.mjs node_modules/@stryker-mutator/core/bin/stryker.js run",
     "content:check": "tsx scripts/content-check.ts",
-    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run content:check",
+    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run test:perf && npm run content:check",
     "check:full": "npm run check && npm run build && npm run test:e2e && npm run test:lighthouse"
   },
   "overrides": {

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { matchesGlob } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import config from '../vite.config';
 import mutationConfig from '../vitest.mutation.config';
@@ -20,8 +21,15 @@ describe('test file globs', () => {
     ['src/ui/a.test.tsx', 'unit'],
     ['src/ui/a.browser.test.tsx', 'component'],
     ['src/ui/a.browser.test.ts', 'component'],
+    ['src/fretboard/a.perf.browser.test.tsx', 'perf'],
   ])('runs %s in the %s project only', (file, project) => {
     expect(projects.filter((p) => runs(p, file)).map((p) => p.name)).toEqual([project]);
+  });
+
+  it('runs perf tests in a real browser, like the component tests', () => {
+    const all = config.test?.projects as { test: { name?: string; browser?: unknown } }[];
+    const browserOf = (name: string) => all.find((p) => p.test.name === name)?.test.browser;
+    expect(browserOf('perf')).toEqual(browserOf('component'));
   });
 
   it.each([
@@ -81,5 +89,22 @@ describe('Playwright visual project', () => {
       if (project.name === 'visual' || project.name === 'offline') continue;
       expect(project.testIgnore).toContain('**/visual/**/*.spec.ts');
     }
+  });
+});
+
+describe('npm scripts', () => {
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+
+  // Coverage instrumentation slows every script about 4x, so frame-budget tests run on their own.
+  it('measures coverage over the unit and component projects, not perf', () => {
+    expect(scripts['test:coverage']).toMatch(/--project unit --project component/);
+    expect(scripts['test:coverage']).not.toMatch(/perf/);
+  });
+
+  it('still runs the perf project in check', () => {
+    expect(scripts['test:perf']).toMatch(/run --project perf$/);
+    expect(scripts.check).toContain('npm run test:perf');
   });
 });

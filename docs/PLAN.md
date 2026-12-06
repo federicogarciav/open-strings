@@ -546,10 +546,11 @@ Every sub-feature in section 12 lists which suites it adds tests to. Tests are w
 ```
 test:unit        vitest run --project unit
 test:component   vitest run --project component
+test:perf        vitest run --project perf   (frame-budget tests, no coverage)
 test:e2e         playwright test
 test:mutation    stryker run
 content:check    tsx scripts/content-check.ts
-check            typecheck + lint + test:unit (with coverage) + test:component + content:check
+check            typecheck + lint + test:unit and test:component (with coverage) + test:perf + content:check
 check:full       check + build + test:e2e (incl. a11y, offline) + lhci
 ```
 
@@ -875,59 +876,59 @@ Status: shipped
 ### F3. Fretboard
 
 #### F3.1 Static render
-Status: todo · Read: section 7 (Fretboard component)
+Status: shipped · Read: section 7 (Fretboard component)
 
 **Tasks**
-- [ ] SVG: nut left, high e on top, string thickness by gauge, fret wires, inlays (3, 5, 7, 9, 12 double, 15...24), fret numbers, open-string labels from tuning
-- [ ] Fret widths slightly decreasing, never under 44 px
+- [x] SVG: nut left, high e on top, string thickness by gauge, fret wires, inlays (3, 5, 7, 9, 12 double, 15...24), fret numbers, open-string labels from tuning
+- [x] Fret widths slightly decreasing, never under 44 px
 
 **Tests**
-- [ ] component: correct number of strings/frets for `fretRange`; open labels change with tuning
-- [ ] visual: standard 0 to 12, FACGCE 0 to 5
+- [x] component: correct number of strings/frets for `fretRange`; open labels change with tuning
+- [x] visual: standard 0 to 12, FACGCE 0 to 5
 
 **Done when**
-- [ ] `#/dev/fretboard` playground renders with tuning/range controls
+- [x] `#/dev/fretboard` playground renders with tuning/range controls
 
 #### F3.2 Markers
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Markers with degree color, root as rounded square, variants filled/ghost/outline, pulse, optional label (name/degree/none)
+- [x] Markers with degree color, root as rounded square, variants filled/ghost/outline, pulse, optional label (name/degree/none)
 
 **Tests**
-- [ ] component: root renders a square, others circles; labels follow the setting
-- [ ] visual: A minor pentatonic box 1 with degree colors
+- [x] component: root renders a square, others circles; labels follow the setting
+- [x] visual: A minor pentatonic box 1 with degree colors
 
 **Done when**
-- [ ] Root is distinguishable in grayscale (screenshot check)
+- [x] Root is distinguishable in grayscale (screenshot check)
 
 #### F3.3 Interaction
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `onTap({string, fret})`, whole fret cell is the hit area, pressed state, optional multi-select
+- [x] `onTap({string, fret})`, whole fret cell is the hit area, pressed state, optional multi-select
 
 **Tests**
-- [ ] component: tapping each cell corner returns the right position (real pointer events)
-- [ ] e2e: tap targets work in iPhone portrait and landscape
+- [x] component: tapping each cell corner returns the right position (real pointer events)
+- [x] e2e: tap targets work in iPhone portrait and landscape
 
 **Done when**
 - [ ] **You:** no mis-taps between adjacent strings on your phone
 
 #### F3.4 Responsive windowing
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Portrait: auto-fit a 5 to 7 fret window to `fretRange`, swipe to pan, mini-map strip
-- [ ] Landscape: 0 to 12 (15 if fits) without scroll; 24 frets via scroll
+- [x] Portrait: auto-fit a 5 to 7 fret window to `fretRange`, swipe to pan, mini-map strip
+- [x] Landscape: 0 to 12 (15 if fits) without scroll; 24 frets via scroll
 
 **Tests**
-- [ ] unit: window-fitting function for ranges and widths
-- [ ] e2e: portrait shows the requested range; landscape shows 0 to 12 with no scroll
-- [ ] perf: rendering 24 frets with 40 markers stays under one frame budget in a browser test
+- [x] unit: window-fitting function for ranges and widths
+- [x] e2e: portrait shows the requested range; landscape shows 0 to 12 with no scroll
+- [x] perf: rendering 24 frets with 40 markers stays under one frame budget in a browser test
 
 **Done when**
-- [ ] Rotating (viewport switch in e2e) keeps the same fret in view
+- [x] Rotating (viewport switch in e2e) keeps the same fret in view
 
 ---
 
@@ -1498,6 +1499,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-05 | Section 11, CLAUDE.md, both skills | Added the `humanizer` skill; Claude runs it on every report, doc, plan text, commit message and lesson it writes for Federico | Federico asked for it |
 | 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
 | 2026-12-06 | Sections 2, 7, 14; F2; F15.1, F15.2 | Light "Goldtop" theme (aged cream, black, dark gold, rosewood neck) replaces the dark purple theme; new token set and degree colors; Libre Caslon Text + Instrument Sans self-hosted via Fontsource; dark mode moved to v2; F15 boxes say theme colors instead of dark | Federico found the dark UI generic and picked Goldtop from three directions based on his guitars |
+| 2026-12-06 | Section 10, F3.4 | New `perf` Vitest project for `*.perf.browser.test.tsx`: same Chromium setup as `component`, run by `test:perf` inside `check`, outside the coverage run. The 16.7 ms budget is unchanged | V8 coverage slows all JavaScript about 4x: the F3.4 perf test measured an 18.4 ms median under coverage and 4.2 ms without, so `check` failed at random |
 
 ---
 

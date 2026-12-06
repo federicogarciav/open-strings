@@ -3,6 +3,20 @@ import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+const PERF_TESTS = 'src/**/*.perf.browser.test.{ts,tsx}';
+
+// Real Chromium for component and perf tests, sized like the phone in portrait. A fresh object
+// per project: Vitest fills in each project's browser instances in place.
+const provider = playwright();
+const browser = () => ({
+  enabled: true,
+  headless: true,
+  provider,
+  instances: [{ browser: 'chromium' as const }],
+  viewport: { width: 390, height: 844 },
+  screenshotFailures: false,
+});
+
 export default defineConfig({
   // GitHub Pages serves the app from https://<user>.github.io/open-strings/
   base: '/open-strings/',
@@ -23,15 +37,15 @@ export default defineConfig({
         test: {
           name: 'component',
           include: ['src/**/*.browser.test.{ts,tsx}'],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: [{ browser: 'chromium' }],
-            viewport: { width: 390, height: 844 },
-            screenshotFailures: false,
-          },
+          exclude: [PERF_TESTS],
+          browser: browser(),
         },
+      },
+      {
+        // Frame-budget tests. They run without coverage: V8's instrumentation slows every script,
+        // React included, about 4x, which would measure the instrumentation, not the code.
+        extends: true,
+        test: { name: 'perf', include: [PERF_TESTS], browser: browser() },
       },
     ],
     coverage: {
