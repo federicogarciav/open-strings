@@ -989,7 +989,7 @@ Status: shipped
 - [x] component: tapping a fret calls `playNote` with the right note (mock engine), for each tuning
 
 **Done when**
-- [ ] **You:** pick the sound on your phone; write the choice here
+- [x] **You:** pick the sound on your phone; write the choice here (Federico, 2026-12-06: both sound good. The self-hosted electric samples stay the default: they work offline and only need a credit)
 
 ---
 
