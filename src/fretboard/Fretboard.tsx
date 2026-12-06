@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type SyntheticEvent,
 } from 'react';
+import { useAudio } from '../audio';
 import {
   noteAt,
   openNote,
@@ -255,6 +256,7 @@ export function Fretboard({
   const strings = stringCount(tuning);
   const screenOrientation = useOrientation();
   const motion = useMotionAttr();
+  const audio = useAudio();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -381,6 +383,8 @@ export function Fretboard({
 
   const activate = useCallback(
     (pos: FretPos) => {
+      // Hearing the note is how the neck sticks (section 7). Silent when sound is off.
+      audio.playNote(noteAt(tuning, pos));
       onTap?.(pos);
       if (!multiSelect) return;
       const next = selection.some((p) => samePos(p, pos))
@@ -391,7 +395,7 @@ export function Fretboard({
     },
     // setSelection only depends on `board`, which `selection` already changes with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [onTap, multiSelect, selection, onSelectionChange],
+    [audio, tuning, onTap, multiSelect, selection, onSelectionChange],
   );
 
   const moveFocus = (pos: FretPos) => {

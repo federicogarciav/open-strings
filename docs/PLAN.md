@@ -951,42 +951,42 @@ Status: shipped · Read: section 7 (Fretboard component)
 ### F4. Audio
 
 #### F4.1 Samples and attribution
-Status: todo · Read: section 6
+Status: shipped · Read: section 6
 
 **Tasks**
-- [ ] Download tonejs-instruments `guitar-electric` mp3s (C#2 to C6, 17 files) into `public/samples/guitar-electric/`
-- [ ] `public/samples/ATTRIBUTION.md` and an exported attribution string (CC BY 3.0, source Karoryfer)
+- [x] Download tonejs-instruments `guitar-electric` mp3s (C#2 to C6, 17 files) into `public/samples/guitar-electric/`
+- [x] `public/samples/ATTRIBUTION.md` and an exported attribution string (CC BY 3.0, source Karoryfer)
 
 **Tests**
-- [ ] unit: sample map file list matches the files on disk
+- [x] unit: sample map file list matches the files on disk
 
 **Done when**
-- [ ] Total sample size noted in the box (expected under ~2 MB)
+- [x] Total sample size noted in the box (expected under ~2 MB): 17 files, 1,745,832 bytes (about 1.7 MB)
 
 #### F4.2 Audio engine
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `AudioEngine` interface and `ToneSamplerEngine` (urls map, light reverb, short release), lazy `Tone.start()` on first gesture
-- [ ] `useAudio` hook; no-op engine when sound is off
+- [x] `AudioEngine` interface and `ToneSamplerEngine` (urls map, light reverb, short release), lazy `Tone.start()` on first gesture
+- [x] `useAudio` hook; no-op engine when sound is off
 
 **Tests**
-- [ ] unit: note-to-sample URL mapping, engine state transitions (with mocked Tone)
-- [ ] e2e: after a tap, AudioContext state is `running`
+- [x] unit: note-to-sample URL mapping, engine state transitions (with mocked Tone)
+- [x] e2e: after a tap, AudioContext state is `running`
 
 **Done when**
 - [ ] **You:** open strings of all 3 tunings sound in tune against a tuner app
 
 #### F4.3 Wiring and audition page
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Fretboard taps play notes when sound is on
-- [ ] `#/dev/audio`: open strings per tuning, chromatic run E2 to E6, A/B against smplr Soundfont `electric_guitar_clean` (MusyngKite)
-- [ ] Settings hint about the iPhone silent switch
+- [x] Fretboard taps play notes when sound is on
+- [x] `#/dev/audio`: open strings per tuning, chromatic run E2 to E6, A/B against smplr Soundfont `electric_guitar_clean` (MusyngKite)
+- [x] Settings hint about the iPhone silent switch
 
 **Tests**
-- [ ] component: tapping a fret calls `playNote` with the right note (mock engine), for each tuning
+- [x] component: tapping a fret calls `playNote` with the right note (mock engine), for each tuning
 
 **Done when**
 - [ ] **You:** pick the sound on your phone; write the choice here
