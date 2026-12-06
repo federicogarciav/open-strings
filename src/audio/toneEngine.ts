@@ -8,7 +8,11 @@ type SamplerLike = {
   triggerRelease(note: string, time: number): unknown;
   releaseAll(time: number): unknown;
   connect(node: unknown): unknown;
+  disconnect(): unknown;
 };
+
+type NodeLike = { connect(node: unknown): unknown };
+type ReverbLike = { toDestination(): unknown; ready: Promise<void> };
 
 /** The parts of Tone the engine uses, so tests can hand in a fake. */
 export type ToneLike = {
@@ -20,10 +24,33 @@ export type ToneLike = {
     onload: () => void;
     onerror: (error: Error) => void;
   }) => SamplerLike;
-  Reverb: new (options: { decay: number; wet: number }) => {
-    toDestination(): unknown;
-    ready: Promise<void>;
-  };
+  Reverb: new (options: { decay: number; wet: number }) => ReverbLike;
+  Distortion: new (options: { distortion: number; oversample: '4x' }) => NodeLike;
+  Filter: new (options: {
+    type: 'highpass' | 'lowpass';
+    frequency: number;
+    rolloff: -12 | -24;
+  }) => NodeLike;
+  Volume: new (options: { volume: number }) => NodeLike;
+};
+
+/** The sounds the sampler can make (docs/PLAN.md F4.4): clean, or the clean samples driven. */
+export type GuitarVoice = 'clean' | 'crunch' | 'highGain';
+
+type Drive = {
+  /** Hz cut below, before the drive: keeps the low end tight once distorted. */
+  lowCut: number;
+  /** Tone.Distortion amount, 0 to 1. */
+  drive: number;
+  /** Hz cut above, after the drive, like a guitar speaker: takes the fizz off. */
+  highCut: number;
+  /** dB, so a distorted note peaks about as loud as a clean one. */
+  trimDb: number;
+};
+
+export const DRIVE: Record<Exclude<GuitarVoice, 'clean'>, Drive> = {
+  crunch: { lowCut: 80, drive: 0.4, highCut: 5000, trimDb: 4 },
+  highGain: { lowCut: 120, drive: 0.9, highCut: 4000, trimDb: 2 },
 };
 
 /** Seconds the note takes to fade once released. Short, so fast taps don't smear together. */
@@ -44,6 +71,11 @@ export class ToneSamplerEngine extends LazyEngine {
   private readonly baseUrl: string;
   private context: AudioContext | null = null;
   private sampler: SamplerLike | null = null;
+  private tone: ToneLike | null = null;
+  private reverb: ReverbLike | null = null;
+  private currentVoice: GuitarVoice = 'clean';
+  /** The first node of each voice's chain, built when first used. */
+  private readonly chains = new Map<GuitarVoice, unknown>();
   /** Pending release per note name, so Stop can cancel them and a re-strike can push one back. */
   private readonly releases = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -72,10 +104,47 @@ export class ToneSamplerEngine extends LazyEngine {
         onerror: reject,
       });
     });
-    sampler!.connect(reverb);
     await reverb.ready;
     this.context = context;
+    this.tone = Tone;
+    this.reverb = reverb;
     this.sampler = sampler!;
+    this.route();
+  }
+
+  get voice(): GuitarVoice {
+    return this.currentVoice;
+  }
+
+  /** Changes the sound from the next note on. The samples stay loaded; only the effects change. */
+  setVoice(voice: GuitarVoice): void {
+    this.currentVoice = voice;
+    if (this.sampler) this.route();
+  }
+
+  private route(): void {
+    const sampler = this.sampler!;
+    sampler.disconnect();
+    sampler.connect(this.chainFor(this.currentVoice));
+  }
+
+  private chainFor(voice: GuitarVoice): unknown {
+    if (voice === 'clean') return this.reverb;
+    let input = this.chains.get(voice);
+    if (!input) {
+      const Tone = this.tone!;
+      const { lowCut, drive, highCut, trimDb } = DRIVE[voice];
+      const nodes: NodeLike[] = [
+        new Tone.Filter({ type: 'highpass', frequency: lowCut, rolloff: -12 }),
+        new Tone.Distortion({ distortion: drive, oversample: '4x' }),
+        new Tone.Filter({ type: 'lowpass', frequency: highCut, rolloff: -24 }),
+        new Tone.Volume({ volume: trimDb }),
+      ];
+      nodes.forEach((node, i) => node.connect(nodes[i + 1] ?? this.reverb));
+      input = nodes[0];
+      this.chains.set(voice, input);
+    }
+    return input;
   }
 
   // Attacks go on the context's own clock: Tone.now() adds a 0.1 s look-ahead to every tap.

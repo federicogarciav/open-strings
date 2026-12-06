@@ -5,5 +5,5 @@ export type { AudioEngine, EngineState, PlayOptions } from './engine';
 export { NOOP_ENGINE } from './noopEngine';
 export { SAMPLE_FILES, SAMPLE_NOTES, nearestSample, sampleBaseUrl, sampleUrls } from './samples';
 export { SoundfontEngine } from './soundfontEngine';
-export { ToneSamplerEngine } from './toneEngine';
+export { DRIVE, ToneSamplerEngine, type GuitarVoice } from './toneEngine';
 export { AudioProvider, getAudioEngine, getSoundfontEngine, useAudio } from './useAudio';

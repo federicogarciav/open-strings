@@ -5,16 +5,25 @@ import { SoundfontEngine } from './soundfontEngine';
 import { ToneSamplerEngine } from './toneEngine';
 
 let toneEngine: ToneSamplerEngine | null = null;
-let soundfontEngine: SoundfontEngine | null = null;
+const soundfontEngines = new Map<string, SoundfontEngine>();
 
 /** The app's sampler engine, made on first use. It loads nothing until it is asked to play. */
 export function getAudioEngine(): ToneSamplerEngine {
   return (toneEngine ??= new ToneSamplerEngine());
 }
 
-/** The soundfont engine for the A/B on the audition page. */
-export function getSoundfontEngine(): SoundfontEngine {
-  return (soundfontEngine ??= new SoundfontEngine());
+/** A soundfont engine for the A/B on the audition page, one per instrument and kit. */
+export function getSoundfontEngine(
+  instrument = 'electric_guitar_clean',
+  kit: 'MusyngKite' | 'FluidR3_GM' = 'MusyngKite',
+): SoundfontEngine {
+  const key = `${kit}/${instrument}`;
+  let engine = soundfontEngines.get(key);
+  if (!engine) {
+    engine = new SoundfontEngine({ instrument, kit });
+    soundfontEngines.set(key, engine);
+  }
+  return engine;
 }
 
 // Silent unless the app says otherwise, so a component rendered on its own never makes a sound.

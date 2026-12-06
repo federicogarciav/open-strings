@@ -4,7 +4,8 @@ import { parseNote } from '../theory';
 import type { AudioEngine } from './engine';
 import { NOOP_ENGINE } from './noopEngine';
 import { ToneSamplerEngine } from './toneEngine';
-import { AudioProvider, getAudioEngine, useAudio } from './useAudio';
+import { SoundfontEngine } from './soundfontEngine';
+import { AudioProvider, getAudioEngine, getSoundfontEngine, useAudio } from './useAudio';
 
 function Probe({ onEngine }: { onEngine: (e: AudioEngine) => void }) {
   onEngine(useAudio());
@@ -44,5 +45,19 @@ describe('the no-op engine', () => {
       NOOP_ENGINE.stopAll();
     }).not.toThrow();
     expect(NOOP_ENGINE.ready).toBe(true);
+  });
+});
+
+describe('getSoundfontEngine', () => {
+  it('keeps one engine per instrument and kit, clean MusyngKite by default', () => {
+    const clean = getSoundfontEngine();
+    expect(clean).toBeInstanceOf(SoundfontEngine);
+    expect(getSoundfontEngine('electric_guitar_clean', 'MusyngKite')).toBe(clean);
+    const distortion = getSoundfontEngine('distortion_guitar', 'FluidR3_GM');
+    expect(distortion).not.toBe(clean);
+    expect(getSoundfontEngine('distortion_guitar', 'FluidR3_GM')).toBe(distortion);
+    expect(getSoundfontEngine('distortion_guitar', 'MusyngKite')).not.toBe(distortion);
+    // Making one loads nothing.
+    expect(distortion.state).toBe('idle');
   });
 });

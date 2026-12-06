@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseNote } from '../theory';
 import { DEFAULT_DURATION, DEFAULT_VELOCITY } from './engine';
-import { RELEASE_SECONDS, REVERB, ToneSamplerEngine, type ToneLike } from './toneEngine';
+import { DRIVE, RELEASE_SECONDS, REVERB, ToneSamplerEngine, type ToneLike } from './toneEngine';
 
 type SamplerOptions = ConstructorParameters<ToneLike['Sampler']>[0];
 
@@ -25,10 +25,44 @@ function fakeTone() {
     reverb: [] as { decay: number; wet: number }[],
   };
   const sources: Source[] = [];
+  /** Every effect node made, in order, with what it is connected to. */
+  const nodes: FakeNode[] = [];
+  class FakeNode {
+    outputs: unknown[] = [];
+    constructor(
+      readonly kind: string,
+      readonly options: Record<string, unknown>,
+    ) {
+      nodes.push(this);
+    }
+    connect(node: unknown) {
+      this.outputs.push(node);
+      return this;
+    }
+  }
+  class Distortion extends FakeNode {
+    constructor(options: Record<string, unknown>) {
+      super('distortion', options);
+    }
+  }
+  class Filter extends FakeNode {
+    constructor(options: Record<string, unknown>) {
+      super(`${options.type as string}`, options);
+    }
+  }
+  class Volume extends FakeNode {
+    constructor(options: Record<string, unknown>) {
+      super('volume', options);
+    }
+  }
+  const samplers: Sampler[] = [];
+  const reverbs: Reverb[] = [];
   class Sampler {
+    outputs: unknown[] = [];
     private active = new Map<string, Source[]>();
     constructor(options: SamplerOptions) {
       calls.sampler.push(options);
+      samplers.push(this);
     }
     triggerAttack(note: string, start: number, velocity: number) {
       const source = { note, start, velocity, stop: Infinity };
@@ -53,6 +87,11 @@ function fakeTone() {
     }
     connect(node: unknown) {
       calls.connect(node);
+      this.outputs.push(node);
+      return this;
+    }
+    disconnect() {
+      this.outputs = [];
       return this;
     }
   }
@@ -60,6 +99,7 @@ function fakeTone() {
     ready = Promise.resolve();
     constructor(options: { decay: number; wet: number }) {
       calls.reverb.push(options);
+      reverbs.push(this);
     }
     toDestination() {
       calls.toDestination();
@@ -76,12 +116,18 @@ function fakeTone() {
     now: () => context.currentTime + 0.1,
     Sampler,
     Reverb,
+    Distortion,
+    Filter,
+    Volume,
   };
   const lastSampler = () => calls.sampler.at(-1)!;
   return {
     tone,
     calls,
     sources,
+    nodes,
+    sampler: () => samplers.at(-1)!,
+    reverb: () => reverbs.at(-1)!,
     loaded: () => lastSampler().onload(),
     failed: () => lastSampler().onerror(new Error('404')),
   };
@@ -372,5 +418,91 @@ describe('ToneSamplerEngine playing', () => {
     fake.loaded();
     await vi.waitUntil(() => engine.ready);
     expect(fake.sources).toEqual([]);
+  });
+});
+
+/** The kinds of node from the sampler to the reverb, following the sampler's one output. */
+function path(fake: ReturnType<typeof fakeTone>): string[] {
+  const sampler = fake.sampler();
+  expect(sampler.outputs).toHaveLength(1);
+  const kinds: string[] = [];
+  let node = sampler.outputs[0];
+  while (node !== fake.reverb()) {
+    const effect = node as { kind: string; outputs: unknown[] };
+    kinds.push(effect.kind);
+    expect(effect.outputs).toHaveLength(1);
+    node = effect.outputs[0];
+  }
+  return kinds;
+}
+
+const nodeOf = (fake: ReturnType<typeof fakeTone>, kind: string) =>
+  fake.nodes.filter((n) => n.kind === kind);
+
+describe('ToneSamplerEngine voices', () => {
+  it('starts clean: the sampler goes straight to the reverb', async () => {
+    const { engine, fake } = await readyEngine();
+    expect(engine.voice).toBe('clean');
+    expect(path(fake)).toEqual([]);
+    expect(fake.nodes).toEqual([]);
+  });
+
+  it('crunch runs through low cut, drive, high cut and a level trim before the reverb', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('crunch');
+    expect(engine.voice).toBe('crunch');
+    expect(path(fake)).toEqual(['highpass', 'distortion', 'lowpass', 'volume']);
+    const [lowCut] = nodeOf(fake, 'highpass');
+    const [drive] = nodeOf(fake, 'distortion');
+    const [highCut] = nodeOf(fake, 'lowpass');
+    const [trim] = nodeOf(fake, 'volume');
+    expect(lowCut!.options.frequency).toBe(DRIVE.crunch.lowCut);
+    expect(drive!.options.distortion).toBe(DRIVE.crunch.drive);
+    expect(highCut!.options.frequency).toBe(DRIVE.crunch.highCut);
+    expect(trim!.options.volume).toBe(DRIVE.crunch.trimDb);
+  });
+
+  it('high gain has more drive than crunch and the same kind of chain', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('highGain');
+    expect(path(fake)).toEqual(['highpass', 'distortion', 'lowpass', 'volume']);
+    expect(nodeOf(fake, 'distortion')[0]!.options.distortion).toBe(DRIVE.highGain.drive);
+    expect(DRIVE.highGain.drive).toBeGreaterThan(DRIVE.crunch.drive);
+    // More drive is louder, so it is trimmed more.
+    expect(DRIVE.highGain.trimDb).toBeLessThan(DRIVE.crunch.trimDb);
+  });
+
+  it('builds each chain once, however often the voice changes', async () => {
+    const { engine, fake } = await readyEngine();
+    for (const voice of ['crunch', 'clean', 'crunch', 'highGain', 'crunch', 'highGain'] as const) {
+      engine.setVoice(voice);
+    }
+    expect(nodeOf(fake, 'distortion')).toHaveLength(2);
+    expect(fake.nodes).toHaveLength(8);
+    expect(fake.calls.sampler).toHaveLength(1);
+  });
+
+  it('connects the sampler to one chain at a time', async () => {
+    const { engine, fake } = await readyEngine();
+    engine.setVoice('crunch');
+    engine.setVoice('clean');
+    expect(fake.sampler().outputs).toEqual([fake.reverb()]);
+    engine.setVoice('highGain');
+    // path() checks the sampler has exactly one output.
+    expect(path(fake)).toEqual(['highpass', 'distortion', 'lowpass', 'volume']);
+    // The second chain built (high gain), not the crunch one.
+    expect(fake.sampler().outputs).toEqual([nodeOf(fake, 'highpass')[1]]);
+  });
+
+  it('keeps a voice chosen before loading and uses it once the samples are in', async () => {
+    const { engine, fake } = setup();
+    engine.setVoice('highGain');
+    expect(engine.state).toBe('idle');
+    const done = engine.init();
+    await samplerCreated(fake);
+    fake.loaded();
+    await done;
+    expect(engine.voice).toBe('highGain');
+    expect(path(fake)).toEqual(['highpass', 'distortion', 'lowpass', 'volume']);
   });
 });

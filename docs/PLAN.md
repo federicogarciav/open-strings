@@ -153,6 +153,7 @@ type SrsItem = {                // one memorable fact
 type Attempt = { id: string; at: string; questionType: QuestionType; srsItemId?: string;
                  correct: boolean; ms: number; source: 'lesson'|'practice'|'review'|'refill' };
 type Settings = { tuning: Tuning['id']; labels: 'names'|'degrees'|'none'; sound: boolean;
+                  guitarSound: 'clean'|'overdrive'|'highGain';  // Federico's picks in F4.4
                   volume: number; accidentals: 'sharps'|'flats'|'auto'; fretCount: 12|15|22|24;
                   reduceMotion: boolean; updatedAt: string };
 ```
@@ -643,7 +644,7 @@ Milestone A (usable on phone before the trip): **F0 to F10 + C1 to C3**. Everyth
 | F1 Theory core | F1.1 to F1.6 |
 | F2 Design system + shell | F2.1 to F2.3 |
 | F3 Fretboard | F3.1 to F3.5 |
-| F4 Audio | F4.1 to F4.3 |
+| F4 Audio | F4.1 to F4.4 |
 | F5 Storage + settings | F5.1 to F5.3 |
 | F6 Questions | F6.1 to F6.5 |
 | F7 Lesson player | F7.1 to F7.3 |
@@ -991,6 +992,21 @@ Status: shipped
 **Done when**
 - [x] **You:** pick the sound on your phone; write the choice here (Federico, 2026-12-06: both sound good. The self-hosted electric samples stay the default: they work offline and only need a credit)
 
+#### F4.4 Distorted tone
+Status: shipped · Read: section 6
+
+**Tasks**
+- [x] Voices on `ToneSamplerEngine`: clean, crunch and high gain. Crunch and high gain run the clean samples through drive, an amp-style filter and a level trim before the reverb. Switching voice keeps the loaded samples
+- [x] `#/dev/audio`: crunch and high gain next to smplr Soundfont `distortion_guitar` and `overdriven_guitar` (MusyngKite and FluidR3_GM), plus power chord buttons (E5, A5, D5 from `src/theory`)
+
+**Tests**
+- [x] unit: each voice builds its chain once, and switching connects the sampler to that chain only (mocked Tone)
+- [x] component: the audition page plays each candidate through the right engine and voice; power chords play their notes
+
+**Done when**
+- [x] Crunch and high gain peak within 3 dB of clean on the same note (measured in Chromium): on E2, crunch +0.2 dB and high gain +0.4 dB; on the E5 chord, -0.2 dB and -0.8 dB
+- [x] **You:** pick the distorted sound on your phone; write the choice here (Federico, 2026-12-06: high gain and the FluidR3 overdrive sound best. The app offers three sounds: the clean electric samples, high gain and overdrive. Overdrive is a bit quiet, so it needs a level boost)
+
 ---
 
 ### F5. Storage and settings
@@ -1027,6 +1043,8 @@ Status: todo
 
 **Tasks**
 - [ ] Profile > Settings with every `Settings` field + daily goal
+- [ ] Guitar sound picker: the fretboard and lessons play the chosen voice
+- [ ] Self-host the FluidR3_GM `overdriven_guitar` soundfont with its CC BY 3.0 credit, and raise its level to within 3 dB of clean on the same note
 - [ ] Export JSON, import JSON (validated with zod), confirmed reset
 
 **Tests**
@@ -1517,6 +1535,9 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-06 | Sections 2, 7, 14; F2; F15.1, F15.2 | Light "Goldtop" theme (aged cream, black, dark gold, rosewood neck) replaces the dark purple theme; new token set and degree colors; Libre Caslon Text + Instrument Sans self-hosted via Fontsource; dark mode moved to v2; F15 boxes say theme colors instead of dark | Federico found the dark UI generic and picked Goldtop from three directions based on his guitars |
 | 2026-12-06 | Section 10, F3.4 | New `perf` Vitest project for `*.perf.browser.test.tsx`: same Chromium setup as `component`, run by `test:perf` inside `check`, outside the coverage run. The 16.7 ms budget is unchanged | V8 coverage slows all JavaScript about 4x: the F3.4 perf test measured an 18.4 ms median under coverage and 4.2 ms without, so `check` failed at random |
 | 2026-12-06 | Section 7, F3.5 | Added F3.5: a vertical fretboard view with a toggle button in portrait | Federico checked the playground on his phone: 0 to 5 looks great, 0 to 12 works but needs panning |
+| 2026-12-06 | F4.4 | Added F4.4: crunch and high gain voices on the clean samples, auditioned next to the GM distorted soundfonts | Federico wants a rock and metal sound as well as the clean one |
+| 2026-12-06 | Section 4, F5.3 | `Settings` gains `guitarSound`; F5.3 gains a guitar sound picker | Federico wants people to pick the sound they like in the app |
+| 2026-12-06 | Section 4, F5.3 | `guitarSound` is `clean`, `overdrive` or `highGain` (crunch dropped); F5.3 gains a task to self-host the FluidR3 overdrive soundfont and raise its level | Federico picked these three after listening; overdrive sounded a bit quiet |
 
 ---
 

@@ -78,3 +78,22 @@ describe('SoundfontEngine (A/B candidate)', () => {
     expect(stop).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('SoundfontEngine instruments', () => {
+  it('loads the instrument and kit it was made with', async () => {
+    const Soundfont = vi.fn(() => ({ load: Promise.resolve(), start: vi.fn(), stop: vi.fn() }));
+    const context = { state: 'running', currentTime: 0 } as AudioContext;
+    const engine = new SoundfontEngine({
+      loadSmplr: async () => ({ Soundfont }),
+      unlock: () => context,
+      instrument: 'distortion_guitar',
+      kit: 'FluidR3_GM',
+    });
+    await engine.init();
+    expect(Soundfont).toHaveBeenCalledWith(context, {
+      instrument: 'distortion_guitar',
+      kit: 'FluidR3_GM',
+    });
+    expect(engine.state).toBe('ready');
+  });
+});

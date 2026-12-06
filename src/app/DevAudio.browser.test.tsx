@@ -5,7 +5,7 @@ import { formatNote, type Note } from '../theory';
 import { countTapTargets, smallTapTargets } from '../ui/testing/tapTargets';
 import { DevAudio } from './DevAudio';
 
-// Two fake engines behind our own AudioEngine interface: the sampler and the A/B soundfont.
+// Fake engines behind our own AudioEngine interface: the sampler, and one per soundfont instrument and kit.
 const fakes = vi.hoisted(() => {
   const make = () => {
     const listeners = new Set<() => void>();
@@ -16,6 +16,7 @@ const fakes = vi.hoisted(() => {
       playNote: vi.fn(),
       playNotes: vi.fn(),
       stopAll: vi.fn(),
+      setVoice: vi.fn(),
       subscribe: vi.fn((fn: () => void) => {
         listeners.add(fn);
         return () => listeners.delete(fn);
@@ -26,27 +27,45 @@ const fakes = vi.hoisted(() => {
       },
     };
   };
+  const soundfont = make();
   return {
+    make,
     tone: make(),
-    soundfont: make(),
+    /** The clean MusyngKite soundfont, the default A/B candidate. */
+    soundfont,
+    /** Every soundfont engine, keyed kit/instrument as the real cache is. */
+    fontEngines: new Map([['MusyngKite/electric_guitar_clean', soundfont]]),
     context: null as null | (EventTarget & { state: string }),
+    /** The instrument and kit of each soundfont engine asked for, in order. */
+    fonts: [] as [string | undefined, string | undefined][],
   };
 });
 vi.mock('../audio', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../audio')>()),
   getAudioEngine: () => fakes.tone,
-  getSoundfontEngine: () => fakes.soundfont,
+  getSoundfontEngine: (instrument?: string, kit?: string) => {
+    fakes.fonts.push([instrument, kit]);
+    const key = `${kit ?? 'MusyngKite'}/${instrument ?? 'electric_guitar_clean'}`;
+    let engine = fakes.fontEngines.get(key);
+    if (!engine) {
+      engine = fakes.make();
+      fakes.fontEngines.set(key, engine);
+    }
+    return engine;
+  },
   sharedAudioContext: { current: () => fakes.context, unlock: vi.fn() },
 }));
 
 beforeEach(() => {
-  for (const fake of [fakes.tone, fakes.soundfont]) {
+  for (const fake of [fakes.tone, ...fakes.fontEngines.values()]) {
     fake.playNote.mockClear();
     fake.playNotes.mockClear();
     fake.stopAll.mockClear();
+    fake.setVoice.mockClear();
     fake.state = 'idle';
   }
   fakes.context = null;
+  fakes.fonts = [];
 });
 
 const names = (notes: Note[]) => notes.map(formatNote);
@@ -106,11 +125,19 @@ describe('#/dev/audio', () => {
     expect(fakes.tone.playNote).not.toHaveBeenCalled();
   });
 
-  it('stops both engines', async () => {
+  it('stops the sampler and every soundfont engine', async () => {
     const screen = await render(<DevAudio />);
     await screen.getByRole('button', { name: 'Stop' }).click();
     expect(fakes.tone.stopAll).toHaveBeenCalledTimes(1);
-    expect(fakes.soundfont.stopAll).toHaveBeenCalledTimes(1);
+    for (const key of [
+      'MusyngKite/electric_guitar_clean',
+      'MusyngKite/distortion_guitar',
+      'MusyngKite/overdriven_guitar',
+      'FluidR3_GM/distortion_guitar',
+      'FluidR3_GM/overdriven_guitar',
+    ]) {
+      expect(fakes.fontEngines.get(key)?.stopAll, key).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('shows the audio context and the sample state as they change', async () => {
@@ -140,5 +167,84 @@ describe('#/dev/audio', () => {
     const screen = await render(<DevAudio />);
     expect(countTapTargets(screen.container)).toBeGreaterThan(20);
     expect(smallTapTargets(screen.container)).toEqual([]);
+  });
+});
+
+describe('#/dev/audio distorted candidates (F4.4)', () => {
+  const sound = (screen: Awaited<ReturnType<typeof render>>, name: string) =>
+    screen.getByRole('group', { name: 'Sound' }).getByRole('button', { name, exact: true });
+  const playE2 = (screen: Awaited<ReturnType<typeof render>>) =>
+    screen.getByRole('group', { name: 'Standard' }).getByRole('button', { name: 'E2' }).click();
+
+  it('lists the clean, sampler and soundfont candidates', async () => {
+    const screen = await render(<DevAudio />);
+    const chips = [
+      ...screen.getByRole('group', { name: 'Sound' }).element().querySelectorAll('button'),
+    ].map((b) => b.textContent);
+    expect(chips).toEqual([
+      'Electric samples',
+      'Crunch',
+      'High gain',
+      'Soundfont (MusyngKite)',
+      'Distortion (MusyngKite)',
+      'Overdrive (MusyngKite)',
+      'Distortion (FluidR3)',
+      'Overdrive (FluidR3)',
+    ]);
+  });
+
+  it('plays crunch and high gain through the sampler with that voice', async () => {
+    const screen = await render(<DevAudio />);
+    for (const [name, voice] of [
+      ['Crunch', 'crunch'],
+      ['High gain', 'highGain'],
+      ['Electric samples', 'clean'],
+    ] as const) {
+      await sound(screen, name).click();
+      await expect.element(sound(screen, name)).toHaveAttribute('aria-pressed', 'true');
+      expect(fakes.tone.setVoice).toHaveBeenLastCalledWith(voice);
+      fakes.tone.playNote.mockClear();
+      await playE2(screen);
+      expect(formatNote(fakes.tone.playNote.mock.calls[0]![0])).toBe('E2');
+    }
+    expect(fakes.soundfont.playNote).not.toHaveBeenCalled();
+  });
+
+  it('plays each soundfont candidate through the engine for its instrument and kit', async () => {
+    const screen = await render(<DevAudio />);
+    for (const [name, instrument, kit] of [
+      ['Distortion (MusyngKite)', 'distortion_guitar', 'MusyngKite'],
+      ['Overdrive (MusyngKite)', 'overdriven_guitar', 'MusyngKite'],
+      ['Distortion (FluidR3)', 'distortion_guitar', 'FluidR3_GM'],
+      ['Overdrive (FluidR3)', 'overdriven_guitar', 'FluidR3_GM'],
+      ['Soundfont (MusyngKite)', 'electric_guitar_clean', 'MusyngKite'],
+    ] as const) {
+      await sound(screen, name).click();
+      for (const fake of fakes.fontEngines.values()) fake.playNote.mockClear();
+      await playE2(screen);
+      const chosen = fakes.fontEngines.get(`${kit}/${instrument}`)!;
+      expect(chosen.playNote).toHaveBeenCalledTimes(1);
+      expect(formatNote(chosen.playNote.mock.calls[0]![0])).toBe('E2');
+      // No other soundfont played it.
+      const others = [...fakes.fontEngines.values()].filter((f) => f !== chosen);
+      expect(others.every((f) => f.playNote.mock.calls.length === 0)).toBe(true);
+    }
+    expect(fakes.tone.playNote).not.toHaveBeenCalled();
+  });
+
+  it('plays E5, A5 and D5 as power chords', async () => {
+    const screen = await render(<DevAudio />);
+    const chords = screen.getByRole('group', { name: 'Power chords' });
+    for (const [name, notes] of [
+      ['E5', ['E2', 'B2', 'E3']],
+      ['A5', ['A2', 'E3', 'A3']],
+      ['D5', ['D3', 'A3', 'D4']],
+    ] as const) {
+      fakes.tone.playNotes.mockClear();
+      await chords.getByRole('button', { name }).click();
+      const [played, mode] = fakes.tone.playNotes.mock.calls[0]!;
+      expect(names(played)).toEqual(notes);
+      expect(mode).toBe('chord');
+    }
   });
 });
