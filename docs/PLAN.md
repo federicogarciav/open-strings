@@ -944,7 +944,7 @@ Status: shipped · Read: section 7 (Fretboard component)
 - [x] visual: standard 0 to 12 vertical, A minor pentatonic box 1 vertical
 
 **Done when**
-- [ ] **You:** 0 to 12 is easier to read vertical than panning horizontally on your phone
+- [x] **You:** 0 to 12 is easier to read vertical than panning horizontally on your phone (Federico checked on his phone, 2026-12-06)
 
 ---
 
