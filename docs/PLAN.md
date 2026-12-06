@@ -298,6 +298,7 @@ Roots are always also drawn as a **square-ish rounded marker** (others are circl
 - Fret widths: slightly decreasing (compressed real ratio) but never below tap size.
 - **Portrait:** shows a window of about 5 to 7 frets, auto-fitted to the question's fret range, swipe to pan. A mini-map strip shows where the window sits.
 - **Landscape:** shows 0 to 12 (or 15) at once. Jam and Practice suggest rotating with a small hint.
+- **Vertical view (F3.5):** in portrait, a button on the board turns it vertical (nut on top, low E on the left, like a chord chart) when the range doesn't fit without panning. Fret cells stay at least 44 px.
 - Tapping a fret plays the note (if sound on). Tap hit area = whole fret cell for that string.
 
 ### Diagram components (for lessons)
@@ -641,7 +642,7 @@ Milestone A (usable on phone before the trip): **F0 to F10 + C1 to C3**. Everyth
 | F0 Foundation | F0.1 to F0.4 |
 | F1 Theory core | F1.1 to F1.6 |
 | F2 Design system + shell | F2.1 to F2.3 |
-| F3 Fretboard | F3.1 to F3.4 |
+| F3 Fretboard | F3.1 to F3.5 |
 | F4 Audio | F4.1 to F4.3 |
 | F5 Storage + settings | F5.1 to F5.3 |
 | F6 Questions | F6.1 to F6.5 |
@@ -929,6 +930,21 @@ Status: shipped
 
 **Done when**
 - [x] Rotating (viewport switch in e2e) keeps the same fret in view
+
+#### F3.5 Vertical view
+Status: todo · Read: section 7 (Fretboard component)
+
+**Tasks**
+- [ ] `orientation: 'horizontal' | 'vertical'` prop. Vertical puts the nut on top and low E on the left, like a chord chart; markers, taps, inlays, fret numbers and the highlight work the same
+- [ ] Portrait: a 44 px button on the board switches between horizontal and vertical. It shows only when the range doesn't fit without panning
+
+**Tests**
+- [ ] component: vertical renders the same strings, frets and markers; tapping each cell corner returns the right position
+- [ ] e2e: in iPhone portrait, 0 to 12 vertical has no horizontal scroll, and the button switches both ways
+- [ ] visual: standard 0 to 12 vertical, A minor pentatonic box 1 vertical
+
+**Done when**
+- [ ] **You:** 0 to 12 is easier to read vertical than panning horizontally on your phone
 
 ---
 
@@ -1500,6 +1516,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-05 | F0.3, all mentions of the ship command | The ship command is `/ship-commit`, not `/ship` | Claude Code has another `ship` skill that opens pull requests, which breaks the main-only rule |
 | 2026-12-06 | Sections 2, 7, 14; F2; F15.1, F15.2 | Light "Goldtop" theme (aged cream, black, dark gold, rosewood neck) replaces the dark purple theme; new token set and degree colors; Libre Caslon Text + Instrument Sans self-hosted via Fontsource; dark mode moved to v2; F15 boxes say theme colors instead of dark | Federico found the dark UI generic and picked Goldtop from three directions based on his guitars |
 | 2026-12-06 | Section 10, F3.4 | New `perf` Vitest project for `*.perf.browser.test.tsx`: same Chromium setup as `component`, run by `test:perf` inside `check`, outside the coverage run. The 16.7 ms budget is unchanged | V8 coverage slows all JavaScript about 4x: the F3.4 perf test measured an 18.4 ms median under coverage and 4.2 ms without, so `check` failed at random |
+| 2026-12-06 | Section 7, F3.5 | Added F3.5: a vertical fretboard view with a toggle button in portrait | Federico checked the playground on his phone: 0 to 5 looks great, 0 to 12 works but needs panning |
 
 ---
 
