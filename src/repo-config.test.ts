@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { matchesGlob } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { matchesGlob, posix } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import config from '../vite.config';
 import mutationConfig from '../vitest.mutation.config';
@@ -106,5 +106,39 @@ describe('npm scripts', () => {
   it('still runs the perf project in check', () => {
     expect(scripts['test:perf']).toMatch(/run --project perf$/);
     expect(scripts.check).toContain('npm run test:perf');
+  });
+});
+
+describe('Stryker mutation config', () => {
+  const isFile = (path: string) => existsSync(path) && statSync(path).isFile();
+
+  /** Every repo file a module pulls in through relative imports, itself included. */
+  function importGraph(entry: string): string[] {
+    const seen = new Set<string>();
+    const visit = (file: string) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      const code = readFileSync(file, 'utf8');
+      for (const [, spec] of code.matchAll(/(?:from|import)\s*\(?\s*'(\.{1,2}\/[^']+)'/g)) {
+        const base = posix.join(posix.dirname(file), spec!);
+        const target = ['', '.ts', '.tsx', '/index.ts'].map((ext) => base + ext).find(isFile);
+        if (target && !target.endsWith('.yaml') && !target.endsWith('.json')) visit(target);
+      }
+    };
+    visit(entry);
+    return [...seen];
+  }
+
+  // Vitest reruns every test when a file the config imports changes, and Stryker asks Vitest for the
+  // tests related to the code it mutates. With src/theory or src/engine in a config's imports, a
+  // mutation run would run every unit test, including the git hook and .gitignore tests that can't
+  // pass in Stryker's sandbox copy. This file imports vite.config.ts, so that one counts too.
+  it.each([
+    ['vitest.mutation.config.ts', 'scripts/vite-content.ts'],
+    ['vite.config.ts', 'scripts/vite-drills.ts'],
+  ])('%s imports no theory or engine code', (config, plugin) => {
+    const graph = importGraph(config);
+    expect(graph).toContain(plugin);
+    expect(graph.filter((f) => /^src\/(theory|engine)\//.test(f))).toEqual([]);
   });
 });

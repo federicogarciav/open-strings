@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { fixtureAttempts, fixtureProgress } from '../src/features/profile/stats.fixture';
-import { seedAttempts, seedCompleted, seedProgress } from './progress';
+import { UNIT_1_TO_5, seedAttempts, seedCompleted, seedProgress } from './progress';
 import { TYPE_URLS, startingWith } from './quiz-cases';
 
 // Scans the settled page. Toasts and sheets fade in, and axe reads half-transparent text as low
@@ -85,6 +85,32 @@ for (const tab of ['practice', 'jam', 'profile']) {
     expect(await axeViolations(page)).toEqual([]);
   });
 }
+
+// F11.2: the Practice tab with a level open, its level sheet, a practice question and the results.
+test('practice tab with open levels and the level sheet has no axe violations', async ({
+  page,
+}) => {
+  await seedCompleted(page, UNIT_1_TO_5);
+  await page.goto('./#/practice');
+  await expect(page.getByRole('button', { name: /^Find the note/ })).toContainText('1 of 5');
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: /^Find the note/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Find the note' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test('practice run and its results have no axe violations', async ({ page }) => {
+  await seedCompleted(page, UNIT_1_TO_5);
+  await page.goto('./#/practice/nameNote/1?length=endless&seed=3');
+  await expect(page.getByRole('button', { name: 'End practice' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'End practice' }).click();
+  await expect(page.getByRole('region', { name: 'Practice done' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});
 
 // F10.3: the Profile stats with the seeded fixture: tiles, the 30 XP bars and accuracy rows.
 test('profile screen with stats has no axe violations', async ({ page }) => {

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { contentChunk, contentPlugins } from './scripts/vite-content';
+import { drillsCheckPlugin } from './scripts/vite-drills';
 
 const PERF_TESTS = 'src/**/*.perf.browser.test.{ts,tsx}';
 
@@ -21,7 +22,12 @@ const browser = () => ({
 export default defineConfig({
   // GitHub Pages serves the app from https://<user>.github.io/open-strings/
   base: '/open-strings/',
-  plugins: [...contentPlugins(), react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }), tailwindcss()],
+  plugins: [
+    ...contentPlugins(),
+    drillsCheckPlugin(),
+    react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),
+    tailwindcss(),
+  ],
   build: {
     rolldownOptions: {
       output: {

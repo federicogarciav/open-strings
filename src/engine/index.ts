@@ -4,3 +4,5 @@ export * from './session';
 export * from './lessonRecord';
 export * from './unlock';
 export * from './gamification';
+export * from './drills';
+export * from './practice';

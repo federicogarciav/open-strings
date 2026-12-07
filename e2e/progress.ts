@@ -37,3 +37,12 @@ export async function seedCompleted(page: Page, lessonIds: string[]) {
     ),
   });
 }
+
+/** Lessons 1.1 to 1.5: enough to open level 1 of the two note drills on the Practice tab (F11). */
+export const UNIT_1_TO_5 = [
+  'u1-l1-seven-letters',
+  'u1-l2-half-steps',
+  'u1-l3-sharps-flats',
+  'u1-l4-open-strings',
+  'u1-l5-one-fret',
+];

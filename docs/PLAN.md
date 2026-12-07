@@ -1291,31 +1291,31 @@ Status: shipped
 ### F11. Practice
 
 #### F11.1 Drill config and level locks
-Status: todo · Read: section 9 (drill table)
+Status: shipped · Read: section 9 (drill table)
 
 **Tasks**
-- [ ] One config file: drills, levels, generator + params per level, unlocking lesson per level
+- [x] One config file: drills, levels, generator + params per level, unlocking lesson per level
 
 **Tests**
-- [ ] unit: every drill x level x tuning generates 50 valid questions (seeded)
-- [ ] unit: lock state follows completed lessons
+- [x] unit: every drill x level x tuning generates 50 valid questions (seeded)
+- [x] unit: lock state follows completed lessons
 
 **Done when**
-- [ ] Config validated by zod at build
+- [x] Config validated by zod at build
 
 #### F11.2 Practice UI
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Drill cards, level picker, 20-question or endless, tuning badge, no hearts, 1 XP per correct, results; attempts + SRS updated
+- [x] Drill cards, level picker, 20-question or endless, tuning badge, no hearts, 1 XP per correct, results; attempts + SRS updated
 
 **Tests**
-- [ ] e2e: run a level-1 find-note drill to the end; XP increases
-- [ ] a11y + visual: Practice tab
+- [x] e2e: run a level-1 find-note drill to the end; XP increases
+- [x] a11y + visual: Practice tab
 
 **Done when**
-- [ ] Endless mode exits anytime with stats saved
-- [ ] Practice XP goes through `awardXp` (goal ring, streak, celebrations)
+- [x] Endless mode exits anytime with stats saved
+- [x] Practice XP goes through `awardXp` (goal ring, streak, celebrations)
 
 ---
 
