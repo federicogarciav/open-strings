@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AudioProvider } from '../audio';
 import { JamScreen, LearnScreen, PracticeScreen, ProfileScreen } from '../features';
+import { LessonRoute } from '../lesson';
 import { useSettingsStore } from '../storage';
 import { MotionProvider } from '../ui';
 import { AppShell } from './AppShell';
@@ -37,6 +38,7 @@ export function App() {
               <Route path="/jam" element={<JamScreen />} />
               <Route path="/profile" element={<ProfileScreen />} />
             </Route>
+            <Route path="/lesson/:lessonId" element={<LessonRoute />} />
             <Route path="/dev/ui" element={<DevUi />} />
             <Route path="/dev/fretboard" element={<DevFretboard />} />
             <Route path="/dev/audio" element={<DevAudio />} />

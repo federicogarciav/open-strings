@@ -1129,44 +1129,44 @@ Status: shipped
 ### F7. Lesson player
 
 #### F7.1 Session logic
-Status: todo · Read: sections 3 (flows), 5
+Status: shipped · Read: sections 3 (flows), 5
 
 **Tasks**
-- [ ] Pure state machine: cards, quiz queue from `QuizSpec`, wrong answers re-queued, hearts, refill round at 0 hearts (+1 per correct, resume at >= 3), results
+- [x] Pure state machine: cards, quiz queue from `QuizSpec`, wrong answers re-queued, hearts, refill round at 0 hearts (+1 per correct, resume at >= 3), results
 
 **Tests**
-- [ ] unit: re-queue order, hearts never below 0, refill always reachable, lesson always completable
-- [ ] prop: random answer sequences always terminate with every question answered correctly once
+- [x] unit: re-queue order, hearts never below 0, refill always reachable, lesson always completable
+- [x] prop: random answer sequences always terminate with every question answered correctly once
 
 **Done when**
-- [ ] Mutation score >= 75% on the state machine
+- [x] Mutation score >= 75% on the state machine
 
 #### F7.2 Cards UI
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Swipe or Next between cards, progress bar, quit with confirm
+- [x] Swipe or Next between cards, progress bar, quit with confirm
 
 **Tests**
-- [ ] component: swipe and button navigation, quit confirm
+- [x] component: swipe and button navigation, quit confirm
 
 **Done when**
-- [ ] Works with a fixture lesson
+- [x] Works with a fixture lesson
 
 #### F7.3 Quiz flow, results, persistence
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Quiz screens via F6 components, HeartBar, refill round screen, results (XP, accuracy, time)
-- [ ] Attempts logged, SRS items created per `srsTags`, completion saved
-- [ ] State survives rotation
+- [x] Quiz screens via F6 components, HeartBar, refill round screen, results (XP, accuracy, time)
+- [x] Attempts logged, SRS items created per `srsTags`, completion saved
+- [x] State survives rotation
 
 **Tests**
-- [ ] e2e: complete the fixture lesson with mistakes, hit 0 hearts, refill, finish; results saved after reload
-- [ ] e2e: rotate mid-quiz keeps position
+- [x] e2e: complete the fixture lesson with mistakes, hit 0 hearts, refill, finish; results saved after reload
+- [x] e2e: rotate mid-quiz keeps position
 
 **Done when**
-- [ ] No path leaves you stuck (bug-hunter confirms)
+- [x] No path leaves you stuck (bug-hunter confirms)
 
 ---
 
