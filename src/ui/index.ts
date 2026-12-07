@@ -3,6 +3,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { degreeColor, degreeLabelColor, degreeRole, type DegreeRole } from './degreeColor';
+export { DockContext, Docked, useDock } from './Dock';
 export { HeartBar } from './HeartBar';
 export { IconButton } from './IconButton';
 export * from './icons';

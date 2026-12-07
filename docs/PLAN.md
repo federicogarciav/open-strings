@@ -1230,15 +1230,15 @@ Status: shipped · Read: sections 5, 9
 - [x] Coverage thresholds met
 
 #### F9.2 Path UI
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Vertical path with unit headers (color, progress), lesson nodes, auto-scroll to current, pinned Start button, message on locked tap
+- [x] Vertical path with unit headers (color, progress), lesson nodes, auto-scroll to current, pinned Start button, message on locked tap
 
 **Tests**
-- [ ] component: node states render; Start opens the current lesson
-- [ ] e2e: finish lesson 1.1, lesson 1.2 unlocks
-- [ ] a11y + visual: Learn tab
+- [x] component: node states render; Start opens the current lesson
+- [x] e2e: finish lesson 1.1, lesson 1.2 unlocks
+- [x] a11y + visual: Learn tab
 
 **Done when**
 - [ ] **You:** smooth scroll with all 78 nodes on your phone

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { seedCompleted } from './progress';
 import { TYPE_URLS, startingWith } from './quiz-cases';
 
 // Scans the settled page. Toasts and sheets fade in, and axe reads half-transparent text as low
@@ -16,6 +17,32 @@ async function axeViolations(page: Page) {
 test('home has no axe violations', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+// F9.2: the Learn path, for a new user and part way through unit 1 with the locked message up.
+test('learn tab has no axe violations', async ({ page }) => {
+  await page.goto('./#/learn');
+  await expect(page.getByRole('button', { name: /^Start/ })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test('learn tab mid-unit with the locked message has no axe violations', async ({ page }) => {
+  await seedCompleted(page, ['u1-l1-seven-letters', 'u1-l2-half-steps']);
+  await page.goto('./#/learn');
+  // The seed took: this is the mid-unit path, not a new user's.
+  await expect(page.getByRole('button', { name: /^1\.2\b/ })).toHaveAttribute(
+    'data-state',
+    'completed',
+  );
+  await expect(page.getByRole('button', { name: /^1\.3\b/ })).toHaveAttribute(
+    'data-state',
+    'current',
+  );
+  await page.getByRole('button', { name: /^1\.5\b/ }).click();
+  await expect(page.getByRole('status')).toBeVisible();
 
   expect(await axeViolations(page)).toEqual([]);
 });

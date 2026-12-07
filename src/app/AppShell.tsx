@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { useOrientation } from '../ui';
+import { DockContext, useOrientation } from '../ui';
 import { TabBar } from './TabBar';
 
 export function AppShell() {
@@ -7,13 +8,40 @@ export function AppShell() {
   const { pathname } = useLocation();
   // Jam in landscape gives the whole screen to the neck (docs/PLAN.md F2.3).
   const showTabs = !(orientation === 'landscape' && pathname.startsWith('/jam'));
+  const [dock, setDock] = useState<HTMLElement | null>(null);
+  const footer = useRef<HTMLDivElement>(null);
+
+  // The footer covers the bottom of the page. Telling the page how tall it is keeps focus and
+  // scrollIntoView from parking anything underneath it (a toast in the dock makes it taller).
+  useEffect(() => {
+    const el = footer.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.scrollPaddingBottom = `${el.getBoundingClientRect().height}px`;
+    };
+    // Now, then on every change in size (the observer's first call comes a frame later).
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingBottom = '';
+    };
+  }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-      <div className="flex-1 pt-[env(safe-area-inset-top)]">
-        <Outlet />
+    <DockContext.Provider value={dock}>
+      <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+        <div className="flex-1 pt-[env(safe-area-inset-top)]">
+          <Outlet />
+        </div>
+        {/* A screen's pinned button (the dock) and the tab bar stick to the bottom together. */}
+        <div ref={footer} className="sticky bottom-0 z-10">
+          <div ref={setDock} />
+          {showTabs && <TabBar />}
+        </div>
       </div>
-      {showTabs && <TabBar />}
-    </div>
+    </DockContext.Provider>
   );
 }
