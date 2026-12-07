@@ -1217,17 +1217,17 @@ Status: shipped
 ### F9. Learn path
 
 #### F9.1 Unlock logic
-Status: todo · Read: sections 5, 9
+Status: shipped · Read: sections 5, 9
 
 **Tasks**
-- [ ] Pure `lessonState(progress, content)`: locked, available, current, completed; checkpoint gates the next unit; replay at half XP
+- [x] Pure `lessonState(progress, content)`: locked, available, current, completed; checkpoint gates the next unit; replay at half XP
 
 **Tests**
-- [ ] unit: fresh user, mid-unit, checkpoint gating, new content added after completion
-- [ ] prop: exactly one `current` lesson unless everything is done
+- [x] unit: fresh user, mid-unit, checkpoint gating, new content added after completion
+- [x] prop: exactly one `current` lesson unless everything is done
 
 **Done when**
-- [ ] Coverage thresholds met
+- [x] Coverage thresholds met
 
 #### F9.2 Path UI
 Status: todo
