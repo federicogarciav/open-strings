@@ -34,6 +34,7 @@ import {
   type FretLayout,
 } from './layout';
 import { Marker, type MarkerVariant } from './Marker';
+import './fretboard.css';
 
 export type FretMarker = FretPos & {
   /** Degree label as src/theory spells it ('1', 'b3', '5'...). Picks the color; '1' is the root. */
@@ -83,6 +84,7 @@ const NUMBER_ROW = 22;
 /** The open-string names above the nut on the vertical board. */
 const OPEN_ROW = 22;
 const NUT_WIDTH = 6;
+/** As .fb-wire draws it in fretboard.css. */
 const WIRE_WIDTH = 2;
 const INLAY_RADIUS = 6;
 const SELECTED_BORDER = 2;
@@ -105,105 +107,63 @@ const centerOf = (layout: FretLayout, fret: number) => {
   return col.x + col.width / 2;
 };
 
-/** Wood, inlays, nut, fret wires, strings and fret numbers: everything that never changes on tap. */
-function Neck(props: { layout: FretLayout; strings: number; vertical: boolean }) {
-  const { layout, strings, vertical } = props;
+/**
+ * Wood, inlays, nut, fret wires, strings and fret numbers: everything that never changes on tap.
+ * It is built as markup, not React elements. It never changes while a board is mounted, and the
+ * hundred or so nodes as elements were a good part of a 24-fret board's mount. Every value is a
+ * number from the layout, so nothing here needs escaping.
+ */
+function neckMarkup(layout: FretLayout, strings: number, vertical: boolean): string {
   const [from, to] = layout.range;
   const height = strings * STRING_SPACING;
-  const wires: number[] = [];
-  for (let wire = from === 0 ? 1 : from - 1; wire <= to; wire++) wires.push(wire);
   // Wire k sits after fret k; the first and last are pulled in so they aren't cut in half.
   const wireX = (wire: number) => {
     const x = wire < from ? 0 : columnOf(layout, wire).x + columnOf(layout, wire).width;
     return Math.min(Math.max(x, WIRE_WIDTH / 2), layout.width - WIRE_WIDTH / 2);
   };
-  const nutX = from === 0 ? columnOf(layout, 0).width : null;
-
-  return (
-    <g aria-hidden="true">
-      <rect x={0} y={0} width={layout.width} height={height} style={{ fill: 'var(--wood)' }} />
-      {layout.columns.map((col) => (
-        <rect
-          key={col.fret}
-          data-fret-column={col.fret}
-          x={col.x}
-          y={0}
-          width={col.width}
-          height={height}
-          fill="transparent"
-        />
-      ))}
-      {inlaysFor(layout.range).flatMap(({ fret, double }) =>
-        (double ? [height / 2 - STRING_SPACING, height / 2 + STRING_SPACING] : [height / 2]).map(
-          (cy) => (
-            <circle
-              key={`${fret}-${cy}`}
-              data-inlay={fret}
-              cx={centerOf(layout, fret)}
-              cy={cy}
-              r={INLAY_RADIUS}
-              style={{ fill: 'var(--inlay)' }}
-            />
-          ),
-        ),
-      )}
-      {wires.map((wire) => (
-        <line
-          key={wire}
-          data-fret-wire={wire}
-          x1={wireX(wire)}
-          x2={wireX(wire)}
-          y1={0}
-          y2={height}
-          style={{ stroke: 'var(--fret)', strokeWidth: WIRE_WIDTH }}
-        />
-      ))}
-      {nutX !== null && (
-        <rect
-          data-nut=""
-          x={nutX - NUT_WIDTH / 2}
-          y={0}
-          width={NUT_WIDTH}
-          height={height}
-          style={{ fill: 'var(--inlay)' }}
-        />
-      )}
-      {Array.from({ length: strings }, (_, i) => i + 1).map((string) => (
-        <line
-          key={string}
-          data-string={string}
-          x1={0}
-          x2={layout.width}
-          y1={rowCenter(string)}
-          y2={rowCenter(string)}
-          strokeWidth={stringWidth(string)}
-          style={{ stroke: 'var(--string)' }}
-        />
-      ))}
-      {layout.columns
-        .filter((col) => col.fret > 0)
-        .map((col) => {
-          const x = centerOf(layout, col.fret);
-          const y = height + NUMBER_ROW / 2 + 2;
-          return (
-            <text
-              key={col.fret}
-              data-fret-number={col.fret}
-              x={x}
-              y={y}
-              // The vertical board turns the whole neck; each number turns back to read upright.
-              transform={vertical ? `rotate(-90 ${x} ${y})` : undefined}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize={13}
-              style={{ fill: 'var(--text-muted)' }}
-            >
-              {col.fret}
-            </text>
-          );
-        })}
-    </g>
-  );
+  const parts = [`<rect class="fb-wood" x="0" y="0" width="${layout.width}" height="${height}"/>`];
+  for (const col of layout.columns) {
+    parts.push(
+      `<rect data-fret-column="${col.fret}" class="fb-clear" x="${col.x}" y="0" width="${col.width}" height="${height}"/>`,
+    );
+  }
+  for (const { fret, double } of inlaysFor(layout.range)) {
+    const rows = double ? [height / 2 - STRING_SPACING, height / 2 + STRING_SPACING] : [height / 2];
+    for (const cy of rows) {
+      parts.push(
+        `<circle data-inlay="${fret}" class="fb-inlay" cx="${centerOf(layout, fret)}" cy="${cy}" r="${INLAY_RADIUS}"/>`,
+      );
+    }
+  }
+  for (let wire = from === 0 ? 1 : from - 1; wire <= to; wire++) {
+    const x = wireX(wire);
+    parts.push(
+      `<line data-fret-wire="${wire}" class="fb-wire" x1="${x}" x2="${x}" y1="0" y2="${height}"/>`,
+    );
+  }
+  if (from === 0) {
+    const nutX = columnOf(layout, 0).width;
+    parts.push(
+      `<rect data-nut="" class="fb-inlay" x="${nutX - NUT_WIDTH / 2}" y="0" width="${NUT_WIDTH}" height="${height}"/>`,
+    );
+  }
+  for (let string = 1; string <= strings; string++) {
+    const y = rowCenter(string);
+    parts.push(
+      `<line data-string="${string}" class="fb-string" x1="0" x2="${layout.width}" y1="${y}" y2="${y}" stroke-width="${stringWidth(string)}"/>`,
+    );
+  }
+  const y = height + NUMBER_ROW / 2 + 2;
+  for (const col of layout.columns) {
+    if (col.fret === 0) continue;
+    const x = centerOf(layout, col.fret);
+    // The vertical board turns the whole neck; each number turns back to read upright.
+    const turn = vertical ? ` transform="rotate(-90 ${x} ${y})"` : '';
+    parts.push(
+      `<text data-fret-number="${col.fret}" class="fb-label" x="${x}" y="${y}"${turn}>${col.fret}</text>`,
+    );
+  }
+  return parts.join('');
 }
 
 /** Where the window sits on the whole neck, under the board in portrait. */
@@ -441,7 +401,12 @@ export function Fretboard({
   };
 
   const neck = useMemo(
-    () => <Neck layout={drawn} strings={strings} vertical={vertical} />,
+    () => (
+      <g
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: neckMarkup(drawn, strings, vertical) }}
+      />
+    ),
     [drawn, strings, vertical],
   );
 
@@ -486,8 +451,10 @@ export function Fretboard({
   ];
 
   const stopKey = posKey(tabStop);
+  const measured = viewportWidth > 0;
   const cells = useMemo(() => {
-    if (!interactive) return null;
+    // Nothing to draw until the width is known: the first pass would be thrown away.
+    if (!interactive || !measured) return null;
     const selected = new Set(selection.map(posKey));
     const rects = [];
     for (let string = 1; string <= strings; string++) {
@@ -505,14 +472,13 @@ export function Fretboard({
             y={(string - 1) * STRING_SPACING}
             width={col.width}
             height={STRING_SPACING}
-            fill="transparent"
-            className="cursor-pointer outline-none focus-visible:stroke-on-primary focus-visible:stroke-2"
+            className="fb-clear fb-cell"
           />,
         );
       }
     }
     return rects;
-  }, [interactive, strings, drawn, multiSelect, selection, stopKey]);
+  }, [interactive, measured, strings, drawn, multiSelect, selection, stopKey]);
 
   const neckHeight = strings * STRING_SPACING;
   const scrollable = !vertical && layout.width > viewportWidth + 1;
@@ -585,13 +551,9 @@ export function Fretboard({
                     <text
                       key={string}
                       data-open-label={string}
+                      className="fb-label fb-label-strong"
                       x={across - rowCenter(string)}
                       y={OPEN_ROW / 2}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize={13}
-                      fontWeight={600}
-                      style={{ fill: 'var(--text-muted)' }}
                     >
                       {openNote(tuning, string).pc}
                     </text>

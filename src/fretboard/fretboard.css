@@ -1,0 +1,114 @@
+/*
+ * The board's paint, as shared rules rather than inline styles. A 24-fret board has about 380
+ * SVG nodes: inline styles gave each one its own declaration block, so the browser styled every
+ * node from scratch and the board missed the frame budget on slower machines.
+ */
+
+.fb-wood {
+  fill: var(--wood);
+}
+
+.fb-inlay {
+  fill: var(--inlay);
+}
+
+.fb-wire {
+  stroke: var(--fret);
+  stroke-width: 2px;
+}
+
+.fb-string {
+  stroke: var(--string);
+}
+
+/* Fret columns and tap cells: hit areas with nothing drawn. */
+.fb-clear {
+  fill: transparent;
+}
+
+.fb-cell {
+  cursor: pointer;
+  outline: none;
+}
+
+.fb-cell:focus-visible {
+  stroke: var(--on-primary);
+  stroke-width: 2px;
+}
+
+.fb-label {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 13px;
+  fill: var(--text-muted);
+}
+
+.fb-label-strong {
+  font-weight: 600;
+}
+
+/* Markers (section 7): the degree color with a 2 px ivory ring. --mk is set per degree role. */
+.mk {
+  pointer-events: none;
+}
+
+.mk-root {
+  --mk: var(--degree-root);
+}
+.mk-third {
+  --mk: var(--degree-third);
+}
+.mk-fifth {
+  --mk: var(--degree-fifth);
+}
+.mk-seventh {
+  --mk: var(--degree-seventh);
+}
+.mk-blue {
+  --mk: var(--degree-blue);
+}
+.mk-other {
+  --mk: var(--degree-other);
+}
+
+.mk-shape {
+  fill: var(--mk);
+  stroke: var(--on-primary);
+  stroke-width: 2px;
+}
+
+/* Ghost fades the shape only: its label stays full ivory so it can still be read. */
+.mk-ghost .mk-shape {
+  opacity: 0.45;
+}
+
+/* Outline shows the wood inside the ring, not the string running through the label. */
+.mk-outline .mk-shape {
+  fill: var(--wood);
+  stroke: var(--mk);
+  stroke-width: 3px;
+}
+
+/* Outline drops the ivory ring for the degree color, so a thin ivory halo keeps it off the wood. */
+.mk-halo {
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 1px;
+}
+
+.mk-text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--on-primary);
+}
+
+/* Light fills take ink labels. */
+.mk-ink .mk-text {
+  fill: var(--text);
+}
+
+.mk-pulse {
+  animation: pulse-once 250ms ease-out;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { degreeColor, degreeLabelColor, degreeRole } from './degreeColor';
+import { degreeColor, degreeLabelColor, degreeLabelIsInk, degreeRole } from './degreeColor';
 
 // docs/PLAN.md section 7, "Degree colors".
 describe('degreeColor', () => {
@@ -57,5 +57,6 @@ describe('degreeLabelColor', () => {
     ['bb7', 'var(--text)'],
   ])('labels degree %s with %s', (degree, color) => {
     expect(degreeLabelColor(degree)).toBe(color);
+    expect(degreeLabelIsInk(degree)).toBe(color === 'var(--text)');
   });
 });

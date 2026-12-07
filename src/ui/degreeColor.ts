@@ -25,7 +25,12 @@ export function degreeColor(degree: string | number): string {
 // Section 7: dark fills take ivory labels, light fills take ink.
 const DARK_FILLS: ReadonlySet<DegreeRole> = new Set(['root', 'fifth', 'seventh']);
 
+/** Whether a label drawn on this degree's fill takes ink (light fills) rather than ivory. */
+export function degreeLabelIsInk(degree: string | number): boolean {
+  return !DARK_FILLS.has(degreeRole(degree));
+}
+
 /** The text color for a label drawn on a degree marker or swatch. */
 export function degreeLabelColor(degree: string | number): string {
-  return DARK_FILLS.has(degreeRole(degree)) ? 'var(--on-primary)' : 'var(--text)';
+  return degreeLabelIsInk(degree) ? 'var(--text)' : 'var(--on-primary)';
 }
