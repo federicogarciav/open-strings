@@ -9,8 +9,11 @@ async function open(page: Page, query: string) {
 
 /** True when the fret's whole column is inside the board's scroll area. */
 async function columnInView(page: Page, fret: number) {
-  const view = (await page.getByTestId('fretboard-scroll').boundingBox())!;
-  const col = (await page.locator(`[data-fret-column="${fret}"]`).boundingBox())!;
+  // Right after a rotation the board can be mid re-layout with no box yet: report "not in view"
+  // so expect.poll tries again, where a throw would end the poll at once.
+  const view = await page.getByTestId('fretboard-scroll').boundingBox();
+  const col = await page.locator(`[data-fret-column="${fret}"]`).boundingBox();
+  if (!view || !col) return false;
   return col.x >= view.x - 0.5 && col.x + col.width <= view.x + view.width + 0.5;
 }
 
