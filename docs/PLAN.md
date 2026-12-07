@@ -1471,7 +1471,7 @@ Status: shipped · Read: sections 7, 8, 9 (Unit 1)
 - [x] e2e: play the unit's first lesson and checkpoint end to end
 
 **Done when**
-- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+- [x] **You:** played 2 lessons on your phone and they felt quick (note any changes)
 
 Units C2 to C12 copy this block with their unit number and title:
 
