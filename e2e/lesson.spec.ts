@@ -9,11 +9,13 @@ import {
   type SessionEvent,
   type SessionState,
 } from '../src/engine';
-import { FIXTURE_LESSON } from '../src/lesson/fixture/data';
 import { TUNINGS } from '../src/theory';
+import { readLessonFile } from './lesson-file';
 
 // docs/PLAN.md F7.3. The test plays the fixture lesson with a pinned seed and runs the same pure
-// session next to the page, so it always knows which question is on screen and its answer.
+// session next to the page, so it always knows which question is on screen and its answer. Since
+// F8.1 the lesson is an MDX file; the test reads its quiz from the file's frontmatter.
+const FIXTURE_LESSON = readLessonFile('content/fixtures/low-e.mdx');
 
 const SEED = 11;
 const CARDS = 3;

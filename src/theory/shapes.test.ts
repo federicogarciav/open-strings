@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { formatNote, parseNote } from './notes';
 import {
+  CHORD_SHAPE_QUALITIES,
+  chordShape,
   fretSpan,
   intervalShapes,
   octaveShape,
@@ -365,5 +367,83 @@ describe('fretSpan', () => {
         { string: 2, fret: 8 },
       ]),
     ).toBe(4);
+  });
+});
+
+describe('chord shapes (E and A barre families)', () => {
+  // Frets per string, string 6 first, 'x' for a muted string: the way chord charts write them.
+  const chart = (shape: ShapeNote[]) =>
+    [6, 5, 4, 3, 2, 1].map((s) => shape.find((n) => n.string === s)?.fret ?? 'x').join(' ');
+  const labels = (shape: ShapeNote[]) => shape.map((n) => n.label).join(' ');
+  const notes = (shape: ShapeNote[]) => shape.map((n) => formatNote(n.note)).join(' ');
+
+  it('E shape, root on string 6, in open position', () => {
+    expect(chart(chordShape('E', 'maj', 6, standard))).toBe('0 2 2 1 0 0');
+    expect(labels(chordShape('E', 'maj', 6, standard))).toBe('1 5 1 3 5 1');
+    expect(notes(chordShape('E', 'maj', 6, standard))).toBe('E2 B2 E3 G#3 B3 E4');
+    expect(chart(chordShape('E', 'min', 6, standard))).toBe('0 2 2 0 0 0');
+    expect(chart(chordShape('E', '7', 6, standard))).toBe('0 2 0 1 0 0');
+    expect(chart(chordShape('E', 'min7', 6, standard))).toBe('0 2 0 0 0 0');
+    expect(chart(chordShape('E', 'maj7', 6, standard))).toBe('0 x 1 1 0 x');
+    expect(chart(chordShape('E', 'sus4', 6, standard))).toBe('0 2 2 2 0 0');
+    expect(chart(chordShape('E', 'add9', 6, standard))).toBe('0 2 2 1 0 2');
+    expect(labels(chordShape('E', 'add9', 6, standard))).toBe('1 5 1 3 5 9');
+    expect(chart(chordShape('E', 'aug', 6, standard))).toBe('0 x 2 1 1 x');
+    expect(notes(chordShape('E', 'aug', 6, standard))).toBe('E2 E3 G#3 B#3');
+    expect(chart(chordShape('E', '5', 6, standard))).toBe('0 2 2 x x x');
+  });
+
+  it('E shape moved up the neck is a barre chord', () => {
+    expect(chart(chordShape('G', 'maj', 6, standard))).toBe('3 5 5 4 3 3');
+    expect(chart(chordShape('F#', 'min', 6, standard))).toBe('2 4 4 2 2 2');
+    expect(chart(chordShape('G', 'dim', 6, standard))).toBe('3 x 5 3 2 x');
+    expect(labels(chordShape('G', 'dim', 6, standard))).toBe('1 1 b3 b5');
+    expect(notes(chordShape('G', 'dim', 6, standard))).toBe('G2 G3 Bb3 Db4');
+    expect(chart(chordShape('G', 'm7b5', 6, standard))).toBe('3 x 3 3 2 x');
+    expect(labels(chordShape('G', 'm7b5', 6, standard))).toBe('1 b7 b3 b5');
+  });
+
+  it('A shape, root on string 5', () => {
+    const a = (q: Parameters<typeof chordShape>[1]) => chart(chordShape('A', q, 5, standard));
+    expect(a('maj')).toBe('x 0 2 2 2 0');
+    expect(a('min')).toBe('x 0 2 2 1 0');
+    expect(a('7')).toBe('x 0 2 0 2 0');
+    expect(a('min7')).toBe('x 0 2 0 1 0');
+    expect(a('maj7')).toBe('x 0 2 1 2 0');
+    expect(a('sus2')).toBe('x 0 2 2 0 0');
+    expect(a('sus4')).toBe('x 0 2 2 3 0');
+    expect(a('add9')).toBe('x 0 2 4 2 0');
+    expect(a('dim')).toBe('x 0 1 2 1 x');
+    expect(a('m7b5')).toBe('x 0 1 0 1 x');
+    expect(a('aug')).toBe('x 0 3 2 2 x');
+    expect(a('5')).toBe('x 0 2 2 x x');
+    expect(labels(chordShape('A', 'aug', 5, standard))).toBe('1 #5 1 3');
+    expect(notes(chordShape('A', 'aug', 5, standard))).toBe('A2 E#3 A3 C#4');
+    expect(labels(chordShape('A', 'sus2', 5, standard))).toBe('1 5 1 2 5');
+    expect(chart(chordShape('C', 'maj', 5, standard))).toBe('x 3 5 5 5 3');
+    expect(chart(chordShape('Bb', 'min7', 5, standard))).toBe('x 1 3 1 2 1');
+  });
+
+  it('respects minFret', () => {
+    expect(chart(chordShape('G', 'maj', 6, standard, 4))).toBe('15 17 17 16 15 15');
+    expect(chart(chordShape('A', 'maj', 5, standard, 1))).toBe('x 12 14 14 14 12');
+  });
+
+  it('keeps the same sound in other tunings, moving up when a note would fall below the nut', () => {
+    // Drop D: the 5th and octave on strings 5 and 4 are open, but the 3rd would be at fret -1.
+    expect(chart(chordShape('D', 'maj', 6, dropD))).toBe('12 12 12 11 10 10');
+    expect(chart(chordShape('D', '5', 6, dropD))).toBe('0 0 0 x x x');
+    expect(notes(chordShape('F', 'maj', 6, facgce))).toBe('F2 C3 F3 A3 C4 F4');
+  });
+
+  it('refuses a quality with no shape on that string', () => {
+    expect(() => chordShape('E', 'sus2', 6, standard)).toThrow(RangeError);
+    expect(() => chordShape('E', 'sus2', 6, standard)).toThrow(/sus2 shape .*string 6/);
+  });
+
+  it('has an A-shape for every quality and an E-shape for all but sus2', () => {
+    expect(CHORD_SHAPE_QUALITIES[5]).toHaveLength(12);
+    expect(CHORD_SHAPE_QUALITIES[6]).not.toContain('sus2');
+    expect(CHORD_SHAPE_QUALITIES[6]).toHaveLength(11);
   });
 });

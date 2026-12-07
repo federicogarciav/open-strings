@@ -42,6 +42,13 @@ test('fretboard playground has no axe violations', async ({ page }) => {
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test('diagram gallery has no axe violations', async ({ page }) => {
+  await page.goto('./#/dev/diagrams');
+  await expect(page.getByRole('heading', { level: 1, name: 'Diagram gallery' })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 for (const tab of ['practice', 'jam', 'profile']) {
   test(`${tab} tab has no axe violations`, async ({ page }) => {
     await page.goto(`./#/${tab}`);

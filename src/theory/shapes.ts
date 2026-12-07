@@ -4,7 +4,16 @@ import { interval, transposeBy } from './intervals';
 import { chroma, midi, mod12, noteWithPc } from './notes';
 import { degreeLabel, scaleDegreeLabels, scaleNotes } from './scales';
 import { assertFretRange, midiAt, noteAt, openNote, stringCount } from './tunings';
-import type { FretPos, FretRange, Interval, Note, PitchClass, ScaleId, Tuning } from './types';
+import type {
+  ChordQuality,
+  FretPos,
+  FretRange,
+  Interval,
+  Note,
+  PitchClass,
+  ScaleId,
+  Tuning,
+} from './types';
 
 export type ShapeNote = FretPos & { note: Note; label: string };
 export type PentatonicBox = { box: number; complete: boolean; positions: ShapeNote[] };
@@ -234,6 +243,71 @@ export const octaveShape = (
     { stringsUp: 0, interval: P1, label: '1' },
     { stringsUp: 2, interval: P8, label: '1' },
   ]);
+
+/**
+ * The movable barre shapes, by the interval each string sounds above the root, string by string
+ * from the root string up ('-' = muted). Written as intervals, not frets, so a shape keeps its sound
+ * in any tuning. Each part is `interval:label`, the label being the chord tone it plays.
+ */
+const CHORD_TEMPLATES: Record<5 | 6, Partial<Record<ChordQuality, string>>> = {
+  // E shape: E major is 0 2 2 1 0 0.
+  6: {
+    '5': 'P1:1 P5:5 P8:1 - - -',
+    maj: 'P1:1 P5:5 P8:1 M10:3 P12:5 P15:1',
+    min: 'P1:1 P5:5 P8:1 m10:b3 P12:5 P15:1',
+    '7': 'P1:1 P5:5 m7:b7 M10:3 P12:5 P15:1',
+    min7: 'P1:1 P5:5 m7:b7 m10:b3 P12:5 P15:1',
+    maj7: 'P1:1 - M7:7 M10:3 P12:5 -',
+    sus4: 'P1:1 P5:5 P8:1 P11:4 P12:5 P15:1',
+    add9: 'P1:1 P5:5 P8:1 M10:3 P12:5 M16:9',
+    dim: 'P1:1 - P8:1 m10:b3 d12:b5 -',
+    m7b5: 'P1:1 - m7:b7 m10:b3 d12:b5 -',
+    aug: 'P1:1 - P8:1 M10:3 A12:#5 -',
+  },
+  // A shape: A major is x 0 2 2 2 0.
+  5: {
+    '5': 'P1:1 P5:5 P8:1 - -',
+    maj: 'P1:1 P5:5 P8:1 M10:3 P12:5',
+    min: 'P1:1 P5:5 P8:1 m10:b3 P12:5',
+    '7': 'P1:1 P5:5 m7:b7 M10:3 P12:5',
+    min7: 'P1:1 P5:5 m7:b7 m10:b3 P12:5',
+    maj7: 'P1:1 P5:5 M7:7 M10:3 P12:5',
+    sus2: 'P1:1 P5:5 P8:1 M9:2 P12:5',
+    sus4: 'P1:1 P5:5 P8:1 P11:4 P12:5',
+    add9: 'P1:1 P5:5 M9:9 M10:3 P12:5',
+    dim: 'P1:1 d5:b5 P8:1 m10:b3 -',
+    m7b5: 'P1:1 d5:b5 m7:b7 m10:b3 -',
+    aug: 'P1:1 A5:#5 P8:1 M10:3 -',
+  },
+};
+
+/** The qualities each root string has a shape for: all on string 5, all but sus2 on string 6. */
+export const CHORD_SHAPE_QUALITIES: Record<5 | 6, readonly ChordQuality[]> = {
+  6: Object.keys(CHORD_TEMPLATES[6]) as ChordQuality[],
+  5: Object.keys(CHORD_TEMPLATES[5]) as ChordQuality[],
+};
+
+/**
+ * A barre chord shape with its root on string 6 (E shape) or 5 (A shape), lowest root fret at or
+ * above minFret: G major on 6 = 3 5 5 4 3 3, C major on 5 = x 3 5 5 5 3. Muted strings are left
+ * out. In another tuning the shape keeps its intervals, so its frets change.
+ */
+export function chordShape(
+  root: PitchClass,
+  quality: ChordQuality,
+  rootString: 5 | 6,
+  t: Tuning,
+  minFret = 0,
+): ShapeNote[] {
+  const template = CHORD_TEMPLATES[rootString][quality];
+  if (!template) throw new RangeError(`No ${quality} shape with the root on string ${rootString}`);
+  const parts = template.split(' ').flatMap((part, stringsUp) => {
+    if (part === '-') return [];
+    const [name, label] = part.split(':') as [string, string];
+    return [{ stringsUp, interval: interval(name), label }];
+  });
+  return stackedShape(root, rootString, t, minFret, parts);
+}
 
 export type IntervalShape = { root: ShapeNote; target: ShapeNote };
 

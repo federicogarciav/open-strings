@@ -16,7 +16,7 @@ import {
 } from '../storage';
 import { MemoryStorage } from '../storage/memoryStorage';
 import { countTapTargets, smallTapTargets } from '../ui/testing/tapTargets';
-import { fixtureLesson } from './fixture';
+import { FIXTURE_LESSON_ID, contentRegistry } from '../content';
 import { LessonPlayer } from './LessonPlayer';
 import type { Lesson } from './types';
 
@@ -512,11 +512,13 @@ describe('quiz, refill and results', () => {
 });
 
 describe('the fixture lesson', () => {
+  // Since F8.1 it is an MDX file, loaded through the content registry like every lesson.
+  const fixture = async () => (await contentRegistry.loadLesson(FIXTURE_LESSON_ID))!;
   const markerNames = (screen: RenderResult) =>
     [...screen.container.querySelectorAll('[data-marker]')].map((m) => m.textContent);
 
   it('plays its cards, with notes placed by src/theory for the tuning', async () => {
-    const screen = await open(fixtureLesson);
+    const screen = await open(await fixture());
     await expect.element(cardHeading(screen, 'Seven letters')).toBeVisible();
     // Standard tuning: the naturals on the low E string up to fret 5.
     await expect.poll(() => markerNames(screen)).toEqual(['E', 'F', 'G', 'A']);
@@ -531,7 +533,7 @@ describe('the fixture lesson', () => {
 
   it('follows the tuning in the settings', async () => {
     useSettingsStore.setState({ settings: { ...defaultSettings(), tuning: 'facgce' } });
-    const screen = await open(fixtureLesson);
+    const screen = await open(await fixture());
     await expect.element(cardHeading(screen, 'Seven letters')).toBeVisible();
     // FACGCE: the low string is F, so F, G and A sit at frets 0, 2 and 4.
     await expect.poll(() => markerNames(screen)).toEqual(['F', 'G', 'A']);
@@ -540,5 +542,16 @@ describe('the fixture lesson', () => {
     await screen.getByRole('button', { name: 'Next' }).click();
     await expect.element(cardHeading(screen, 'No sharp between E and F')).toBeVisible();
     await expect.poll(() => markerNames(screen)).toEqual(['E', 'F']);
+  });
+
+  it("follows the lesson's own tuning over the settings", async () => {
+    const screen = await open({ ...(await fixture()), tuning: 'facgce' });
+    await expect.element(cardHeading(screen, 'Seven letters')).toBeVisible();
+    await expect.poll(() => markerNames(screen)).toEqual(['F', 'G', 'A']);
+    // The quiz is asked in that tuning too.
+    for (let i = 0; i < 2; i++) await screen.getByRole('button', { name: 'Next' }).click();
+    await screen.getByRole('button', { name: 'Start quiz' }).click();
+    await expect.element(screen.getByRole('button', { name: 'Check' })).toBeVisible();
+    await expect.element(screen.getByRole('group', { name: /: FACGCE, frets/ })).toBeVisible();
   });
 });

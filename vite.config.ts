@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import { contentChunk, contentPlugins } from './scripts/vite-content';
 
 const PERF_TESTS = 'src/**/*.perf.browser.test.{ts,tsx}';
 
@@ -20,7 +21,26 @@ const browser = () => ({
 export default defineConfig({
   // GitHub Pages serves the app from https://<user>.github.io/open-strings/
   base: '/open-strings/',
-  plugins: [react(), tailwindcss()],
+  plugins: [...contentPlugins(), react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Lesson content stays out of the first load: one chunk per unit, fetched when a lesson
+        // opens (docs/PLAN.md F8.1).
+        codeSplitting: {
+          groups: [
+            {
+              debugName: 'lesson content',
+              // Only the lesson modules: their imports (React's JSX runtime) stay where they were.
+              includeDependenciesRecursively: false,
+              name: (id: string) => contentChunk(id),
+              test: (id: string) => contentChunk(id) !== null,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     projects: [
       {

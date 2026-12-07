@@ -1,0 +1,479 @@
+import type { ComponentType } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, type RenderResult } from 'vitest-browser-react';
+import '../../index.css';
+import { LocalStorageAdapter, configureStorage, resetStores } from '../../storage';
+import { MemoryStorage } from '../../storage/memoryStorage';
+import { countTapTargets, smallTapTargets } from '../../ui/testing/tapTargets';
+import { LessonTuning, MDX_COMPONENTS } from '.';
+
+// docs/PLAN.md F8.2: every lesson diagram renders with valid props, and shows an error box (in
+// development) with invalid ones. Notes and positions come from src/theory, never from the props.
+
+const engine = vi.hoisted(() => ({
+  init: vi.fn(async () => {}),
+  playNote: vi.fn(),
+  playNotes: vi.fn(),
+  stopAll: vi.fn(),
+  ready: true,
+}));
+vi.mock('../../audio', () => ({ useAudio: () => engine }));
+
+beforeEach(() => {
+  configureStorage(new LocalStorageAdapter(new MemoryStorage()));
+  resetStores();
+  engine.init.mockClear();
+  engine.playNotes.mockClear();
+});
+
+type AnyProps = Record<string, unknown>;
+const C = MDX_COMPONENTS as unknown as Record<keyof typeof MDX_COMPONENTS, ComponentType<AnyProps>>;
+
+const draw = (name: string, props: AnyProps) => {
+  const Diagram = C[name as keyof typeof C];
+  return render(<Diagram {...props} />);
+};
+
+const all = (screen: RenderResult, selector: string) => [
+  ...screen.container.querySelectorAll<HTMLElement | SVGElement>(selector),
+];
+const texts = (screen: RenderResult, selector: string) =>
+  all(screen, selector).map((e) => e.textContent?.trim());
+/** Fretboard markers as "s<string>f<fret>:<label>". */
+const markers = (screen: RenderResult) =>
+  all(screen, '[data-marker]').map(
+    (m) => `s${m.dataset.stringPos}f${m.dataset.fretPos}:${m.textContent?.trim() ?? ''}`,
+  );
+const errorBox = (screen: RenderResult, name: string) =>
+  screen.container.querySelector(`[data-diagram-error="${name}"]`);
+
+async function expectError(name: string, props: AnyProps) {
+  const screen = await draw(name, props);
+  await expect.poll(() => errorBox(screen, name)).not.toBeNull();
+  expect(errorBox(screen, name)?.textContent).toContain(`<${name}>`);
+}
+
+async function expectNoError(screen: RenderResult) {
+  await expect.poll(() => all(screen, '[data-diagram-error]')).toEqual([]);
+}
+
+it('offers every diagram section 7 lists, plus Card and the lesson Fretboard', () => {
+  expect(Object.keys(MDX_COMPONENTS).sort()).toEqual(
+    [
+      'Callout',
+      'Card',
+      'ChordBox',
+      'CircleOfFifths',
+      'DegreeRow',
+      'Fretboard',
+      'IntervalShape',
+      'NoteRing',
+      'PianoStrip',
+      'PlayButton',
+      'PowerChord',
+      'ScaleShape',
+      'StepPattern',
+      'Tab',
+    ].sort(),
+  );
+});
+
+describe('Fretboard', () => {
+  it('marks notes where src/theory finds them, in the lesson tuning', async () => {
+    const screen = await render(
+      <LessonTuning value="dropD">
+        <C.Fretboard notes={['D']} strings={[6]} fretRange={[0, 12]} root="D" />
+      </LessonTuning>,
+    );
+    await expect.poll(() => markers(screen)).toEqual(['s6f0:D', 's6f12:D']);
+    expect(all(screen, '[data-marker]')[0]?.dataset.degree).toBe('1');
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('Fretboard', { fretRange: [5, 2] });
+    await expectError('Fretboard', { fretRange: [0, 5], notes: ['H'] });
+  });
+});
+
+describe('NoteRing', () => {
+  it('draws the 12 notes on a circle, sharps by default', async () => {
+    const screen = await draw('NoteRing', {});
+    await expectNoError(screen);
+    expect(texts(screen, '[data-ring-note]')).toEqual([
+      'C',
+      'C#',
+      'D',
+      'D#',
+      'E',
+      'F',
+      'F#',
+      'G',
+      'G#',
+      'A',
+      'A#',
+      'B',
+    ]);
+    await expect.element(screen.getByRole('img', { name: /12 notes/ })).toBeVisible();
+  });
+
+  it('can show naturals only, or both names for the black keys', async () => {
+    const naturals = await draw('NoteRing', { naturalsOnly: true });
+    expect(texts(naturals, '[data-ring-note]')).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
+    // The gaps stay: twelve spots, five of them empty.
+    expect(all(naturals, '[data-ring-spot]')).toHaveLength(12);
+    const both = await draw('NoteRing', { labels: 'both', highlight: ['C#'] });
+    expect(texts(both, '[data-ring-note]')[1]).toBe('C#/Db');
+    expect(all(both, '[data-ring-spot][data-highlight]').map((e) => e.dataset.ringSpot)).toEqual([
+      '1',
+    ]);
+  });
+
+  it('marks roots by sound, whatever the spelling', async () => {
+    const screen = await draw('NoteRing', { roots: ['C', 'A'], labels: 'flats' });
+    expect(all(screen, '[data-ring-spot][data-root]').map((e) => e.dataset.ringSpot)).toEqual([
+      '0',
+      '9',
+    ]);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('NoteRing', { labels: 'greek' });
+    await expectError('NoteRing', { highlight: ['H'] });
+  });
+});
+
+describe('StepPattern', () => {
+  it('works out the steps of a scale from src/theory', async () => {
+    const screen = await draw('StepPattern', { scale: 'major', root: 'C' });
+    await expectNoError(screen);
+    expect(texts(screen, '[data-step]')).toEqual(['W', 'W', 'H', 'W', 'W', 'W', 'H']);
+    expect(texts(screen, '[data-step-note]')).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C']);
+  });
+
+  it('names a step and a half', async () => {
+    const screen = await draw('StepPattern', { scale: 'minorPent' });
+    expect(texts(screen, '[data-step]')).toEqual(['W+H', 'W', 'W', 'W+H', 'W']);
+    expect(all(screen, '[data-step-note]')).toHaveLength(0);
+  });
+
+  it('takes plain steps too', async () => {
+    const screen = await draw('StepPattern', { steps: ['W', 'H'] });
+    expect(texts(screen, '[data-step]')).toEqual(['W', 'H']);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('StepPattern', {});
+    await expectError('StepPattern', { scale: 'klingon' });
+    await expectError('StepPattern', { scale: 'major', steps: ['W'] });
+    await expectError('StepPattern', { steps: ['Q'] });
+  });
+});
+
+describe('IntervalShape', () => {
+  it('places the root and every spot for the interval with src/theory', async () => {
+    const screen = await draw('IntervalShape', { root: 'A', interval: 'P5', string: 6 });
+    await expectNoError(screen);
+    // A on string 6 is fret 5; its 5th is on the same string, one string up and two up.
+    await expect
+      .poll(() => markers(screen).sort())
+      .toEqual(['s4f2:5', 's5f7:5', 's6f12:5', 's6f5:1'].sort());
+  });
+
+  it('follows the lesson tuning', async () => {
+    const screen = await render(
+      <LessonTuning value="facgce">
+        <C.IntervalShape root="F" interval="M3" string={6} />
+      </LessonTuning>,
+    );
+    await expect.poll(() => markers(screen)).toContain('s6f0:1');
+    expect(markers(screen)).toContain('s5f0:3');
+  });
+
+  it('shows an error box when src/theory cannot place props that pass the schema', async () => {
+    // No A on string 6 at fret 24 or above: the props are valid, the theory call throws.
+    const screen = await draw('IntervalShape', {
+      root: 'A',
+      interval: 'P5',
+      string: 6,
+      minFret: 24,
+    });
+    await expect.poll(() => errorBox(screen, 'IntervalShape')?.textContent).toMatch(/string 6/);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('IntervalShape', { root: 'A', interval: 'P9', string: 6 });
+    await expectError('IntervalShape', { root: 'A', interval: 'P5', string: 0 });
+  });
+});
+
+describe('ScaleShape', () => {
+  it('a pentatonic box by position', async () => {
+    const screen = await draw('ScaleShape', { root: 'A', scale: 'minorPent', position: 1 });
+    await expectNoError(screen);
+    await expect.poll(() => markers(screen)).toHaveLength(12);
+    expect(markers(screen)).toContain('s6f5:1');
+    expect(markers(screen)).toContain('s6f8:b3');
+    expect(all(screen, '[data-marker]').every((m) => Number(m.dataset.fretPos) >= 5)).toBe(true);
+  });
+
+  it('any scale with its root on string 6 or 5', async () => {
+    const screen = await draw('ScaleShape', { root: 'G', scale: 'major', rootString: 6 });
+    await expect.poll(() => markers(screen)).toContain('s6f3:1');
+    const frets = all(screen, '[data-marker]').map((m) => Number(m.dataset.fretPos));
+    // The window is frets 2 to 6 (one below the root, three above); fret 6 has no G major note.
+    expect(Math.min(...frets)).toBe(2);
+    expect(Math.max(...frets)).toBe(5);
+    expect(markers(screen)).toContain('s1f2:7');
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('ScaleShape', { root: 'A', scale: 'minorPent', position: 6 });
+    await expectError('ScaleShape', { root: 'C', scale: 'major', position: 2 });
+    await expectError('ScaleShape', { root: 'C', scale: 'major', rootString: 4 });
+  });
+});
+
+describe('ChordBox', () => {
+  it('draws a chord chart from src/theory', async () => {
+    const screen = await draw('ChordBox', { root: 'C', quality: 'maj', rootString: 5 });
+    await expectNoError(screen);
+    await expect
+      .element(screen.getByRole('img', { name: 'C major, root on string 5: x 3 5 5 5 3' }))
+      .toBeVisible();
+    expect(all(screen, '[data-chord-dot]')).toHaveLength(5);
+    expect(all(screen, '[data-chord-muted]')).toHaveLength(1);
+    expect(screen.container.textContent).toContain('3fr');
+  });
+
+  it('open chords show the nut and open strings', async () => {
+    const screen = await draw('ChordBox', { root: 'E', quality: 'min' });
+    await expect
+      .element(screen.getByRole('img', { name: 'E minor, root on string 6: 0 2 2 0 0 0' }))
+      .toBeVisible();
+    expect(all(screen, '[data-chord-open]')).toHaveLength(4);
+    expect(all(screen, '[data-chord-nut]')).toHaveLength(1);
+    expect(all(screen, '[data-chord-dot]')).toHaveLength(2);
+  });
+
+  it('keeps the nut when a shape has open strings and no note below fret 3', async () => {
+    // F add9 in FACGCE: strings 6 and 2 ring open, the fretted notes sit at frets 2 to 5.
+    const screen = await render(
+      <LessonTuning value="facgce">
+        <C.ChordBox root="F" quality="add9" />
+      </LessonTuning>,
+    );
+    await expect.element(screen.getByRole('img', { name: /: 0 3 5 2 0 3$/ })).toBeVisible();
+    expect(all(screen, '[data-chord-open]')).toHaveLength(2);
+    expect(all(screen, '[data-chord-nut]')).toHaveLength(1);
+    expect(all(screen, '[data-chord-dot]')).toHaveLength(4);
+    expect(screen.container.textContent).not.toContain('fr');
+  });
+
+  it('shows an error box for bad props, or a shape src/theory does not have', async () => {
+    await expectError('ChordBox', { root: 'C', quality: 'maj13' });
+    await expectError('ChordBox', { root: 'C', quality: 'maj', rootString: 4 });
+    await expectError('ChordBox', { root: 'E', quality: 'sus2', rootString: 6 });
+  });
+});
+
+describe('shapes near the top of the neck', () => {
+  it('shows an error box for a shape that would run past fret 24', async () => {
+    // The root sits at fret 23; the 5th and octave would be at 25.
+    const screen = await draw('PowerChord', { root: 'D#', string: 6, minFret: 12 });
+    await expect.poll(() => errorBox(screen, 'PowerChord')?.textContent).toMatch(/fret 24/);
+  });
+});
+
+describe('PowerChord', () => {
+  it('root, 5th and octave from src/theory', async () => {
+    const screen = await draw('PowerChord', { root: 'G', string: 6 });
+    await expectNoError(screen);
+    await expect.poll(() => markers(screen)).toEqual(['s6f3:1', 's5f5:5', 's4f5:1']);
+  });
+
+  it('without the octave, in the lesson tuning', async () => {
+    const screen = await render(
+      <LessonTuning value="dropD">
+        <C.PowerChord root="D" string={6} octave={false} />
+      </LessonTuning>,
+    );
+    await expect.poll(() => markers(screen)).toEqual(['s6f0:1', 's5f0:5']);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('PowerChord', { root: 'G', string: 1 });
+    await expectError('PowerChord', { root: 'Gb#', string: 6 });
+  });
+});
+
+describe('PianoStrip', () => {
+  it('one octave of keys, white and black worked out from the notes', async () => {
+    const screen = await draw('PianoStrip', { highlight: ['E', 'F'] });
+    await expectNoError(screen);
+    expect(all(screen, '[data-key="white"]')).toHaveLength(7);
+    expect(all(screen, '[data-key="black"]')).toHaveLength(5);
+    expect(all(screen, '[data-highlight]').map((k) => k.dataset.note)).toEqual(['E', 'F']);
+    await expect.element(screen.getByRole('img', { name: /piano/i })).toBeVisible();
+  });
+
+  it('names the highlighted keys for screen readers, spelled as accidentals says', async () => {
+    const flats = await draw('PianoStrip', { highlight: ['A#', 'C'], accidentals: 'flats' });
+    await expect.element(flats.getByRole('img', { name: /highlighted: C, Bb$/ })).toBeVisible();
+    const sharps = await draw('PianoStrip', { highlight: ['Bb'] });
+    await expect.element(sharps.getByRole('img', { name: /highlighted: A#$/ })).toBeVisible();
+  });
+
+  it('two octaves', async () => {
+    const screen = await draw('PianoStrip', { octaves: 2 });
+    expect(all(screen, '[data-key="white"]')).toHaveLength(14);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('PianoStrip', { octaves: 3 });
+    await expectError('PianoStrip', { highlight: 'E' });
+  });
+});
+
+describe('CircleOfFifths', () => {
+  it('the major keys in fifths from src/theory, with their key signatures', async () => {
+    const screen = await draw('CircleOfFifths', { highlight: ['G'] });
+    await expectNoError(screen);
+    expect(texts(screen, '[data-circle-key]')).toEqual([
+      'C',
+      'G',
+      'D',
+      'A',
+      'E',
+      'B',
+      'F#',
+      'Db',
+      'Ab',
+      'Eb',
+      'Bb',
+      'F',
+    ]);
+    expect(all(screen, '[data-circle-key][data-highlight]').map((e) => e.textContent)).toEqual([
+      'G',
+    ]);
+    expect(texts(screen, '[data-circle-signature]').slice(0, 3)).toEqual(['', '1#', '2#']);
+    expect(texts(screen, '[data-circle-signature]')[11]).toBe('1b');
+  });
+
+  it('with the relative minors inside', async () => {
+    const screen = await draw('CircleOfFifths', { minor: true });
+    expect(texts(screen, '[data-circle-minor]').slice(0, 3)).toEqual(['Am', 'Em', 'Bm']);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('CircleOfFifths', { highlight: ['X'] });
+    await expectError('CircleOfFifths', { minor: 'yes' });
+  });
+});
+
+describe('DegreeRow', () => {
+  it('the scale degrees and their notes, from src/theory', async () => {
+    const screen = await draw('DegreeRow', { root: 'A', scale: 'minorPent', highlight: ['b3'] });
+    await expectNoError(screen);
+    expect(texts(screen, '[data-degree-label]')).toEqual(['1', 'b3', '4', '5', 'b7']);
+    expect(texts(screen, '[data-degree-note]')).toEqual(['A', 'C', 'D', 'E', 'G']);
+    expect(all(screen, '[data-degree][data-highlight]').map((e) => e.dataset.degree)).toEqual([
+      'b3',
+    ]);
+  });
+
+  it('spells sharp keys with sharps', async () => {
+    const screen = await draw('DegreeRow', { root: 'D', scale: 'major' });
+    expect(texts(screen, '[data-degree-note]')).toEqual(['D', 'E', 'F#', 'G', 'A', 'B', 'C#']);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('DegreeRow', { root: 'A' });
+    await expectError('DegreeRow', { root: 'A', scale: 'major', highlight: ['9'] });
+  });
+});
+
+describe('Tab', () => {
+  const RIFF = ['e|-----|', 'B|-----|', 'G|-----|', 'D|-----|', 'A|-2-2-|', 'E|-0-0-|'].join('\n');
+
+  it('draws six lines of tab', async () => {
+    const screen = await draw('Tab', { text: RIFF });
+    await expectNoError(screen);
+    expect(screen.container.querySelector('pre')?.textContent?.split('\n')).toHaveLength(6);
+    await expect.element(screen.getByRole('img', { name: /tab/i })).toBeVisible();
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('Tab', { text: 'e|---|\nB|---|' });
+    await expectError('Tab', { text: RIFF.replace('A|-2-2-|', 'A -2-2-') });
+  });
+});
+
+describe('Callout', () => {
+  it('a tip and a warning', async () => {
+    const screen = await render(
+      <>
+        <C.Callout tone="tip">Count from the nut.</C.Callout>
+        <C.Callout tone="warn">The B string is different.</C.Callout>
+      </>,
+    );
+    await expect.element(screen.getByRole('complementary', { name: 'Tip' })).toBeVisible();
+    await expect.element(screen.getByRole('complementary', { name: 'Watch out' })).toBeVisible();
+    await expectNoError(screen);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('Callout', { tone: 'danger', children: 'x' });
+    await expectError('Callout', { tone: 'tip' });
+  });
+});
+
+describe('PlayButton', () => {
+  it('plays the notes through the audio engine', async () => {
+    const screen = await draw('PlayButton', { notes: ['G2', 'G3'] });
+    await expectNoError(screen);
+    await screen.getByRole('button', { name: 'Play G2 G3' }).click();
+    await expect.poll(() => engine.playNotes.mock.calls.length).toBe(1);
+    expect(engine.init).toHaveBeenCalled();
+    expect(engine.playNotes).toHaveBeenCalledWith(
+      [
+        { pc: 'G', octave: 2 },
+        { pc: 'G', octave: 3 },
+      ],
+      'arp',
+    );
+  });
+
+  it('is a full-size tap target', async () => {
+    const screen = await draw('PlayButton', { notes: ['E2'], mode: 'chord' });
+    expect(countTapTargets(screen.container)).toBe(1);
+    expect(smallTapTargets(screen.container)).toEqual([]);
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('PlayButton', { notes: ['H2'] });
+    await expectError('PlayButton', { notes: [] });
+    await expectError('PlayButton', { notes: ['E2'], mode: 'strum' });
+  });
+});
+
+// Done when: no diagram accepts hand-typed fret positions for scales or chords.
+describe.each([
+  ['ScaleShape', { root: 'A', scale: 'minorPent' }],
+  ['ChordBox', { root: 'C', quality: 'maj' }],
+  ['PowerChord', { root: 'G', string: 6 }],
+  ['IntervalShape', { root: 'A', interval: 'P5', string: 6 }],
+])('%s refuses hand-typed positions', (name, valid) => {
+  it.each([
+    ['markers', [{ string: 6, fret: 5 }]],
+    ['positions', [{ string: 6, fret: 5 }]],
+    ['frets', [5, 7, 7, 6, 5, 5]],
+    ['fretRange', [0, 12]],
+  ])('rejects %s', async (prop, value) => {
+    await expectError(name, { ...valid, [prop]: value });
+  });
+
+  it('draws with the valid props alone', async () => {
+    const screen = await draw(name, valid);
+    await expectNoError(screen);
+  });
+});

@@ -7,6 +7,7 @@ import { useSettingsStore } from '../storage';
 import { MotionProvider } from '../ui';
 import { AppShell } from './AppShell';
 import { DevAudio } from './DevAudio';
+import { DevDiagrams } from './DevDiagrams';
 import { DevFretboard } from './DevFretboard';
 import { DevQuiz } from './DevQuiz';
 import { DevUi } from './DevUi';
@@ -43,6 +44,7 @@ export function App() {
             <Route path="/dev/fretboard" element={<DevFretboard />} />
             <Route path="/dev/audio" element={<DevAudio />} />
             <Route path="/dev/quiz" element={<DevQuiz />} />
+            <Route path="/dev/diagrams" element={<DevDiagrams />} />
             <Route path="*" element={<Navigate to="/learn" replace />} />
           </Routes>
         </HashRouter>

@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { contentRegistry } from '../content';
 import { currentStorage } from '../storage';
-import { fixtureLesson } from './fixture';
+import { Button } from '../ui';
 import { LessonPlayer } from './LessonPlayer';
 import type { Lesson } from './types';
 
-/** The lessons the player can open. F8.1 replaces this with the content registry. */
-const LESSONS: Record<string, Lesson> = { [fixtureLesson.id]: fixtureLesson };
+type Loading = { id: string; lesson?: Lesson; failed?: boolean };
 
 /**
  * `#/lesson/:lessonId`, full screen with no tab bar. `?seed=` pins the questions (the e2e tests use
- * it); without it each visit gets new ones. An unknown lesson goes back to Learn. Leaving replaces
- * the lesson in the history, so Back on Learn doesn't open it again.
+ * it); without it each visit gets new ones. An unknown lesson goes back to Learn. The lesson's
+ * cards and quiz load from the content registry when it opens (F8.1). Leaving replaces the lesson
+ * in the history, so Back on Learn doesn't open it again.
  */
 export function LessonRoute() {
   const { lessonId = '' } = useParams();
@@ -21,14 +22,55 @@ export function LessonRoute() {
     const pinned = Number.parseInt(query.get('seed') ?? '', 10);
     return Number.isSafeInteger(pinned) ? pinned : currentStorage().clock().getTime() % 2 ** 31;
   });
-  const lesson = Object.hasOwn(LESSONS, lessonId) ? LESSONS[lessonId] : undefined;
-  if (!lesson) return <Navigate to="/learn" replace />;
+  const known = contentRegistry.lessonSummary(lessonId) !== undefined;
+  const [loading, setLoading] = useState<Loading>({ id: lessonId });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!known) return;
+    let live = true;
+    contentRegistry.loadLesson(lessonId).then(
+      (lesson) => live && setLoading({ id: lessonId, lesson }),
+      () => live && setLoading({ id: lessonId, failed: true }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [known, lessonId, attempt]);
+
+  const leave = () => navigate('/learn', { replace: true });
+  if (!known) return <Navigate to="/learn" replace />;
+  const current = loading.id === lessonId ? loading : { id: lessonId };
+
+  if (current.failed) {
+    return (
+      <main className="flex min-h-dvh flex-col gap-4 px-4 pt-8">
+        <h2 className="text-title leading-tight">This lesson didn't load</h2>
+        <p className="text-body text-muted">Check your connection and try again.</p>
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={leave}>
+            Back to Learn
+          </Button>
+          <Button
+            onClick={() => {
+              setLoading({ id: lessonId });
+              setAttempt((n) => n + 1);
+            }}
+          >
+            Try again
+          </Button>
+        </div>
+      </main>
+    );
+  }
+  if (!current.lesson) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center" aria-busy="true">
+        <p className="text-body text-muted">Loading the lesson…</p>
+      </main>
+    );
+  }
   return (
-    <LessonPlayer
-      key={lesson.id}
-      lesson={lesson}
-      seed={seed}
-      onExit={() => navigate('/learn', { replace: true })}
-    />
+    <LessonPlayer key={current.lesson.id} lesson={current.lesson} seed={seed} onExit={leave} />
   );
 }

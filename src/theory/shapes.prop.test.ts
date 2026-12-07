@@ -2,7 +2,10 @@ import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { chroma, midi } from './notes';
 import { scaleNotes } from './scales';
+import { chordNotes } from './chords';
 import {
+  CHORD_SHAPE_QUALITIES,
+  chordShape,
   octaveShape,
   pentatonicBox,
   pentatonicBoxes,
@@ -134,5 +137,34 @@ test.prop([root, fc.constantFrom(3, 4, 5, 6), tuning, minFret])(
     expect(high.string).toBe(rootString - 2);
     expect(midiAt(tun, high) - midiAt(tun, low)).toBe(12);
     expect(high.note.pc).toBe(low.note.pc);
+  },
+);
+
+test.prop([
+  root,
+  fc.constantFrom<5 | 6>(5, 6),
+  fc.constantFrom(...TUNING_IDS),
+  fc.integer({ min: 0, max: 12 }),
+  fc.nat(),
+])(
+  'chord shapes: the chord tones as the chord spells them, all of them, with the root lowest',
+  (r, rootString, tuningId, minFret, pickQuality) => {
+    const qualities = CHORD_SHAPE_QUALITIES[rootString];
+    const quality = qualities[pickQuality % qualities.length]!;
+    const t = TUNINGS[tuningId];
+    const shape = chordShape(r, quality, rootString, t, minFret);
+    const tones = chordNotes(r, quality);
+    expect(shape[0]).toMatchObject({ string: rootString, label: '1' });
+    expect(shape[0]!.fret).toBeGreaterThanOrEqual(minFret);
+    expect(shape[0]!.note.pc).toBe(r);
+    for (const n of shape) {
+      expect(tones).toContain(n.note.pc);
+      expect(midi(n.note)).toBe(midiAt(t, n));
+      expect(midi(n.note)).toBeGreaterThanOrEqual(midi(shape[0]!.note));
+      expect(n.fret).toBeGreaterThanOrEqual(0);
+      expect(n.string).toBeLessThanOrEqual(rootString);
+    }
+    // Nothing is left out: every chord tone sounds somewhere in the shape.
+    expect(new Set(shape.map((n) => n.note.pc))).toEqual(new Set(tones));
   },
 );

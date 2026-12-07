@@ -9,6 +9,7 @@ import {
   type SessionEvent,
   type SessionState,
 } from '../engine';
+import { LessonTuning } from '../content/diagrams/diagram';
 import { QuestionView } from '../quiz';
 import { useSettingsStore } from '../storage';
 import { TUNINGS } from '../theory';
@@ -33,7 +34,9 @@ type LessonPlayerProps = {
  */
 export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
   const recorder = useLessonRecorder(lesson);
-  const tuningId = useSettingsStore((s) => s.settings.tuning);
+  const settingsTuning = useSettingsStore((s) => s.settings.tuning);
+  // A lesson that sets its own tuning (a drop D lesson, say) is asked in it, cards and quiz alike.
+  const tuningId = lesson.tuning ?? settingsTuning;
   const [session, setSession] = useState<SessionState>(() =>
     createLessonSession({
       quiz: lesson.quiz,
@@ -119,12 +122,14 @@ export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
       )}
 
       {inCards && (
-        <CardsView
-          cards={lesson.cards}
-          index={session.cardIndex}
-          onNext={() => dispatch({ type: 'nextCard' })}
-          onPrev={() => dispatch({ type: 'prevCard' })}
-        />
+        <LessonTuning value={lesson.tuning}>
+          <CardsView
+            cards={lesson.cards}
+            index={session.cardIndex}
+            onNext={() => dispatch({ type: 'nextCard' })}
+            onPrev={() => dispatch({ type: 'prevCard' })}
+          />
+        </LessonTuning>
       )}
 
       {session.phase === 'outOfHearts' && (

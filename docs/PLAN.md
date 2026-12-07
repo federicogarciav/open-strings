@@ -1173,44 +1173,44 @@ Status: shipped
 ### F8. Content pipeline
 
 #### F8.1 MDX, schema, loader
-Status: todo · Read: section 8
+Status: shipped · Read: section 8
 
 **Tasks**
-- [ ] `@mdx-js/rollup` with frontmatter; zod schemas for lesson and `unit.yaml`
-- [ ] Content registry with per-unit code splitting; `<Card>` component; optional `tuning` override in frontmatter
+- [x] `@mdx-js/rollup` with frontmatter; zod schemas for lesson and `unit.yaml`
+- [x] Content registry with per-unit code splitting; `<Card>` component; optional `tuning` override in frontmatter
 
 **Tests**
-- [ ] unit: schema accepts the section 8 example, rejects bad ones
-- [ ] e2e: first-load bundle excludes lesson content (check network)
+- [x] unit: schema accepts the section 8 example, rejects bad ones
+- [x] e2e: first-load bundle excludes lesson content (check network)
 
 **Done when**
-- [ ] Fixture lesson from F7 moved to MDX and still plays
+- [x] Fixture lesson from F7 moved to MDX and still plays
 
 #### F8.2 Diagram components
-Status: todo · Read: section 7 (diagram components)
+Status: shipped · Read: section 7 (diagram components)
 
 **Tasks**
-- [ ] `NoteRing`, `StepPattern`, `IntervalShape`, `ScaleShape`, `ChordBox`, `PowerChord`, `PianoStrip`, `CircleOfFifths`, `DegreeRow`, `Tab`, `Callout`, `PlayButton`; positions computed from `src/theory`
-- [ ] `#/dev/diagrams` gallery
+- [x] `NoteRing`, `StepPattern`, `IntervalShape`, `ScaleShape`, `ChordBox`, `PowerChord`, `PianoStrip`, `CircleOfFifths`, `DegreeRow`, `Tab`, `Callout`, `PlayButton`; positions computed from `src/theory`
+- [x] `#/dev/diagrams` gallery
 
 **Tests**
-- [ ] component: each diagram renders with valid and invalid props (invalid shows an error box in dev)
-- [ ] visual: gallery screenshot
+- [x] component: each diagram renders with valid and invalid props (invalid shows an error box in dev)
+- [x] visual: gallery screenshot
 
 **Done when**
-- [ ] No diagram accepts hand-typed fret positions for scales/chords
+- [x] No diagram accepts hand-typed fret positions for scales/chords
 
 #### F8.3 Content check
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] `scripts/content-check.ts`: schema, generator ids + params, unique ids, contiguous order, visual on every card, <= 50 words per card, checkpoint per unit
+- [x] `scripts/content-check.ts`: schema, generator ids + params, unique ids, contiguous order, visual on every card, <= 50 words per card, checkpoint per unit
 
 **Tests**
-- [ ] unit: one failing fixture per rule
+- [x] unit: one failing fixture per rule
 
 **Done when**
-- [ ] `content:check` is part of `npm run check`; content track (section 13) can start
+- [x] `content:check` is part of `npm run check`; content track (section 13) can start
 
 ---
 
