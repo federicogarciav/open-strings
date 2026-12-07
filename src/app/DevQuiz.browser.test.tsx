@@ -97,8 +97,11 @@ it('answers, reports the result, and Continue moves to the next seed', async () 
   await expect.element(screen.getByTestId('answer-readout')).toHaveTextContent('Answered: wrong.');
   await screen.getByRole('button', { name: 'Continue' }).click();
   await expect.element(screen.getByTestId('answer-readout')).toHaveTextContent('Not answered yet.');
-  const search = new URLSearchParams(screen.getByTestId('search').element().textContent!);
-  expect(search.get('seed')).toBe('5');
+  // The readout and the URL update from the same click, but the router can commit the new seed a
+  // moment later, so wait for it as the regenerate test above does.
+  const seed = () =>
+    new URLSearchParams(screen.getByTestId('search').element().textContent!).get('seed');
+  await expect.poll(seed).toBe('5');
   await screen.getByRole('radio', { name: 'yes', exact: true }).click();
   await screen.getByRole('button', { name: 'Check' }).click();
   await expect.element(screen.getByTestId('answer-readout')).toHaveTextContent('Answered: right.');
