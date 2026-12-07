@@ -129,6 +129,20 @@ describe('static render', () => {
     }
   });
 
+  it('can leave the open-string names out, keeping their place', async () => {
+    const screen = await render(
+      <Fretboard tuning={TUNINGS.standard} fretRange={[0, 5]} openNames={false} />,
+    );
+    const labels = all(screen.container, '[data-open-label]');
+    expect(labels).toHaveLength(6);
+    expect(labels.map((l) => l.textContent)).toEqual(['', '', '', '', '', '']);
+  });
+
+  it('names its tuning in a data attribute', async () => {
+    const screen = await render(<Fretboard tuning={TUNINGS.dropD} fretRange={[0, 5]} />);
+    await expect.element(screen.getByTestId('fretboard')).toHaveAttribute('data-tuning', 'dropD');
+  });
+
   it('changes the open labels when the tuning changes', async () => {
     const screen = await render(<Fretboard tuning={TUNINGS.standard} fretRange={[0, 5]} />);
     const lowest = () => screen.container.querySelector('[data-open-label="6"]')!.textContent;
@@ -358,6 +372,38 @@ describe('markers', () => {
     );
     await expect
       .element(screen.getByRole('img', { name: 'A, degree 1, string 6, fret 5' }))
+      .toBeInTheDocument();
+  });
+
+  it('keeps the note out of the description when markers show no labels', async () => {
+    // A board with no labels hides the names on purpose ("which note is this?"): a screen reader
+    // must not hear what the screen leaves out.
+    const screen = await render(
+      <Fretboard
+        tuning={TUNINGS.standard}
+        fretRange={[3, 9]}
+        labels="none"
+        markers={[
+          { string: 6, fret: 5, degree: '1' },
+          { string: 5, fret: 7 },
+        ]}
+      />,
+    );
+    await expect
+      .element(screen.getByRole('img', { name: 'degree 1, string 6, fret 5', exact: true }))
+      .toBeInTheDocument();
+    await expect
+      .element(screen.getByRole('img', { name: 'string 5, fret 7', exact: true }))
+      .toBeInTheDocument();
+  });
+
+  it('leaves the tuning out of the board name when the open-string names are hidden', async () => {
+    // "Standard (E A D G B E)" and "FACGCE" both spell out the open strings.
+    const screen = await render(
+      <Fretboard tuning={TUNINGS.facgce} fretRange={[0, 5]} openNames={false} label="Board" />,
+    );
+    await expect
+      .element(screen.getByRole('group', { name: 'Board, frets 0 to 5', exact: true }))
       .toBeInTheDocument();
   });
 });

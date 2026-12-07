@@ -312,6 +312,47 @@ describe('details', () => {
   });
 });
 
+describe('nameNote never shows its answer', () => {
+  const openNames = () =>
+    [...document.querySelectorAll('[data-open-label]')].map((l) => l.textContent);
+  const nameNoteAt = (frets: [number, number]) =>
+    generateQuestion(
+      'nameNote',
+      { strings: [6], frets, naturalsOnly: false },
+      TUNINGS.standard,
+      createRng(3),
+      2,
+    );
+
+  it.each([
+    [0, [0, 0]],
+    [12, [12, 12]],
+  ] as const)(
+    'hides the open-string names when the dot is on fret %i, which has the same name',
+    async (_, frets) => {
+      const q = nameNoteAt([...frets]);
+      if (!isChoiceQuestion(q)) throw new Error(q.type);
+      await renderQuestion(q);
+      await expect.poll(() => openNames()).toHaveLength(6);
+      expect(openNames().every((name) => name === '')).toBe(true);
+      // Nor do screen readers hear it: not on the dot, not in the board's name.
+      const answer = q.payload.options[q.answer]!;
+      const heard = [...document.querySelectorAll('[aria-label]')].map((e) =>
+        e.getAttribute('aria-label')!,
+      );
+      expect(heard).toContain(`string 6, fret ${frets[0]}`);
+      for (const text of heard) {
+        expect(text).not.toMatch(new RegExp(`(^|[^A-Za-z#])${answer}([^A-Za-z#b]|$)`));
+      }
+    },
+  );
+
+  it('keeps them elsewhere, to count up from', async () => {
+    await renderQuestion(nameNoteAt([3, 3]));
+    await expect.poll(() => openNames()).toEqual(['E', 'B', 'G', 'D', 'A', 'E']);
+  });
+});
+
 describe('the board in view', () => {
   afterEach(async () => {
     await page.viewport(390, 844);

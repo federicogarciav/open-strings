@@ -107,7 +107,10 @@ async function checkBody(
         continue;
       }
       // Valid props can still have no place on the neck in some tuning; production draws nothing.
-      for (const id of tunings) {
+      // A fretboard with a tuning toggle draws in the toggle's tunings, whatever the lesson's.
+      const toggled =
+        d.name === 'Fretboard' ? (result.data as { tunings?: TuningId[] }).tunings : undefined;
+      for (const id of toggled ?? tunings) {
         try {
           placeDiagram(d.name, result.data, TUNINGS[id]);
         } catch (e) {

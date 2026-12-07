@@ -1,0 +1,60 @@
+---
+id: u1-l5-one-fret
+unit: u1
+order: 5
+title: One fret = one half step
+goals:
+  - Count up a string one half step per fret
+  - Know the 12th fret repeats the open string's note
+xp: 10
+srsTags: [note]
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [0, 5], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [0, 5], naturalsOnly: false, oneString: false }
+    count: 4
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Moving up one fret raises a note by how much?
+      options: [A half step, A whole step, An octave]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which fret gives you the open string's note again, an octave up?
+      options: ['12', '7', '5']
+      answer: 0
+---
+
+<Card title="One fret, one half step">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 6, fret: 1 }, { string: 6, fret: 2 }, { string: 6, fret: 3 }, { string: 6, fret: 4 }, { string: 6, fret: 5 }]} fretRange={[0, 5]} label="The low string, one note per fret" />
+
+Each fret raises the note a half step. Count up from the open string, one note per fret.
+
+</Card>
+
+<Card title="Through the gaps">
+<Fretboard notes={['B', 'C']} strings={[6]} fretRange={[5, 9]} fit label="B and C on the low string" />
+
+B and C have no note between them, so they sit on frets right next to each other. Same for E and F.
+
+</Card>
+
+<Card title="Fret 12">
+<Fretboard markers={[{ string: 6, fret: 12 }]} fretRange={[8, 12]} label="Fret 12 on the low string" />
+
+Twelve frets up, you're back to the open string's note, one octave higher. The double dot marks it.
+
+</Card>
+
+<Card title="Every string">
+<Fretboard markers={[{ string: 6, fret: 12 }, { string: 5, fret: 12 }, { string: 4, fret: 12 }, { string: 3, fret: 12 }, { string: 2, fret: 12 }, { string: 1, fret: 12 }]} fretRange={[8, 12]} label="Fret 12 on every string" />
+
+It works on every string. Fret 12 names match the open strings, so the neck starts over there.
+
+</Card>

@@ -1,0 +1,70 @@
+---
+id: u1-l4-open-strings
+unit: u1
+order: 4
+title: Open strings
+goals:
+  - Name the six open strings in standard tuning
+  - Know how drop D and FACGCE change them
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 0], naturalsOnly: true, oneString: false }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which open strings are E in standard tuning?
+      options: [The thickest and the thinnest, Only the thickest, The two middle strings]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does drop D change?
+      options:
+        [
+          The low E string goes down to D,
+          The high E string goes down to D,
+          Every string goes down a whole step,
+        ]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: In FACGCE, which note is the thickest open string?
+      options: [F, E, D]
+      answer: 0
+---
+
+<Card title="E A D G B E">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 5, fret: 0 }, { string: 4, fret: 0 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} label="The six open strings" />
+
+Played open in standard tuning, the strings are E A D G B E, thickest to thinnest. The thickest sits at the bottom, like in tab.
+
+</Card>
+
+<Card title="Two E strings">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} label="The low and high E strings" />
+
+The thickest and thinnest strings are both E. Same letter, much higher sound.
+
+<PlayButton notes={['E2', 'E4']} label="Play low E, then high E" />
+
+</Card>
+
+<Card title="A way to remember">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 5, fret: 0 }, { string: 4, fret: 0 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} label="The six open strings" />
+
+Eddie Ate Dynamite, Good Bye Eddie. One word per string, from the thickest up.
+
+</Card>
+
+<Card title="Other tunings">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 5, fret: 0 }, { string: 4, fret: 0 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} tunings={['standard', 'dropD', 'facgce']} label="Open strings in each tuning" />
+
+Tunings change the open notes. Drop D lowers the low E to D for heavy one-finger power chords. FACGCE rings out for emo and math rock.
+
+</Card>

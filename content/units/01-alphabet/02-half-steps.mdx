@@ -1,0 +1,67 @@
+---
+id: u1-l2-half-steps
+unit: u1
+order: 2
+title: Half steps and the gaps
+goals:
+  - Know there are 12 notes before the names repeat
+  - Spot the two gaps with no note between, E-F and B-C
+xp: 10
+srsTags: []
+quiz:
+  - type: generated
+    generator: alphabetStep
+    params:
+      { mode: halfSteps, steps: [1, 1], direction: up, naturalsOnly: true, accidentals: sharps }
+    count: 2
+  - type: generated
+    generator: alphabetStep
+    params:
+      { mode: halfSteps, steps: [2, 2], direction: up, naturalsOnly: true, accidentals: sharps }
+    count: 2
+  - type: generated
+    generator: alphabetStep
+    params:
+      { mode: halfSteps, steps: [1, 1], direction: down, naturalsOnly: true, accidentals: sharps }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which two letters have no note between them?
+      options: [E and F, C and D, G and A]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many different notes are there before the names repeat?
+      options: ['12', '7', '8']
+      answer: 0
+---
+
+<Card title="Twelve notes">
+<NoteRing label="All twelve notes" />
+
+Most letters have one extra note between them. Seven letters plus five in-between notes make twelve. The # names come next lesson.
+
+</Card>
+
+<Card title="A half step">
+<NoteRing highlight={['C', 'C#']} label="C to C sharp, a half step" />
+
+Moving to the very next of the twelve notes is a half step. C to C# (C sharp) is a half step.
+
+</Card>
+
+<Card title="A whole step">
+<NoteRing highlight={['C', 'D']} label="C to D, a whole step" />
+
+Two half steps make a whole step. C to D is a whole step, with C# in the middle.
+
+</Card>
+
+<Card title="The two gaps">
+<PianoStrip highlight={['E', 'F', 'B', 'C']} label="E-F and B-C have no black key between" />
+
+E to F and B to C have nothing between them, so no black key on a piano. Each of those is just a half step.
+
+</Card>

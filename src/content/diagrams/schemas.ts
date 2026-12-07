@@ -4,11 +4,13 @@ import type { ReactNode } from 'react';
 import { z } from 'zod';
 import {
   CHORD_SHAPE_QUALITIES,
+  TUNING_IDS,
   parseNote,
   scaleDegreeLabels,
   scaleName,
   type ChordQuality,
   type Note,
+  type TuningId,
 } from '../../theory';
 import {
   chordQuality,
@@ -69,6 +71,15 @@ export const fretboardSchema = z.strictObject({
     )
     .optional(),
   labels: z.enum(['names', 'degrees', 'none']).optional(),
+  /**
+   * Adds a toggle that redraws the board in each of these tunings. It starts in the lesson's
+   * tuning when the list has it, otherwise in the first one.
+   */
+  tunings: z
+    .array(z.enum(TUNING_IDS as [TuningId, ...TuningId[]]))
+    .min(2)
+    .refine((t) => new Set(t).size === t.length, 'each tuning once')
+    .optional(),
   label,
 });
 

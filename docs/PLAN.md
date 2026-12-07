@@ -1459,16 +1459,16 @@ Starts once F8.3 is shipped. Each unit is a feature you run with `/feature-start
 Every content unit has the same boxes:
 
 #### C1 Unit 1: The musical alphabet
-Status: todo · Read: sections 7, 8, 9 (Unit 1)
+Status: shipped · Read: sections 7, 8, 9 (Unit 1)
 
 **Tasks**
-- [ ] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
-- [ ] Any missing generator or diagram added with its own tests (or flagged to you)
-- [ ] theory-reviewer subagent pass, confirmed findings fixed
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
 
 **Tests**
-- [ ] content: `content:check` passes
-- [ ] e2e: play the unit's first lesson and checkpoint end to end
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
 
 **Done when**
 - [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)

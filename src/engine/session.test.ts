@@ -415,6 +415,53 @@ describe('building the questions', () => {
     expect(dropD[3]!.id).not.toBe(a[3]!.id);
   });
 
+  describe('no fact asked twice', () => {
+    /** What a question asks about: its SRS fact, or its prompt when it has none. */
+    const fact = (q: Question) => q.srsItemId ?? q.prompt;
+    const lowString = (count: number, frets: [number, number] = [0, 5]): QuizSpec => ({
+      type: 'generated',
+      generator: 'nameNote',
+      params: { strings: [6], frets, naturalsOnly: false, oneString: false },
+      count,
+    });
+
+    it('draws again rather than repeat a fact, while the pool has room', () => {
+      // Six cells on string 6, frets 0 to 5, and six questions: every cell once.
+      for (let seed = 0; seed < 200; seed++) {
+        const qs = buildQuestions([lowString(6)], TUNINGS.standard, createRng(seed));
+        expect(new Set(qs.map(fact)).size, `seed ${seed}`).toBe(6);
+      }
+    });
+
+    it('counts facts across specs too', () => {
+      for (let seed = 0; seed < 200; seed++) {
+        const qs = buildQuestions([lowString(3), lowString(3)], TUNINGS.standard, createRng(seed));
+        expect(new Set(qs.map(fact)).size, `seed ${seed}`).toBe(6);
+      }
+    });
+
+    it('asks a fact again when the pool runs out, keeping the count', () => {
+      // One cell, three questions.
+      const qs = buildQuestions([lowString(3, [0, 0])], TUNINGS.standard, createRng(1));
+      expect(qs).toHaveLength(3);
+      expect(new Set(qs.map(fact)).size).toBe(1);
+    });
+
+    it('tells facts apart by prompt when there is no SRS item', () => {
+      const letters: QuizSpec = {
+        type: 'generated',
+        generator: 'alphabetStep',
+        params: { mode: 'letters', steps: [1, 1], direction: 'up' },
+        count: 7,
+      };
+      for (let seed = 0; seed < 200; seed++) {
+        const qs = buildQuestions([letters], TUNINGS.standard, createRng(seed));
+        expect(qs.every((q) => q.srsItemId === undefined)).toBe(true);
+        expect(new Set(qs.map(fact)).size, `seed ${seed}`).toBe(7);
+      }
+    });
+  });
+
   it('passes the difficulty to the generators', () => {
     const qs = buildQuestions(quiz, TUNINGS.standard, createRng(1), 3);
     expect(qs.every((q) => q.difficulty === 3)).toBe(true);

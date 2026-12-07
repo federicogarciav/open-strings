@@ -34,16 +34,34 @@ function questionFrom(spec: QuizSpec, tuning: Tuning, rng: Rng, difficulty: Diff
   return generateQuestion(spec.question.kind, { prompt, options, answer }, tuning, rng, difficulty);
 }
 
-/** The lesson's questions: each spec `count` times (static ones once), in the order written. */
+/** Draws per question before a quiz settles for asking a fact again (its pool has run out). */
+export const MAX_DRAWS = 100;
+
+/** What a question asks about: its SRS fact, or its prompt when it has none. */
+const factOf = (q: Question) => q.srsItemId ?? q.prompt;
+
+/**
+ * The lesson's questions: each spec `count` times (static ones once), in the order written. A
+ * generated question that asks a fact the quiz already has is drawn again, so the same note isn't
+ * asked twice while the spec has others to ask.
+ */
 export function buildQuestions(
   quiz: readonly QuizSpec[],
   tuning: Tuning,
   rng: Rng,
   difficulty: Difficulty = 1,
 ): Question[] {
+  const asked = new Set<string>();
   return quiz.flatMap((spec) => {
     const count = spec.type === 'generated' ? spec.count : 1;
-    return Array.from({ length: count }, () => questionFrom(spec, tuning, rng, difficulty));
+    return Array.from({ length: count }, () => {
+      let q = questionFrom(spec, tuning, rng, difficulty);
+      for (let draw = 1; draw < MAX_DRAWS && asked.has(factOf(q)); draw++) {
+        q = questionFrom(spec, tuning, rng, difficulty);
+      }
+      asked.add(factOf(q));
+      return q;
+    });
   });
 }
 

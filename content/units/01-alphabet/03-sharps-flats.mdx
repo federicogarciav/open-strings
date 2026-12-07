@@ -1,0 +1,68 @@
+---
+id: u1-l3-sharps-flats
+unit: u1
+order: 3
+title: Sharps and flats
+goals:
+  - Know a sharp raises a note a half step and a flat lowers it
+  - Give both names of an in-between note, like C# and Db
+xp: 10
+srsTags: []
+quiz:
+  - type: generated
+    generator: enharmonic
+    params: { from: sharps, whiteKeys: false }
+    count: 2
+  - type: generated
+    generator: enharmonic
+    params: { from: flats, whiteKeys: false }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does a sharp do to a note?
+      options: [Raises it a half step, Lowers it a half step, Raises it a whole step]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does a flat do to a note?
+      options: [Lowers it a half step, Raises it a half step, Lowers it a whole step]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How do C# and Db sound?
+      options: [Exactly the same, A half step apart, A whole step apart]
+      answer: 0
+---
+
+<Card title="Sharp means up">
+<NoteRing highlight={['C', 'C#']} label="C sharp, just above C" />
+
+A sharp (#) raises a note a half step. C# is the note just above C.
+
+</Card>
+
+<Card title="Flat means down">
+<NoteRing labels="flats" highlight={['D', 'Db']} label="D flat, just below D" />
+
+A flat (b) lowers a note a half step. Db is the note just below D.
+
+</Card>
+
+<Card title="Two names, one sound">
+<NoteRing labels="both" highlight={['C#']} label="Every in-between note with both names" />
+
+C# and Db are the same note with two names. Same fret, same sound.
+
+<PlayButton notes={['C#3', 'Db3']} label="Play C sharp, then D flat" />
+
+</Card>
+
+<Card title="Which name?">
+<PianoStrip highlight={['C#', 'D#', 'F#', 'G#', 'A#']} label="The five black keys" />
+
+Every black key has a sharp name and a flat name. The key a song is in picks one (that's Unit 7). For now, know both.
+
+</Card>

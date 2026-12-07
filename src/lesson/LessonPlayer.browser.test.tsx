@@ -552,6 +552,8 @@ describe('the fixture lesson', () => {
     for (let i = 0; i < 2; i++) await screen.getByRole('button', { name: 'Next' }).click();
     await screen.getByRole('button', { name: 'Start quiz' }).click();
     await expect.element(screen.getByRole('button', { name: 'Check' })).toBeVisible();
-    await expect.element(screen.getByRole('group', { name: /: FACGCE, frets/ })).toBeVisible();
+    // The board's name can't carry the tuning here: on an open-string question it would give the
+    // answer away (FACGCE spells the open strings), so the tuning is read from the board itself.
+    await expect.element(screen.getByTestId('fretboard')).toHaveAttribute('data-tuning', 'facgce');
   });
 });

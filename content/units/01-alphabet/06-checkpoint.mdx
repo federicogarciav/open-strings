@@ -1,0 +1,48 @@
+---
+id: u1-l6-checkpoint
+unit: u1
+order: 6
+title: Checkpoint
+goals:
+  - Show you know letters, half steps, sharps and flats, and open strings
+xp: 10
+srsTags: [note]
+quiz:
+  - type: generated
+    generator: alphabetStep
+    params: { mode: letters, steps: [1, 2], direction: both }
+    count: 1
+  - type: generated
+    generator: alphabetStep
+    params: { mode: halfSteps, steps: [1, 2], direction: up, naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: enharmonic
+    params: { from: both, whiteKeys: false }
+    count: 1
+  - type: generated
+    generator: nameNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 0], naturalsOnly: false, oneString: false }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [0, 5], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params: { strings: [5], frets: [0, 5], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which two letters have no note between them?
+      options: [B and C, A and B, F and G]
+      answer: 0
+---
+
+<Card title="Unit 1 checkpoint">
+<NoteRing labels="both" label="All twelve notes, with both names" />
+
+Twelve questions on the whole unit: letters, half steps, sharps and flats, open strings and frets. No new ideas, take your time.
+
+</Card>

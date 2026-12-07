@@ -323,6 +323,22 @@ describe('visual', () => {
     );
     expect(await checkContent(files)).toEqual([]);
   });
+
+  it('a fretboard with a tuning toggle is drawn in each of its tunings', async () => {
+    // Pinned to standard, but the toggle can show FACGCE, where E is at fret 11 on string 6.
+    const toggled = drawn(
+      '<Fretboard notes={["E"]} strings={[6]} fretRange={[0, 5]} tunings={["standard", "facgce"]} />',
+      'tuning: standard',
+    );
+    const problems = await expectOnly(toggled, 'visual', /Fretboard.*FACGCE/s);
+    expect(problems).toHaveLength(1);
+
+    // Its own tunings are the only ones it draws in: FACGCE left out, nothing to report.
+    const fine = drawn(
+      '<Fretboard notes={["E"]} strings={[6]} fretRange={[0, 5]} tunings={["standard", "dropD"]} />',
+    );
+    expect(await checkContent(fine)).toEqual([]);
+  });
 });
 
 describe('words', () => {

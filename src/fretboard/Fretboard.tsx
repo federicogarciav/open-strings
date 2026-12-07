@@ -78,6 +78,8 @@ export type FretboardProps = {
   orientation?: BoardOrientation;
   /** Called with the view the player asks for with the "Vertical view" button. */
   onOrientationChange?: (orientation: BoardOrientation) => void;
+  /** Names the open strings beside the nut. Off keeps their place but leaves them blank. */
+  openNames?: boolean;
 };
 
 const NUMBER_ROW = 22;
@@ -209,6 +211,7 @@ export function Fretboard({
   label = 'Fretboard',
   orientation: orientationProp,
   onOrientationChange,
+  openNames = true,
 }: FretboardProps) {
   const [from, to] = fretRange;
   const focusFrom = highlightRange?.[0];
@@ -419,7 +422,12 @@ export function Fretboard({
           const name = m.name ?? noteAt(tuning, m).pc;
           const shown =
             labels === 'none' ? undefined : (m.label ?? (labels === 'names' ? name : m.degree));
-          const description = [name, m.degree && `degree ${m.degree}`, `string ${m.string}`]
+          // With no labels the names are hidden on purpose: screen readers don't get them either.
+          const description = [
+            labels !== 'none' && name,
+            m.degree && `degree ${m.degree}`,
+            `string ${m.string}`,
+          ]
             .filter(Boolean)
             .concat(`fret ${m.fret}`)
             .join(', ');
@@ -489,10 +497,13 @@ export function Fretboard({
   const svgWidth = vertical ? across : drawn.width;
   const svgHeight = vertical ? OPEN_ROW + drawn.width : across;
   const turn = vertical ? `matrix(0 1 -1 0 ${across} ${OPEN_ROW})` : undefined;
-  const name = `${label}: ${tuning.name}, frets ${from} to ${to}`;
+  // Tuning names spell out the open strings, so they go when the open-string names do.
+  const name = openNames
+    ? `${label}: ${tuning.name}, frets ${from} to ${to}`
+    : `${label}, frets ${from} to ${to}`;
 
   return (
-    <div data-testid="fretboard" className="flex w-full flex-col">
+    <div data-testid="fretboard" data-tuning={tuning.id} className="flex w-full flex-col">
       {canTurn && (
         <div className="mb-2 flex justify-end">
           <Chip selected={vertical} onClick={turnView}>
@@ -511,7 +522,7 @@ export function Fretboard({
                 className="flex items-center justify-end text-caption font-semibold text-muted"
                 style={{ height: STRING_SPACING }}
               >
-                {openNote(tuning, string).pc}
+                {openNames ? openNote(tuning, string).pc : ''}
               </div>
             ))}
         </div>
@@ -555,7 +566,7 @@ export function Fretboard({
                       x={across - rowCenter(string)}
                       y={OPEN_ROW / 2}
                     >
-                      {openNote(tuning, string).pc}
+                      {openNames ? openNote(tuning, string).pc : ''}
                     </text>
                   ))}
                 </g>

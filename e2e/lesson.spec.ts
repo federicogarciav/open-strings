@@ -1,16 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import {
-  createLessonSession,
-  currentQuestion,
-  isChoiceQuestion,
-  isTapQuestion,
-  sessionReducer,
-  type Question,
-  type SessionEvent,
-  type SessionState,
-} from '../src/engine';
-import { TUNINGS } from '../src/theory';
 import { readLessonFile } from './lesson-file';
+import {
+  LessonMirror,
+  answer as answerWith,
+  respond,
+  throughCards as cardsWith,
+} from './lesson-play';
 
 // docs/PLAN.md F7.3. The test plays the fixture lesson with a pinned seed and runs the same pure
 // session next to the page, so it always knows which question is on screen and its answer. Since
@@ -20,25 +15,9 @@ const FIXTURE_LESSON = readLessonFile('content/fixtures/low-e.mdx');
 const SEED = 11;
 const CARDS = 3;
 
-class Mirror {
-  s: SessionState;
+class Mirror extends LessonMirror {
   constructor(hearts = 5) {
-    this.s = createLessonSession({
-      quiz: FIXTURE_LESSON.quiz,
-      tuning: TUNINGS.standard,
-      seed: SEED,
-      hearts,
-      cardCount: CARDS,
-      startedAt: 0,
-    });
-  }
-  apply(...events: SessionEvent[]) {
-    for (const e of events) this.s = sessionReducer(this.s, e);
-  }
-  get question(): Question {
-    const shown = currentQuestion(this.s);
-    if (!shown) throw new Error(`No question in phase ${this.s.phase}`);
-    return shown.question;
+    super(FIXTURE_LESSON.quiz, { seed: SEED, cardCount: CARDS, hearts });
   }
 }
 
@@ -47,47 +26,8 @@ async function open(page: Page) {
   await expect(page.getByRole('heading', { level: 2, name: 'Seven letters' })).toBeVisible();
 }
 
-async function throughCards(page: Page, m: Mirror) {
-  for (let i = 0; i < CARDS - 1; i++) await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Start quiz' }).click();
-  m.apply(...Array.from({ length: CARDS }, () => ({ type: 'nextCard' }) as const));
-}
-
-const cell = (page: Page, p: { string: number; fret: number }) =>
-  page.getByRole('button', { name: `String ${p.string}, fret ${p.fret}`, exact: true });
-
-/** Gives the answer on screen, right or wrong, without checking it yet. */
-async function respond(page: Page, q: Question, right: boolean) {
-  await expect(page.getByRole('heading', { level: 2, name: q.prompt, exact: true })).toBeVisible();
-  if (isChoiceQuestion(q)) {
-    const index = right ? q.answer : (q.answer + 1) % q.payload.options.length;
-    await page.getByRole('radio', { name: q.payload.options[index]!, exact: true }).click();
-  } else if (isTapQuestion(q)) {
-    const key = (p: { string: number; fret: number }) => `${p.string}:${p.fret}`;
-    const answers = new Set(q.answer.map(key));
-    const [from, to] = q.payload.board.fretRange;
-    const miss = q.payload.board.strings
-      .flatMap((string) =>
-        Array.from({ length: to - from + 1 }, (_, i) => ({ string, fret: from + i })),
-      )
-      .find((p) => !answers.has(key(p)))!;
-    const spots = right ? (q.payload.mode === 'any' ? q.answer.slice(0, 1) : q.answer) : [miss];
-    for (const p of spots) await cell(page, p).click();
-  } else {
-    throw new Error(`The fixture has no ${q.type} questions`);
-  }
-}
-
-async function answer(page: Page, m: Mirror, right: boolean) {
-  await respond(page, m.question, right);
-  await page.getByRole('button', { name: 'Check' }).click();
-  await expect(page.getByTestId('feedback')).toHaveAttribute(
-    'data-result',
-    right ? 'correct' : 'wrong',
-  );
-  await page.getByRole('button', { name: 'Continue' }).click();
-  m.apply({ type: 'answer', correct: right, ms: 0, at: 0 }, { type: 'continue' });
-}
+const throughCards = (page: Page, m: Mirror) => cardsWith(page, m, CARDS);
+const answer = (page: Page, m: Mirror, right: boolean) => answerWith(page, m, right);
 
 const hearts = (page: Page, n: number) => page.getByRole('img', { name: `${n} of 5 hearts` });
 

@@ -9,7 +9,16 @@ import type {
   TapQuestion,
 } from '../engine';
 import { Fretboard, type FretMarker } from '../fretboard';
-import { TUNINGS, type FretPos, type FretRange, type PitchClass } from '../theory';
+import {
+  TUNINGS,
+  noteAt,
+  openNote,
+  samePitchClass,
+  type FretPos,
+  type FretRange,
+  type PitchClass,
+  type Tuning,
+} from '../theory';
 import { Chip } from '../ui';
 import { FOCUS_RING } from '../ui/Button';
 import type { Response } from './check';
@@ -90,6 +99,13 @@ export function TapBody({ question: q, response, onChange, result }: BodyProps<T
   );
 }
 
+/**
+ * A dot on a fret with its open string's name (0, 12, 24) would sit next to that name beside the
+ * nut: the answer to "which note is this?" in plain sight.
+ */
+const namesItsOpenString = (t: Tuning, spots: readonly FretPos[]) =>
+  spots.some((p) => samePitchClass(noteAt(t, p).pc, openNote(t, p.string).pc));
+
 /** Choose one option: names, intervals, keys and authored concept checks. */
 export function ChoiceBody({
   question: q,
@@ -111,6 +127,9 @@ export function ChoiceBody({
           labels={board.labels}
           label={q.prompt}
           interactive={false}
+          openNames={
+            !(q.type === 'nameNote' && namesItsOpenString(TUNINGS[board.tuning], board.shown))
+          }
         />
       )}
       {notes && (

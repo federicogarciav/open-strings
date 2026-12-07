@@ -93,6 +93,99 @@ describe('Fretboard', () => {
     await expectError('Fretboard', { fretRange: [5, 2] });
     await expectError('Fretboard', { fretRange: [0, 5], notes: ['H'] });
   });
+
+  describe('tuning toggle', () => {
+    const OPEN = [1, 2, 3, 4, 5, 6].map((string) => ({ string, fret: 0 }));
+    const ALL = ['standard', 'dropD', 'facgce'];
+    const toggle = (screen: RenderResult) => screen.getByRole('group', { name: 'Tuning' });
+
+    it('switches the board between its tunings, names worked out by src/theory', async () => {
+      const screen = await draw('Fretboard', { fretRange: [0, 3], markers: OPEN, tunings: ALL });
+      await expectNoError(screen);
+      await expect
+        .poll(() => markers(screen).sort())
+        .toEqual(['s1f0:E', 's2f0:B', 's3f0:G', 's4f0:D', 's5f0:A', 's6f0:E']);
+      await expect
+        .element(toggle(screen).getByRole('button', { name: 'Standard' }))
+        .toHaveAttribute('aria-pressed', 'true');
+
+      await toggle(screen).getByRole('button', { name: 'Drop D' }).click();
+      await expect.poll(() => markers(screen)).toContain('s6f0:D');
+      await expect.element(screen.getByRole('group', { name: /^Fretboard: Drop D/ })).toBeVisible();
+
+      await toggle(screen).getByRole('button', { name: 'FACGCE' }).click();
+      await expect
+        .poll(() => markers(screen).sort())
+        .toEqual(['s1f0:E', 's2f0:C', 's3f0:G', 's4f0:C', 's5f0:A', 's6f0:F']);
+      await expect
+        .element(toggle(screen).getByRole('button', { name: 'Standard' }))
+        .toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('starts in the lesson tuning when the toggle has it', async () => {
+      const inList = await render(
+        <LessonTuning value="dropD">
+          <C.Fretboard fretRange={[0, 3]} markers={OPEN} tunings={ALL} />
+        </LessonTuning>,
+      );
+      await expect
+        .element(toggle(inList).getByRole('button', { name: 'Drop D' }))
+        .toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => markers(inList)).toContain('s6f0:D');
+    });
+
+    it("starts in its first tuning when it doesn't have the lesson's", async () => {
+      const notInList = await render(
+        <LessonTuning value="dropD">
+          <C.Fretboard fretRange={[0, 3]} markers={OPEN} tunings={['facgce', 'standard']} />
+        </LessonTuning>,
+      );
+      await expect
+        .element(toggle(notInList).getByRole('button', { name: 'FACGCE' }))
+        .toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => markers(notInList)).toContain('s6f0:F');
+    });
+
+    it('places notes again in each tuning', async () => {
+      const screen = await draw('Fretboard', {
+        notes: ['D'],
+        strings: [6],
+        fretRange: [0, 12],
+        tunings: ['standard', 'dropD'],
+      });
+      await expect.poll(() => markers(screen)).toEqual(['s6f10:D']);
+      await toggle(screen).getByRole('button', { name: 'Drop D' }).click();
+      await expect.poll(() => markers(screen)).toEqual(['s6f0:D', 's6f12:D']);
+    });
+
+    it('has big enough tap targets', async () => {
+      const screen = await draw('Fretboard', { fretRange: [0, 3], markers: OPEN, tunings: ALL });
+      await expect.element(toggle(screen)).toBeVisible();
+      expect(countTapTargets(toggle(screen).element() as HTMLElement)).toBe(3);
+      expect(smallTapTargets(toggle(screen).element() as HTMLElement)).toEqual([]);
+    });
+
+    it('sits under the board, next to the low strings a tuning changes', async () => {
+      // In landscape the card scrolls: the chips must be in view with the strings they change.
+      const screen = await draw('Fretboard', { fretRange: [0, 3], markers: OPEN, tunings: ALL });
+      const board = screen.getByTestId('fretboard').element().getBoundingClientRect();
+      const chips = toggle(screen).element().getBoundingClientRect();
+      expect(chips.top).toBeGreaterThanOrEqual(board.bottom);
+      expect(chips.top - board.bottom).toBeLessThanOrEqual(16);
+    });
+
+    it('has no toggle without the prop', async () => {
+      const screen = await draw('Fretboard', { fretRange: [0, 3], markers: OPEN });
+      await expect.poll(() => markers(screen)).toHaveLength(6);
+      expect(toggle(screen).query()).toBeNull();
+    });
+
+    it('shows an error box for a bad tunings list', async () => {
+      await expectError('Fretboard', { fretRange: [0, 3], tunings: ['standard'] });
+      await expectError('Fretboard', { fretRange: [0, 3], tunings: ['standard', 'openG'] });
+      await expectError('Fretboard', { fretRange: [0, 3], tunings: ['dropD', 'dropD'] });
+    });
+  });
 });
 
 describe('NoteRing', () => {

@@ -1,0 +1,67 @@
+---
+id: u1-l1-seven-letters
+unit: u1
+order: 1
+title: Seven letters
+goals:
+  - Name the seven letters notes use
+  - Know that after G comes A again
+xp: 10
+srsTags: []
+quiz:
+  - type: generated
+    generator: alphabetStep
+    params: { mode: letters, steps: [1, 1], direction: up }
+    count: 3
+  - type: generated
+    generator: alphabetStep
+    params: { mode: letters, steps: [1, 1], direction: down }
+    count: 2
+  - type: generated
+    generator: alphabetStep
+    params: { mode: letters, steps: [2, 2], direction: up }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many letters name the notes?
+      options: ['7', '12', '26']
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Is there a note called H?
+      options:
+        - No, after G comes A again
+        - Yes, it comes after G
+        - Only on the low string
+      answer: 0
+---
+
+<Card title="Seven letters">
+<NoteRing naturalsOnly label="The seven note letters" />
+
+Music names its notes with seven letters: A, B, C, D, E, F and G. That's the whole alphabet.
+
+</Card>
+
+<Card title="Round and round">
+<NoteRing naturalsOnly highlight={['G', 'A']} label="G leads back to A" />
+
+After G comes A again. The letters loop like a clock, so there's no H.
+
+</Card>
+
+<Card title="Up and down">
+<NoteRing naturalsOnly highlight={['C', 'D', 'E']} label="C, D and E in a row" />
+
+Higher notes move forward through the letters: C, D, E. Lower notes move back: E, D, C.
+
+</Card>
+
+<Card title="On your neck">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[6, 5]} fretRange={[0, 5]} label="Letter notes on the two low strings" />
+
+Every note on your guitar has one of these seven names. Some get a sharp or a flat too, coming up soon.
+
+</Card>
