@@ -99,6 +99,28 @@ h3 {
   }
 }
 
+/* F10.2: confetti on a finished lesson, unit or streak milestone. Each piece falls once and stays
+   hidden at the end, so nothing is left animating. */
+@keyframes confetti-fall {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 100dvh) rotate(var(--spin));
+  }
+}
+
+.confetti-piece {
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

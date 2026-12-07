@@ -4,8 +4,10 @@ import { render, type RenderResult } from 'vitest-browser-react';
 import '../../index.css';
 import { OVERDRIVE_ATTRIBUTION, SAMPLE_ATTRIBUTION } from '../../audio';
 import {
+  AttemptLog,
   KEYS,
   LocalStorageAdapter,
+  ProgressRepo,
   configureStorage,
   defaultProgress,
   defaultSettings,
@@ -18,6 +20,8 @@ import {
 import { MemoryStorage } from '../../storage/memoryStorage';
 import { countTapTargets, smallTapTargets } from '../../ui/testing/tapTargets';
 import { ProfileScreen } from './ProfileScreen';
+import { QUESTION_TYPE_LABELS } from './stats';
+import { FIXTURE_EXPECTED, FIXTURE_NOW, fixtureAttempts, fixtureProgress } from './stats.fixture';
 
 let storage: MemoryStorage;
 let adapter: LocalStorageAdapter;
@@ -125,6 +129,33 @@ describe('a control for every setting, saved as soon as it changes', () => {
     expect(useProgressStore.getState().progress.dailyGoalXp).toBe(50);
     expect(stored(KEYS.progress).dailyGoalXp).toBe(50);
     expect(group(screen, 'Daily goal').getByRole('button').all()).toHaveLength(4);
+  });
+
+  it('lowering the goal below the XP already earned today counts today for the streak', async () => {
+    // F10.1: the ring would read "goal reached", so the streak must agree.
+    const now = new Date(2026, 11, 7, 18, 0);
+    configureStorage(adapter, () => now);
+    resetStores();
+    await hydrateStores();
+    await useProgressStore.getState().update({
+      dailyGoalXp: 20,
+      xp: { total: 15, byDay: { '2026-12-07': 15 } },
+      streak: { current: 6, longest: 6, lastActiveDay: '2026-12-06', freezes: 0 },
+    });
+    const { screen } = await open();
+    await group(screen, 'Daily goal').getByRole('button', { name: '10 XP' }).click();
+    await expect
+      .poll(() => stored(KEYS.progress).streak)
+      .toEqual({
+        current: 7,
+        longest: 7,
+        lastActiveDay: '2026-12-07',
+        freezes: 1,
+      });
+    expect(stored(KEYS.progress).dailyGoalXp).toBe(10);
+    // Raising it again doesn't take the day back.
+    await group(screen, 'Daily goal').getByRole('button', { name: '50 XP' }).click();
+    expect(useProgressStore.getState().progress.streak.current).toBe(7);
   });
 
   it('every control is at least 44 by 44 px', async () => {
@@ -258,4 +289,71 @@ it('titles the settings groups in the sans-serif, like the switch and slider lab
   const label = screen.getByText('Volume', { exact: true }).element();
   expect(getComputedStyle(title).fontFamily).toBe(getComputedStyle(label).fontFamily);
   expect(getComputedStyle(title).fontFamily).toMatch(/Instrument Sans/);
+});
+
+// F10.3: the stats, from progress and the attempt log. The seeded fixture's numbers were worked out
+// by hand; the screen must show the same ones.
+describe('stats', () => {
+  async function seeded() {
+    storage = new MemoryStorage();
+    adapter = new LocalStorageAdapter(storage);
+    configureStorage(adapter, () => FIXTURE_NOW);
+    resetStores();
+    await new ProgressRepo(adapter, () => FIXTURE_NOW).replace(fixtureProgress);
+    await new AttemptLog(adapter).replace(fixtureAttempts);
+    await hydrateStores();
+    const screen = await render(<ProfileScreen />);
+    const region = screen.getByRole('region', { name: 'Stats' });
+    await expect.element(region).toBeVisible();
+    return region;
+  }
+
+  it('numbers match the seeded attempt log fixture', async () => {
+    const region = await seeded();
+    const stat = (name: string) => region.getByTestId(`stat-${name}`);
+    await expect.element(stat('streak')).toHaveTextContent(String(FIXTURE_EXPECTED.streak));
+    await expect.element(stat('longest')).toHaveTextContent(String(FIXTURE_EXPECTED.longest));
+    await expect.element(stat('lessons')).toHaveTextContent(String(FIXTURE_EXPECTED.lessonsDone));
+    await expect
+      .element(region.getByText(`${FIXTURE_EXPECTED.xpLast30Days} XP in the last 30 days`))
+      .toBeVisible();
+
+    const rows = region
+      .getByRole('list', { name: 'Accuracy by question type' })
+      .getByRole('listitem');
+    await expect.element(rows.nth(FIXTURE_EXPECTED.accuracy.length - 1)).toBeVisible();
+    expect(rows.elements()).toHaveLength(FIXTURE_EXPECTED.accuracy.length);
+    FIXTURE_EXPECTED.accuracy.forEach((a, i) => {
+      const text = rows.nth(i).element().textContent;
+      expect(text).toContain(QUESTION_TYPE_LABELS[a.type]);
+      expect(text).toContain(`${a.percent}%`);
+      expect(text).toContain(`${a.correct} of ${a.total}`);
+    });
+  });
+
+  it('draws 30 XP bars, today last, each named for screen readers', async () => {
+    const region = await seeded();
+    const bars = region.getByRole('list', { name: 'XP, last 30 days' }).getByRole('listitem');
+    await expect.element(bars.nth(29)).toBeVisible();
+    expect(bars.elements()).toHaveLength(30);
+    expect(bars.nth(29).element().textContent).toMatch(/Dec 7: 12 XP/);
+    expect(bars.nth(0).element().textContent).toMatch(/Nov 8: 5 XP/);
+    // Bar heights follow the XP: the best day (25) is the tallest, a day off is empty.
+    const height = (i: number) =>
+      bars.nth(i).element().querySelector<HTMLElement>('[data-bar]')!.getBoundingClientRect()
+        .height;
+    const best = bars.elements().findIndex((b) => b.textContent!.includes('Dec 6: 25 XP'));
+    expect(height(best)).toBeGreaterThan(height(29));
+    expect(height(29)).toBeGreaterThan(height(0));
+    const dayOff = bars.elements().findIndex((b) => b.textContent!.includes('Dec 2: 0 XP'));
+    expect(height(dayOff)).toBe(0);
+  });
+
+  it('a new user sees zeros and no accuracy yet', async () => {
+    const screen = await render(<ProfileScreen />);
+    const region = screen.getByRole('region', { name: 'Stats' });
+    await expect.element(region.getByTestId('stat-streak')).toHaveTextContent('0');
+    await expect.element(region.getByTestId('stat-lessons')).toHaveTextContent('0');
+    await expect.element(region.getByText('No answers yet.')).toBeVisible();
+  });
 });

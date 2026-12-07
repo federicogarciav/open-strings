@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -280,4 +280,72 @@ it('every node and button is a big enough tap target, in portrait and landscape'
   await page.viewport(844, 390);
   await expect.element(node(screen, '1.1')).toBeVisible();
   expect(smallTapTargets(screen.container)).toEqual([]);
+});
+
+// F10.2: the daily goal ring and the streak flame in the Learn header, read at the app's clock.
+describe('header', () => {
+  const now = new Date(2026, 11, 7, 18, 0);
+
+  async function at(progress: Partial<ReturnType<typeof useProgressStore.getState>['progress']>) {
+    configureStorage(new LocalStorageAdapter(new MemoryStorage()), () => now);
+    resetStores();
+    await hydrateStores();
+    await useProgressStore.getState().update(progress);
+    return openLearn(MIXED);
+  }
+
+  it('a new user sees an empty ring and a 0-day streak, not lit', async () => {
+    const screen = await at({});
+    const ring = screen.getByRole('progressbar', { name: 'Daily goal' });
+    await expect.element(ring).toHaveAttribute('aria-valuetext', '0 of 20 XP today');
+    await expect
+      .element(screen.getByRole('img', { name: '0 day streak, not extended today' }))
+      .toBeVisible();
+  });
+
+  it("shows today's XP against the chosen goal, and a lit flame once today counts", async () => {
+    const screen = await at({
+      dailyGoalXp: 30,
+      xp: { total: 70, byDay: { '2026-12-06': 50, '2026-12-07': 35 } },
+      streak: { current: 4, longest: 9, lastActiveDay: '2026-12-07', freezes: 0 },
+    });
+    await expect
+      .element(screen.getByRole('progressbar', { name: 'Daily goal' }))
+      .toHaveAttribute('aria-valuetext', '35 of 30 XP today, goal reached');
+    await expect.element(screen.getByRole('img', { name: '4 day streak' })).toBeVisible();
+  });
+
+  it('a streak from yesterday shows, unlit; one past its freezes shows 0', async () => {
+    const live = await at({
+      streak: { current: 6, longest: 6, lastActiveDay: '2026-12-06', freezes: 0 },
+    });
+    await expect
+      .element(live.getByRole('img', { name: '6 day streak, not extended today' }))
+      .toBeVisible();
+    await live.unmount();
+    const lost = await at({
+      streak: { current: 6, longest: 6, lastActiveDay: '2026-12-04', freezes: 1 },
+    });
+    await expect
+      .element(lost.getByRole('img', { name: '0 day streak, not extended today' }))
+      .toBeVisible();
+  });
+
+  it('sits beside the title, inside the screen, in portrait and landscape', async () => {
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390],
+    ] as const) {
+      await page.viewport(w, h);
+      const screen = await at({});
+      const title = screen.getByRole('heading', { level: 1, name: 'Learn' }).element();
+      const ring = screen.getByRole('progressbar', { name: 'Daily goal' }).element();
+      const t = title.getBoundingClientRect();
+      const r = ring.getBoundingClientRect();
+      expect(r.right).toBeLessThanOrEqual(w);
+      expect(r.left).toBeGreaterThan(t.left);
+      expect(r.bottom).toBeGreaterThan(t.top);
+      await screen.unmount();
+    }
+  });
 });

@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useNavigate } from 'react-router';
 import { contentRegistry, type ContentRegistry } from '../../content';
-import { useProgressStore } from '../../storage';
-import { Button, CheckIcon, Docked, LockIcon, ProgressBar, Toast, useDock } from '../../ui';
+import { streakStatus, todayXp } from '../../engine';
+import { currentStorage, useProgressStore } from '../../storage';
+import {
+  Button,
+  CheckIcon,
+  Docked,
+  GoalRing,
+  LockIcon,
+  ProgressBar,
+  StreakFlame,
+  Toast,
+  useDock,
+} from '../../ui';
 import { FOCUS_RING } from '../../ui/Button';
 import { learnPath, nextUpMessage, type PathNode, type PathUnit } from './path';
 
@@ -141,6 +152,9 @@ function UnitSection({
 export function LearnScreen({ content = contentRegistry }: { content?: Content }) {
   const progress = useProgressStore((s) => s.progress);
   const path = useMemo(() => learnPath(progress, content), [progress, content]);
+  // Read at each render: the header follows the day without saving anything (F10.2).
+  const now = currentStorage().clock();
+  const streak = streakStatus(progress, now);
   const navigate = useNavigate();
   // The message, numbered so each locked tap shows it afresh (a new 5 s and a new announcement).
   const [message, setMessage] = useState<{ text: string; n: number } | null>(null);
@@ -178,11 +192,15 @@ export function LearnScreen({ content = contentRegistry }: { content?: Content }
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 pt-8 pb-6">
-      <div className="flex flex-col gap-2 px-1">
-        <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
-          Open Strings
-        </p>
-        <h1 className="text-title leading-tight">Learn</h1>
+      <div data-testid="learn-header" className="flex items-end gap-3 px-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
+            Open Strings
+          </p>
+          <h1 className="text-title leading-tight">Learn</h1>
+        </div>
+        <StreakFlame days={streak.current} active={streak.activeToday} />
+        <GoalRing xp={todayXp(progress, now)} goal={progress.dailyGoalXp} />
       </div>
       {path.units.map((unit) => (
         <UnitSection key={unit.id} unit={unit} onOpen={open} currentRef={currentRef} />

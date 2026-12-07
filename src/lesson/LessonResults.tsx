@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { sessionSummary } from '../engine';
-import { Button, XpBadge } from '../ui';
+import { Button, Confetti, XpBadge } from '../ui';
+import type { LessonOutcome } from './useLessonRecorder';
 
 type Summary = ReturnType<typeof sessionSummary>;
 
@@ -10,25 +11,45 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-/** The end of a lesson (docs/PLAN.md F7.3): XP, accuracy and time. */
+/**
+ * The end of a lesson (docs/PLAN.md F7.3): XP, accuracy and time. Confetti celebrates it (F10.2):
+ * small for a lesson, big when it completes the unit or the streak reaches 7, 30 or 100 days.
+ */
 export function LessonResults({
   summary,
-  xp,
+  outcome,
+  seed,
   onContinue,
 }: {
   summary: Summary;
-  xp: number;
+  outcome: LessonOutcome;
+  /** Places the confetti. */
+  seed: number;
   onContinue: () => void;
 }) {
   const titleId = useId();
+  const { xp, goalReached, milestone, unitCompleted } = outcome;
+  const big = unitCompleted || milestone !== null;
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-1 flex-col gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="flex flex-1 flex-col gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))]"
     >
+      <Confetti size={big ? 'big' : 'small'} seed={seed} />
       <h2 id={titleId} className="text-title leading-tight">
         Lesson complete
       </h2>
+      {(unitCompleted || milestone !== null || goalReached) && (
+        <ul className="flex flex-col gap-1">
+          {unitCompleted && <li className="font-display text-heading">Unit complete</li>}
+          {milestone !== null && (
+            <li className="font-display text-heading">{`${milestone}-day streak`}</li>
+          )}
+          {goalReached && (
+            <li className="text-body font-semibold text-gold-text">Daily goal reached</li>
+          )}
+        </ul>
+      )}
       <div className="self-start">
         <XpBadge xp={xp} gain />
       </div>
@@ -46,7 +67,8 @@ export function LessonResults({
           </dd>
         </div>
       </dl>
-      <div className="mt-auto">
+      {/* Pinned, so the only way on stays in reach when the celebration lines fill a landscape screen. */}
+      <div className="sticky bottom-0 mt-auto bg-bg pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button block onClick={onContinue}>
           Continue
         </Button>

@@ -2,7 +2,13 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render } from 'vitest-browser-react';
 import '../index.css';
-import { LocalStorageAdapter, configureStorage, resetStores } from '../storage';
+import {
+  LocalStorageAdapter,
+  configureStorage,
+  defaultProgress,
+  resetStores,
+  useProgressStore,
+} from '../storage';
 import { MemoryStorage } from '../storage/memoryStorage';
 import { FIXTURE_LESSON_ID, contentRegistry } from '../content';
 import { LessonRoute } from './LessonRoute';
@@ -84,4 +90,47 @@ it('a lesson that fails to load offers to try again, or to go back', async () =>
   await again.getByRole('button', { name: 'Back to Learn' }).click();
   await expect.element(again.getByRole('heading', { name: 'Learn at /learn' })).toBeVisible();
   load.mockRestore();
+});
+
+// F10.2: the route tells the player which unit the lesson is in, so finishing the unit's last lesson
+// gets the unit celebration. The lesson is a one-question stand-in under the real last lesson's id.
+it("finishing a unit's last lesson through the route celebrates the unit", async () => {
+  const unit = contentRegistry.units[0]!;
+  const lastId = unit.lessonIds.at(-1)!;
+  vi.spyOn(contentRegistry, 'loadLesson').mockResolvedValue({
+    id: lastId,
+    unitId: unit.id,
+    order: unit.lessonIds.length,
+    title: 'Last lesson',
+    goals: ['Finish the unit'],
+    xp: 10,
+    srsTags: [],
+    quiz: [
+      {
+        type: 'static',
+        question: { kind: 'multipleChoice', prompt: 'Ready?', options: ['yes', 'no'], answer: 0 },
+      },
+    ],
+    cards: [{ title: 'Only card', Body: () => <p>Body</p> }],
+  });
+  useProgressStore.setState({
+    progress: {
+      ...defaultProgress(),
+      completedLessons: Object.fromEntries(
+        unit.lessonIds
+          .slice(0, -1)
+          .map((id) => [id, { firstAt: 'x', bestAccuracy: 1, timesDone: 1 }]),
+      ),
+    },
+  });
+  const screen = await openAt(`/lesson/${lastId}`);
+  await screen.getByRole('button', { name: 'Start quiz' }).click();
+  await screen.getByRole('radio', { name: 'yes', exact: true }).click();
+  await screen.getByRole('button', { name: 'Check' }).click();
+  await screen.getByRole('button', { name: 'Continue' }).click();
+  await expect.element(screen.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+  await expect.element(screen.getByText('Unit complete')).toBeVisible();
+  expect(
+    screen.container.querySelector('[data-testid="confetti"]')?.getAttribute('data-size'),
+  ).toBe('big');
 });

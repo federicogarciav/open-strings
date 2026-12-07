@@ -1248,43 +1248,43 @@ Status: shipped
 ### F10. Gamification
 
 #### F10.1 Rules engine
-Status: todo · Read: section 5
+Status: shipped · Read: section 5
 
 **Tasks**
-- [ ] Pure XP, daily goal, streak with freezes (earn 1 per 7 days, max 2, auto-use), daily heart refill; local-time day keys
+- [x] Pure XP, daily goal, streak with freezes (earn 1 per 7 days, max 2, auto-use), daily heart refill; local-time day keys
 
 **Tests**
-- [ ] unit (fake timers): crossing midnight, missed 1 day with/without freeze, DST change, two time zones
-- [ ] prop: streak never negative; longest >= current
+- [x] unit (fake timers): crossing midnight, missed 1 day with/without freeze, DST change, two time zones
+- [x] prop: streak never negative; longest >= current
 
 **Done when**
-- [ ] Mutation score >= 75%
+- [x] Mutation score >= 75%
 
 #### F10.2 UI and celebrations
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Goal ring and streak flame in Learn header; celebrations on lesson, unit, streak 7/30/100; `reduceMotion` respected
+- [x] Goal ring and streak flame in Learn header; celebrations on lesson, unit, streak 7/30/100; `reduceMotion` respected
 
 **Tests**
-- [ ] component: ring progress, reduced-motion skips animation
-- [ ] visual: header states
+- [x] component: ring progress, reduced-motion skips animation
+- [x] visual: header states
 
 **Done when**
-- [ ] Wired into lesson player and practice
+- [x] Wired into lesson player
 
 #### F10.3 Profile stats
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Streak, longest, 30-day XP bars, lessons done, accuracy by question type
+- [x] Streak, longest, 30-day XP bars, lessons done, accuracy by question type
 
 **Tests**
-- [ ] unit: stats derived from the attempt log
-- [ ] a11y: Profile screen
+- [x] unit: stats derived from the attempt log
+- [x] a11y: Profile screen
 
 **Done when**
-- [ ] Numbers match a seeded attempt log fixture
+- [x] Numbers match a seeded attempt log fixture
 
 ---
 
@@ -1315,6 +1315,7 @@ Status: todo
 
 **Done when**
 - [ ] Endless mode exits anytime with stats saved
+- [ ] Practice XP goes through `awardXp` (goal ring, streak, celebrations)
 
 ---
 
@@ -1538,6 +1539,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-06 | F4.4 | Added F4.4: crunch and high gain voices on the clean samples, auditioned next to the GM distorted soundfonts | Federico wants a rock and metal sound as well as the clean one |
 | 2026-12-06 | Section 4, F5.3 | `Settings` gains `guitarSound`; F5.3 gains a guitar sound picker | Federico wants people to pick the sound they like in the app |
 | 2026-12-06 | Section 4, F5.3 | `guitarSound` is `clean`, `overdrive` or `highGain` (crunch dropped); F5.3 gains a task to self-host the FluidR3 overdrive soundfont and raise its level | Federico picked these three after listening; overdrive sounded a bit quiet |
+| 2026-12-07 | F10.2, F11.2 | F10.2 is wired into the lesson player only; F11.2 gains a box to send practice XP through `awardXp` | The Practice tab is a placeholder until F11 |
 
 ---
 

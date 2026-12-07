@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { seedCompleted } from './progress';
+import { fixtureAttempts, fixtureProgress } from '../src/features/profile/stats.fixture';
+import { seedAttempts, seedCompleted, seedProgress } from './progress';
 import { TYPE_URLS, startingWith } from './quiz-cases';
 
 // Scans the settled page. Toasts and sheets fade in, and axe reads half-transparent text as low
@@ -84,6 +85,18 @@ for (const tab of ['practice', 'jam', 'profile']) {
     expect(await axeViolations(page)).toEqual([]);
   });
 }
+
+// F10.3: the Profile stats with the seeded fixture: tiles, the 30 XP bars and accuracy rows.
+test('profile screen with stats has no axe violations', async ({ page }) => {
+  await seedProgress(page, fixtureProgress);
+  await seedAttempts(page, fixtureAttempts);
+  await page.goto('./#/profile');
+  const stats = page.getByRole('region', { name: 'Stats' });
+  await expect(stats.getByTestId('stat-lessons')).toHaveText('3');
+  await expect(stats.getByRole('list', { name: 'Accuracy by question type' })).toBeVisible();
+
+  expect(await axeViolations(page)).toEqual([]);
+});
 
 test('settings screen has no axe violations', async ({ page }) => {
   await page.goto('./#/profile');

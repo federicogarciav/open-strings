@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 import '../index.css';
 import type { QuizSpec } from '../engine';
@@ -15,6 +16,7 @@ import {
   useSettingsStore,
 } from '../storage';
 import { MemoryStorage } from '../storage/memoryStorage';
+import { MotionProvider } from '../ui';
 import { countTapTargets, smallTapTargets } from '../ui/testing/tapTargets';
 import { FIXTURE_LESSON_ID, contentRegistry } from '../content';
 import { LessonPlayer } from './LessonPlayer';
@@ -53,6 +55,9 @@ const LESSON: Lesson = {
   ],
 };
 
+/** The test clock's local day. Hearts refilled on it stay as they are (section 5). */
+const TODAY = '2026-12-06';
+
 let storage: MemoryStorage;
 let onExit: ReturnType<typeof vi.fn<() => void>>;
 /** The app's clock: still unless a test moves it. */
@@ -75,8 +80,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const open = (lesson: Lesson = LESSON) =>
-  render(<LessonPlayer lesson={lesson} seed={1} onExit={onExit} />);
+const open = (lesson: Lesson = LESSON, unitLessonIds?: string[]) =>
+  render(<LessonPlayer lesson={lesson} seed={1} onExit={onExit} unitLessonIds={unitLessonIds} />);
 
 const cardHeading = (screen: RenderResult, name: string) =>
   screen.getByRole('heading', { level: 2, name });
@@ -286,7 +291,7 @@ describe('quiz, refill and results', () => {
 
   it('at 0 hearts runs the refill round, then finishes and saves the results', async () => {
     useProgressStore.setState({
-      progress: { ...defaultProgress(), hearts: { current: 1, max: 5, lastRefillDay: '' } },
+      progress: { ...defaultProgress(), hearts: { current: 1, max: 5, lastRefillDay: TODAY } },
     });
     const screen = await open();
     await toQuiz(screen);
@@ -483,7 +488,7 @@ describe('quiz, refill and results', () => {
     // Quitting half-way through the round must not let the next start skip it (section 5: min 3
     // hearts to resume).
     useProgressStore.setState({
-      progress: { ...defaultProgress(), hearts: { current: 1, max: 5, lastRefillDay: '' } },
+      progress: { ...defaultProgress(), hearts: { current: 1, max: 5, lastRefillDay: TODAY } },
     });
     const screen = await open();
     await toQuiz(screen);
@@ -508,6 +513,139 @@ describe('quiz, refill and results', () => {
     await expect.element(hearts(screen, 4)).toBeVisible();
     const saved = JSON.parse(storage.getItem(KEYS.progress)!) as ReturnType<typeof defaultProgress>;
     expect(saved.hearts.current).toBe(4);
+  });
+});
+
+// F10.2: the lesson player runs the section 5 rules: the day's heart refill when a lesson starts,
+// the streak when the finish reaches the daily goal, and the celebrations on the results.
+describe('streak, goal and celebrations', () => {
+  const saved = () =>
+    JSON.parse(storage.getItem(KEYS.progress)!) as ReturnType<typeof defaultProgress>;
+  const confetti = (screen: RenderResult) =>
+    screen.container.querySelector<HTMLElement>('[data-testid="confetti"]');
+
+  async function cleanRun(screen: RenderResult) {
+    await toQuiz(screen);
+    await answer(screen, true);
+    await answer(screen, true);
+    await expect.element(screen.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+  }
+
+  it('the hearts fill up when the first lesson of a new day starts', async () => {
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        hearts: { current: 1, max: 5, lastRefillDay: '2026-12-05' },
+      },
+    });
+    const screen = await open();
+    await toQuiz(screen);
+    await expect.element(hearts(screen, 5)).toBeVisible();
+    expect(saved().hearts).toEqual({ current: 5, max: 5, lastRefillDay: TODAY });
+  });
+
+  it('reaching the daily goal extends the streak; a lesson gets the small confetti', async () => {
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        dailyGoalXp: 10,
+        streak: { current: 2, longest: 5, lastActiveDay: '2026-12-05', freezes: 0 },
+      },
+    });
+    const screen = await open();
+    await cleanRun(screen);
+    expect(saved().streak).toEqual({
+      current: 3,
+      longest: 5,
+      lastActiveDay: TODAY,
+      freezes: 0,
+    });
+    expect(confetti(screen)?.getAttribute('data-size')).toBe('small');
+    await expect.element(screen.getByText('Daily goal reached')).toBeVisible();
+    expect(screen.container.textContent).not.toMatch(/Unit complete|day streak/);
+  });
+
+  it('short of the goal the streak waits, and the lesson still celebrates', async () => {
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        dailyGoalXp: 50,
+        streak: { current: 2, longest: 5, lastActiveDay: '2026-12-05', freezes: 0 },
+      },
+    });
+    const screen = await open();
+    await cleanRun(screen);
+    expect(saved().streak.current).toBe(2);
+    expect(saved().xp.byDay[TODAY]).toBe(15);
+    expect(confetti(screen)?.getAttribute('data-size')).toBe('small');
+    expect(screen.container.textContent).not.toMatch(/Daily goal reached/);
+  });
+
+  it('a 7-day streak gets the big confetti and says so; the freeze is banked', async () => {
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        dailyGoalXp: 10,
+        streak: { current: 6, longest: 6, lastActiveDay: '2026-12-05', freezes: 0 },
+      },
+    });
+    const screen = await open();
+    await cleanRun(screen);
+    await expect.element(screen.getByText('7-day streak')).toBeVisible();
+    expect(confetti(screen)?.getAttribute('data-size')).toBe('big');
+    expect(saved().streak).toMatchObject({ current: 7, longest: 7, freezes: 1 });
+  });
+
+  it("finishing a unit's last lesson gets the big confetti, once", async () => {
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        completedLessons: { first: { firstAt: 'x', bestAccuracy: 1, timesDone: 1 } },
+      },
+    });
+    let screen = await open(LESSON, ['first', 'test-lesson']);
+    await cleanRun(screen);
+    await expect.element(screen.getByText('Unit complete')).toBeVisible();
+    expect(confetti(screen)?.getAttribute('data-size')).toBe('big');
+    await screen.unmount();
+
+    // A replay doesn't complete the unit again.
+    screen = await open(LESSON, ['first', 'test-lesson']);
+    await cleanRun(screen);
+    expect(screen.container.textContent).not.toMatch(/Unit complete/);
+    expect(confetti(screen)?.getAttribute('data-size')).toBe('small');
+  });
+
+  it('in landscape, Continue stays on screen under every celebration line', async () => {
+    await page.viewport(844, 390);
+    useProgressStore.setState({
+      progress: {
+        ...defaultProgress(),
+        dailyGoalXp: 10,
+        streak: { current: 6, longest: 6, lastActiveDay: '2026-12-05', freezes: 0 },
+        completedLessons: { first: { firstAt: 'x', bestAccuracy: 1, timesDone: 1 } },
+      },
+    });
+    const screen = await open(LESSON, ['first', 'test-lesson']);
+    await cleanRun(screen);
+    await expect.element(screen.getByText('Unit complete')).toBeVisible();
+    await expect.element(screen.getByText('7-day streak')).toBeVisible();
+    await expect.element(screen.getByText('Daily goal reached')).toBeVisible();
+    const box = screen.getByRole('button', { name: 'Continue' }).element().getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await page.viewport(390, 844);
+  });
+
+  it('with reduced motion the results show no confetti', async () => {
+    const screen = await render(
+      <MotionProvider reduceMotion>
+        <LessonPlayer lesson={LESSON} seed={1} onExit={onExit} />
+      </MotionProvider>,
+    );
+    await cleanRun(screen);
+    expect(confetti(screen)).toBeNull();
+    expect(document.getAnimations()).toEqual([]);
   });
 });
 

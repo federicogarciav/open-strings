@@ -61,6 +61,12 @@ test('finish lesson 1.1, lesson 1.2 unlocks', async ({ page }) => {
   await expect(
     page.getByRole('region', { name: 'Unit 1: The musical alphabet' }).getByText('1 of 6 done'),
   ).toBeVisible();
+  // F10.2: the lesson's XP (with the no-mistake bonus) fills the daily goal ring.
+  const earned = FIRST.meta.xp + 5;
+  await expect(page.getByRole('progressbar', { name: 'Daily goal' })).toHaveAttribute(
+    'aria-valuetext',
+    new RegExp(`^${earned} of 20 XP today`),
+  );
 
   // Still unlocked after a reload, and Start now opens 1.2.
   await page.reload();

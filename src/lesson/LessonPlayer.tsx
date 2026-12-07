@@ -17,7 +17,7 @@ import { Button, CloseIcon, HeartBar, IconButton, ProgressBar, Sheet } from '../
 import { CardsView } from './CardsView';
 import { LessonResults } from './LessonResults';
 import type { Lesson } from './types';
-import { useLessonRecorder } from './useLessonRecorder';
+import { useLessonRecorder, type LessonOutcome } from './useLessonRecorder';
 
 type LessonPlayerProps = {
   lesson: Lesson;
@@ -25,6 +25,8 @@ type LessonPlayerProps = {
   seed: number;
   /** Leaves the lesson: after the results, or a confirmed quit. */
   onExit: () => void;
+  /** Every lesson of this lesson's unit, to tell when finishing it completes the unit. */
+  unitLessonIds?: readonly string[];
 };
 
 /**
@@ -32,8 +34,8 @@ type LessonPlayerProps = {
  * the results. The whole session lives in this one component's state, above anything that changes
  * with the orientation, so rotating the phone keeps the player where they were.
  */
-export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
-  const recorder = useLessonRecorder(lesson);
+export function LessonPlayer({ lesson, seed, onExit, unitLessonIds }: LessonPlayerProps) {
+  const recorder = useLessonRecorder(lesson, unitLessonIds);
   const settingsTuning = useSettingsStore((s) => s.settings.tuning);
   // A lesson that sets its own tuning (a drop D lesson, say) is asked in it, cards and quiz alike.
   const tuningId = lesson.tuning ?? settingsTuning;
@@ -47,7 +49,7 @@ export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
       startedAt: recorder.clock().getTime(),
     }),
   );
-  const [xp, setXp] = useState(0);
+  const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
   const [quitting, setQuitting] = useState(false);
   const outId = useId();
   const shown = currentQuestion(session);
@@ -93,7 +95,7 @@ export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
     const { before, next } = dispatch({ type: 'continue' });
     if (next.phase === 'results' && before.phase !== 'results') {
       const { accuracy, mistakes } = sessionSummary(next);
-      setXp(recorder.finished({ accuracy, mistakes, hearts: next.hearts }));
+      setOutcome(recorder.finished({ accuracy, mistakes, hearts: next.hearts }));
     }
   };
 
@@ -167,8 +169,13 @@ export function LessonPlayer({ lesson, seed, onExit }: LessonPlayerProps) {
         </div>
       )}
 
-      {session.phase === 'results' && (
-        <LessonResults summary={sessionSummary(session)} xp={xp} onContinue={onExit} />
+      {session.phase === 'results' && outcome && (
+        <LessonResults
+          summary={sessionSummary(session)}
+          outcome={outcome}
+          seed={seed}
+          onContinue={onExit}
+        />
       )}
 
       <Sheet open={quitting} title="Quit this lesson?" onClose={() => setQuitting(false)}>

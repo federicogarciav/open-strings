@@ -1,6 +1,14 @@
 import { useId, type ReactNode } from 'react';
 import { OVERDRIVE_ATTRIBUTION, SAMPLE_ATTRIBUTION } from '../../audio';
-import { DAILY_GOALS, useProgressStore, useSettingsStore, type Settings } from '../../storage';
+import { reachGoal } from '../../engine';
+import {
+  DAILY_GOALS,
+  currentStorage,
+  useProgressStore,
+  useSettingsStore,
+  type DailyGoal,
+  type Settings,
+} from '../../storage';
 import { TUNINGS, TUNING_IDS } from '../../theory';
 import { Chip, Switch } from '../../ui';
 import { SilentSwitchHint } from './SilentSwitchHint';
@@ -87,6 +95,16 @@ export function SettingsPanel() {
   const dailyGoal = useProgressStore((s) => s.progress.dailyGoalXp);
   const updateProgress = useProgressStore((s) => s.update);
   const set = (patch: Partial<Settings>) => void update(patch);
+  // A goal lowered below today's XP is reached at once: count today for the streak (F10.1), as the
+  // goal ring on Learn will show it reached.
+  const setGoal = (goal: DailyGoal) => {
+    const { progress } = useProgressStore.getState();
+    const { streak } = reachGoal(
+      { ...progress, dailyGoalXp: goal },
+      currentStorage().clock(),
+    ).progress;
+    void updateProgress({ dailyGoalXp: goal, streak });
+  };
   const volumeId = useId();
 
   return (
@@ -95,7 +113,7 @@ export function SettingsPanel() {
         title="Daily goal"
         options={DAILY_GOALS.map((goal) => ({ value: goal, name: `${goal} XP` }))}
         value={dailyGoal}
-        onChange={(goal) => void updateProgress({ dailyGoalXp: goal })}
+        onChange={setGoal}
       />
       <Divider>
         <Choice

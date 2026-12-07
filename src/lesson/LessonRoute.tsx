@@ -70,7 +70,14 @@ export function LessonRoute() {
       </main>
     );
   }
+  const { lesson } = current;
   return (
-    <LessonPlayer key={current.lesson.id} lesson={current.lesson} seed={seed} onExit={leave} />
+    <LessonPlayer
+      key={lesson.id}
+      lesson={lesson}
+      seed={seed}
+      onExit={leave}
+      unitLessonIds={contentRegistry.units.find((u) => u.id === lesson.unitId)?.lessonIds}
+    />
   );
 }
