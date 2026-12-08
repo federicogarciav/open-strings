@@ -816,4 +816,21 @@ describe('the fixture lesson', () => {
     // answer away (FACGCE spells the open strings), so the tuning is read from the board itself.
     await expect.element(screen.getByTestId('fretboard')).toHaveAttribute('data-tuning', 'facgce');
   });
+
+  it('badges a pinned tuning only when it differs from the settings (F14.1)', async () => {
+    const pinned = await open({ ...(await fixture()), tuning: 'dropD' });
+    await expect.element(pinned.getByTestId('tuning-badge')).toHaveTextContent('Tuning: Drop D');
+    pinned.unmount();
+    // Most lessons pin standard: with standard in the settings there is nothing to point out.
+    const same = await open({ ...(await fixture()), tuning: 'standard' });
+    await expect.element(cardHeading(same, 'Seven letters')).toBeVisible();
+    expect(same.container.querySelector('[data-testid="tuning-badge"]')).toBeNull();
+    same.unmount();
+    // A standard lesson played by someone in FACGCE says so.
+    useSettingsStore.setState({ settings: { ...defaultSettings(), tuning: 'facgce' } });
+    const standard = await open({ ...(await fixture()), tuning: 'standard' });
+    await expect
+      .element(standard.getByTestId('tuning-badge'))
+      .toHaveTextContent('Tuning: Standard');
+  });
 });

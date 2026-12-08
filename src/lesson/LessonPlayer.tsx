@@ -10,6 +10,7 @@ import {
   type SessionState,
 } from '../engine';
 import { LessonTuning } from '../content/diagrams/diagram';
+import { TuningBadge } from '../features/practice/TuningBadge';
 import { QuestionView } from '../quiz';
 import { useSettingsStore, type SrsItem } from '../storage';
 import { TUNINGS } from '../theory';
@@ -122,6 +123,9 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: 
           <div className="flex-1">
             <ProgressBar value={progress} label={progressLabel} />
           </div>
+          {lesson.tuning && lesson.tuning !== settingsTuning && (
+            <TuningBadge tuning={lesson.tuning} />
+          )}
           {!inCards && <HeartBar hearts={session.hearts} />}
         </header>
       )}

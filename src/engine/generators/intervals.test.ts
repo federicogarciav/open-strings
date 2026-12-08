@@ -11,6 +11,7 @@ import {
   transposeBy,
   type FretPos,
   type Note,
+  type Tuning,
 } from '../../theory';
 import { createRng } from '../rng';
 import { GENERATORS, generateQuestion } from './registry';
@@ -41,6 +42,10 @@ function askedInterval(prompt: string): string {
   return found;
 }
 const crosses = (root: FretPos, target: FretPos) => root.string >= 3 && target.string <= 2;
+
+/** The B string shift that `crossing` is about: strings 3 to 2 a major 3rd apart (not FACGCE). */
+const shifts = (t: Tuning) =>
+  midiAt(t, { string: 2, fret: 0 }) - midiAt(t, { string: 3, fret: 0 }) === 4;
 
 describe('interval difficulty ladder (section 9: Intervals)', () => {
   it.each(['buildInterval', 'nameInterval'] as const)('%s defaults per level', (id) => {
@@ -80,13 +85,13 @@ describe('buildInterval', () => {
         );
         expect(q.answer.map(key).sort()).toEqual(everywhere.map(key).sort());
         // The root was picked for a nearby shape (same string or up to 2 strings up), crossing
-        // the B string only at level 5.
+        // the B string only at level 5 (in a tuning that has the shift).
         expect(
           q.answer.some(
             (target) =>
               root!.string - target.string >= 0 &&
               root!.string - target.string <= 2 &&
-              crosses(root!, target) === (level === 5),
+              (!shifts(t) || crosses(root!, target) === (level === 5)),
           ),
         ).toBe(true);
         expect(q.srsItemId).toBe(`interval:${iv}`);
@@ -212,7 +217,7 @@ describe('nameInterval', () => {
         expect(q.payload.board!.labels).toBe('none');
         const right = LONG_TO_NAME.get(q.payload.options[q.answer]!)!;
         expect(midiAt(t, target!) - midiAt(t, root!)).toBe(interval(right).semitones);
-        expect(crosses(root!, target!)).toBe(level === 5);
+        if (shifts(t)) expect(crosses(root!, target!)).toBe(level === 5);
         const semis = q.payload.options.map((o) => interval(LONG_TO_NAME.get(o)!).semitones);
         expect(new Set(semis).size).toBe(q.payload.options.length);
         expect(q.payload.options).toHaveLength(4);
@@ -319,5 +324,37 @@ describe('stringsUp', () => {
         1,
       ),
     ).toThrow(/stringsUp/);
+  });
+});
+
+describe('crossing follows the tuning (F14.1)', () => {
+  // A 4th from string 3 up to string 2: the B string shift in standard and drop D, a plain 4th
+  // in FACGCE (G to C), so there is nothing to avoid.
+  const params = { intervals: ['P4'], strings: [3, 2], frets: [0, 5], stringsUp: [1] };
+
+  it.each(['standard', 'dropD'] as const)('avoids the G to B pair in %s', (id) => {
+    expect(() =>
+      generateQuestion(
+        'buildInterval',
+        { ...params, crossing: 'avoid' },
+        TUNINGS[id],
+        createRng(1),
+        3,
+      ),
+    ).toThrow('No interval fits this window');
+  });
+
+  it('ignores crossing in FACGCE, which has no B string shift', () => {
+    const q = build(
+      generateQuestion(
+        'buildInterval',
+        { ...params, crossing: 'avoid' },
+        TUNINGS.facgce,
+        createRng(1),
+        3,
+      ),
+    );
+    expect(q.payload.board.shown[0]!.string).toBe(3);
+    expect(q.answer.some((p) => p.string === 2)).toBe(true);
   });
 });

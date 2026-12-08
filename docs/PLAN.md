@@ -506,12 +506,12 @@ Crossing onto the B string? Shift **one more** fret.
 |---|---|---|---|---|---|
 | Find the note | Naturals, 1 string, frets 0-5 | Naturals, 1 string, 0-12 | Naturals, all strings, 0-12 | All notes, all strings, 0-12 | All notes, 0-24, 5 s timer |
 | Name the note | same ladder | | | | |
-| Intervals | W/H only | P4/P5/8va | 3rds and 6ths | All, adjacent strings | All, across B string |
+| Intervals | W/H only | P4/P5/8va | 3rds and 6ths | All, adjacent strings (standard) | All, across B string (standard) |
 | Scale patterns | Major/minorPent box 1 | Major 2 shapes | Pent all boxes | Minor + harmonic minor | Modes |
 | Chords and keys | Major triads | Min/dim triads | Chords in major keys | Minor keys | 7ths, borrowed |
 | Power chords | Root 6 | Root 5 | Mixed | Drop D | FACGCE shapes |
 
-Each drill uses the current tuning. Drill levels unlock when the matching lesson is completed.
+Each drill uses the current tuning, except levels that name one: Intervals L4 and L5 play in standard, where the B string shift is. Drill levels unlock when the matching lesson is completed.
 
 ### Jam mode
 
@@ -1398,17 +1398,17 @@ Status: shipped
 ### F14. Tunings everywhere
 
 #### F14.1 Tuning audit
-Status: todo · Read: sections 4, 8, 9
+Status: shipped · Read: sections 4, 8, 9
 
 **Tasks**
-- [ ] Find and fix every standard-tuning assumption; lesson `tuning` override shows a badge; active tuning visible in Practice and Jam
+- [x] Find and fix every standard-tuning assumption; lesson `tuning` override shows a badge; active tuning visible in Practice and Jam
 
 **Tests**
-- [ ] e2e: switch to FACGCE, run a find-note drill, answers match FACGCE
-- [ ] e2e: a dropD lesson uses dropD even when settings say standard, and settings are unchanged after
+- [x] e2e: switch to FACGCE, run a find-note drill, answers match FACGCE
+- [x] e2e: a dropD lesson uses dropD even when settings say standard, and settings are unchanged after
 
 **Done when**
-- [ ] bug-hunter finds no remaining hardcoded tuning
+- [x] bug-hunter finds no remaining hardcoded tuning
 
 ---
 

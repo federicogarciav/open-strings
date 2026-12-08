@@ -54,8 +54,14 @@ const DRILL_CONFIG: Drill[] = [
         { level: 1, label: 'Whole and half steps', unlockedBy: '4.1' },
         { level: 2, label: '4ths, 5ths and octaves', unlockedBy: '4.4' },
         { level: 3, label: '3rds and 6ths', unlockedBy: '4.5' },
-        { level: 4, label: 'All, without the B string shift', unlockedBy: '4.5' },
-        { level: 5, label: 'All, across the B string', unlockedBy: '4.6' },
+        // The B string shift is a standard-tuning thing, like the lessons that teach it.
+        {
+          level: 4,
+          label: 'All, without the B string shift',
+          unlockedBy: '4.5',
+          tuning: 'standard',
+        },
+        { level: 5, label: 'All, across the B string', unlockedBy: '4.6', tuning: 'standard' },
       ],
     ),
   },

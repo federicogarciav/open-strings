@@ -15,6 +15,7 @@ import {
   scaleNotes,
   type FretPos,
   type PitchClass,
+  type Tuning,
 } from '../../theory';
 import { createRng } from '../rng';
 import { generateQuestion } from './registry';
@@ -34,6 +35,10 @@ const intervalParams = fc.record({
 });
 const LONG_TO_NAME = new Map(INTERVAL_NAMES.map((n) => [intervalLongName(n), n]));
 const crosses = (root: FretPos, target: FretPos) => root.string >= 3 && target.string <= 2;
+
+/** The B string shift that `crossing` is about: strings 3 to 2 a major 3rd apart (not FACGCE). */
+const shifts = (t: Tuning) =>
+  midiAt(t, { string: 2, fret: 0 }) - midiAt(t, { string: 3, fret: 0 }) === 4;
 
 /** Generates, or returns null when the generator refused (checked to be for a reason it names). */
 function tryGenerate(...args: Parameters<typeof generateQuestion>): Question | null {
@@ -71,8 +76,9 @@ test.prop([tuning, intervalParams, seed, difficulty])(
     }
     // The root was picked for a nearby shape that crosses (or not) as asked.
     const near = q.answer.filter((p) => root.string - p.string >= 0 && root.string - p.string <= 2);
-    if (ps.crossing === 'avoid') expect(near.some((p) => !crosses(root, p))).toBe(true);
-    if (ps.crossing === 'only') expect(near.some((p) => crosses(root, p))).toBe(true);
+    const crossing = shifts(t) ? ps.crossing : 'any';
+    if (crossing === 'avoid') expect(near.some((p) => !crosses(root, p))).toBe(true);
+    if (crossing === 'only') expect(near.some((p) => crosses(root, p))).toBe(true);
     // Root and target names never need a double sharp or flat.
     expect(q.prompt).not.toMatch(/##|bb/);
     for (const m of q.payload.reveal) expect(m.name).not.toMatch(/##|bb/);
@@ -88,8 +94,9 @@ test.prop([tuning, intervalParams, seed, difficulty])(
     const right = LONG_TO_NAME.get(q.payload.options[q.answer]!)!;
     expect(ps.intervals).toContain(right);
     expect(midiAt(t, target!) - midiAt(t, root!)).toBe(interval(right).semitones);
-    if (ps.crossing === 'avoid') expect(crosses(root!, target!)).toBe(false);
-    if (ps.crossing === 'only') expect(crosses(root!, target!)).toBe(true);
+    const crossing = shifts(t) ? ps.crossing : 'any';
+    if (crossing === 'avoid') expect(crosses(root!, target!)).toBe(false);
+    if (crossing === 'only') expect(crosses(root!, target!)).toBe(true);
     const semis = q.payload.options.map((o) => interval(LONG_TO_NAME.get(o)!).semitones);
     expect(new Set(semis).size).toBe(semis.length);
   },

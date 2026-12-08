@@ -110,7 +110,7 @@ describe('drill config (section 9 drill table)', () => {
     expect([...gens(5)].sort()).toEqual(['keyQuestion', 'spellChord']);
   });
 
-  it('plays power chord levels 4 and 5 in drop D and FACGCE, the rest in the current tuning', () => {
+  it('plays power chord levels 4 and 5 in drop D and FACGCE, intervals 4 and 5 in standard, the rest in the current tuning', () => {
     const levels = findDrill('powerChords')!.levels;
     expect(levels.map((l) => l.tuning)).toEqual([
       undefined,
@@ -119,7 +119,15 @@ describe('drill config (section 9 drill table)', () => {
       'dropD',
       'facgce',
     ]);
-    for (const drill of DRILLS.filter((d) => d.id !== 'powerChords')) {
+    // F14.1: the B string shift only exists in standard tuning.
+    expect(findDrill('intervals')!.levels.map((l) => l.tuning)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      'standard',
+      'standard',
+    ]);
+    for (const drill of DRILLS.filter((d) => !['powerChords', 'intervals'].includes(d.id))) {
       for (const level of drill.levels) expect(level.tuning).toBeUndefined();
     }
   });

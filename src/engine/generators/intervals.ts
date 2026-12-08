@@ -37,6 +37,7 @@ const intervalParams = z.strictObject({
   /**
    * Crossing = root on string 3 or lower, target on string 2 or 1: the pair where the shape shifts
    * a fret in standard tuning (the B string). 'avoid' leaves those out, 'only' asks nothing else.
+   * Only the G to B pair counts: in a tuning without it (FACGCE) crossing is ignored.
    */
   crossing: z.enum(['avoid', 'only', 'any']),
   /**
@@ -71,11 +72,16 @@ function intervalLadder(d: Difficulty): Partial<IntervalParams> {
 
 const crosses = (root: FretPos, target: FretPos) => root.string >= 3 && target.string <= 2;
 
+/** Strings 3 to 2 a major 3rd apart (G to B), the pair crossing is about. FACGCE has G to C. */
+const hasBShift = (t: Tuning) =>
+  midiAt(t, { string: 2, fret: 0 }) - midiAt(t, { string: 3, fret: 0 }) === 4;
+
 type Candidate = { name: string; root: FretPos; shapes: IntervalShape[] };
 
 /** Every root in the window with at least one target the params allow, for each interval. */
 function candidates(t: Tuning, p: IntervalParams): Candidate[] {
   const strings = sortStrings(p.strings);
+  const crossing = hasBShift(t) ? p.crossing : 'any';
   const out: Candidate[] = [];
   for (const name of new Set(p.intervals)) {
     for (const root of cellsIn(strings, p.frets)) {
@@ -84,7 +90,7 @@ function candidates(t: Tuning, p: IntervalParams): Candidate[] {
           strings.includes(target.string) &&
           target.fret >= p.frets[0] &&
           (p.stringsUp === undefined || p.stringsUp.includes(root.string - target.string)) &&
-          (p.crossing === 'any' || crosses(root, target) === (p.crossing === 'only')),
+          (crossing === 'any' || crosses(root, target) === (crossing === 'only')),
       );
       if (shapes.length > 0) out.push({ name, root, shapes });
     }
