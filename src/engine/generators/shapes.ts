@@ -1,10 +1,15 @@
 // placeShape (power chords and octaves, units 3 and 5) and the authored multipleChoice.
 import { z } from 'zod';
 import {
+  INTERVAL_NAMES,
   formatNote,
+  interval,
+  invert,
+  midiAt,
   octaveShape,
   positionsOf,
   powerChordShape,
+  transposeBy,
   type FretPos,
   type FretRange,
   type PitchClass,
@@ -21,18 +26,35 @@ import {
   sortStrings,
   stringsSchema,
   stringsText,
+  posKey,
   type Generator,
 } from './common';
+import { spoken } from './intervals';
 import type { BoardMarker, Difficulty } from './types';
 
-const shapeParams = z.strictObject({
-  shape: z.enum(['power', 'octave']),
-  roots: z.array(pitchClassSchema).min(1),
-  /** Strings the root may sit on. */
-  rootStrings: stringsSchema,
-  /** The board drawn: every root on it counts, even when the rest of its shape runs past it. */
-  frets: fretsSchema,
+const moveSchema = z.strictObject({
+  interval: z.enum(INTERVAL_NAMES),
+  direction: z.enum(['up', 'down']),
 });
+type Move = z.infer<typeof moveSchema>;
+
+const shapeParams = z
+  .strictObject({
+    shape: z.enum(['power', 'octave']),
+    roots: z.array(pitchClassSchema).min(1),
+    /** Strings the root may sit on. */
+    rootStrings: stringsSchema,
+    /** The board drawn: every root on it counts, even when the rest of its shape runs past it. */
+    frets: fretsSchema,
+    /**
+     * Shows a power chord for one of `roots`, moves it by one of these and asks for the new root
+     * (lesson 5.4). Only the new root at that pitch counts: an octave away is another move.
+     */
+    moves: z.array(moveSchema).min(1).optional(),
+    /** Strings the chord to move may sit on. `rootStrings` if left out. */
+    fromStrings: stringsSchema.optional(),
+  })
+  .refine((p) => p.moves === undefined || p.shape === 'power', 'moves are for power chords');
 type ShapeParams = z.infer<typeof shapeParams>;
 
 /**
@@ -87,6 +109,40 @@ function placements(
     });
 }
 
+/** The chord a move question shows. */
+type Start = Placement & { name: PitchClass; move: Move };
+type Option = { root: PitchClass; spots: Placement[]; from?: Start };
+
+/** Names nobody looks for on a neck. */
+const AWKWARD: readonly string[] = ['E#', 'B#', 'Fb', 'Cb'];
+
+/** Every chord to show for one move, with the spots on the board where the moved one goes. */
+function moveOptions(t: Tuning, p: ShapeParams, strings: number[], move: Move): Option[] {
+  const [low, high] = p.frets;
+  const up = move.direction === 'up';
+  const semitones = interval(move.interval).semitones * (up ? 1 : -1);
+  return [...new Set(p.roots)].flatMap((name) => {
+    // Going down by an interval lands on the letter that going up by its inversion does.
+    const root = transposeBy(name, up ? move.interval : invert(move.interval));
+    if (root.length > 2 || AWKWARD.includes(root)) return [];
+    const targets = placements(t, 'power', root, strings, p.frets);
+    return (
+      placements(t, 'power', name, sortStrings(p.fromStrings ?? strings), p.frets)
+        // The whole chord shown sits on the board.
+        .filter((start) => start.notes.every((n) => n.fret >= low && n.fret <= high))
+        .flatMap((start) => {
+          const pitch = midiAt(t, start.root) + semitones;
+          // Nearest the hand first: that spot is the one revealed after a wrong tap.
+          const away = (s: Placement) => Math.abs(s.root.fret - start.root.fret);
+          const spots = targets
+            .filter((s) => midiAt(t, s.root) === pitch)
+            .sort((a, b) => away(a) - away(b));
+          return spots.length > 0 ? [{ root, spots, from: { ...start, name, move } }] : [];
+        })
+    );
+  });
+}
+
 const marker = (n: ShapeNote): BoardMarker => ({
   string: n.string,
   fret: n.fret,
@@ -101,17 +157,27 @@ export const placeShape: Generator<ShapeParams> = {
   defaults: shapeLadder,
   generate(p, t, rng, difficulty) {
     const strings = sortStrings(p.rootStrings);
-    const options = [...new Set(p.roots)]
-      .map((root) => ({ root, spots: placements(t, p.shape, root, strings, p.frets) }))
-      .filter((o) => o.spots.length > 0);
-    if (options.length === 0) throw new Error('No shape fits these frets');
-    const { root, spots } = pick(rng, options);
+    // One list per move, so each move is asked as often as the others.
+    const groups: Option[][] = p.moves
+      ? p.moves.map((move) => moveOptions(t, p, strings, move))
+      : [
+          [...new Set(p.roots)]
+            .map((root) => ({ root, spots: placements(t, p.shape, root, strings, p.frets) }))
+            .filter((o) => o.spots.length > 0),
+        ];
+    const usable = groups.filter((g) => g.length > 0);
+    if (usable.length === 0) throw new Error('No shape fits these frets');
+    const { root, spots, from } = pick(rng, p.moves ? pick(rng, usable) : usable[0]!);
     const where = stringsText(strings);
+    const asked = `placeShape:${t.id}:${p.shape}:${root}:s${strings.join('')}:f${p.frets.join('-')}`;
     return {
-      id: `placeShape:${t.id}:${p.shape}:${root}:s${strings.join('')}:f${p.frets.join('-')}`,
+      id: from
+        ? `${asked}:${from.move.direction}${from.move.interval}:from-${posKey(from.root)}`
+        : asked,
       type: 'placeShape',
-      prompt:
-        p.shape === 'power'
+      prompt: from
+        ? `This is ${from.name}5. Move it ${from.move.direction} ${spoken(from.move.interval)}: tap the new root on ${where}.`
+        : p.shape === 'power'
           ? `Tap the root of ${root}5 on ${where}.`
           : `Tap a low ${root} on ${where} for an octave shape.`,
       payload: {
@@ -119,7 +185,7 @@ export const placeShape: Generator<ShapeParams> = {
           tuning: t.id,
           fretRange: p.frets,
           strings: ALL_STRINGS,
-          shown: [],
+          shown: from?.notes.map(marker) ?? [],
           labels: 'degrees',
         },
         mode: 'any',
@@ -128,7 +194,8 @@ export const placeShape: Generator<ShapeParams> = {
       },
       answer: spots.map((s) => s.root),
       // Shapes move with the tuning (drop D's one-finger power chord), so the item names it.
-      srsItemId: `shape:${t.id}:${p.shape}:${root}`,
+      // A move is not this fact: getting it wrong says nothing about where the new chord is.
+      ...(from ? {} : { srsItemId: `shape:${t.id}:${p.shape}:${root}` }),
       difficulty,
       sound: { notes: spots[0]!.notes.map((n) => formatNote(n.note)), mode: 'chord' },
     };

@@ -1,0 +1,66 @@
+---
+id: u5-l3-drop-d
+unit: u5
+order: 3
+title: Drop D
+goals:
+  - Know what drop D changes
+  - Play power chords on the low strings with one finger
+xp: 10
+srsTags: [shape, note]
+tuning: dropD
+quiz:
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [6], frets: [0, 5] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [6], frets: [5, 10] }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [0, 5], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: In drop D, how do you fret a power chord with its root on string 6?
+      options:
+        - One finger across three strings at the same fret
+        - Two frets higher on the next two strings
+        - One finger on string 6 and one on string 4
+      answer: 0
+---
+
+<Card title="Tune one string down">
+<Fretboard markers={[{ string: 6, fret: 0 }]} fretRange={[0, 4]} tunings={['standard', 'dropD']} label="The open low string" />
+
+Drop D lowers the low E by a whole step, to D. The other five stay put. Switch between the two and watch the thickest string.
+
+</Card>
+
+<Card title="An open power chord">
+<PowerChord root="D" string={6} />
+
+Your three lowest strings are now D, A and D: root, 5th, octave. Strum only those for a D5 with no fingers.
+
+<PlayButton notes={['D2', 'A2', 'D3']} mode="chord" label="Play open D5" />
+
+</Card>
+
+<Card title="One finger">
+<PowerChord root="G" string={6} />
+
+Every power chord rooted on string 6 now sits in a straight line. Lay one finger across three strings. At fret 5 that is G5.
+
+<PlayButton notes={['G2', 'D3', 'G3']} mode="chord" label="Play G5" />
+
+</Card>
+
+<Card title="The roots move">
+<PowerChord root="E" string={6} />
+
+Notes on string 6 now sit two frets higher than in standard tuning. E5 is at fret 2 and F5 at fret 3.
+
+</Card>

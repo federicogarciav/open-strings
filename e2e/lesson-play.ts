@@ -10,7 +10,7 @@ import {
   type SessionState,
 } from '../src/engine';
 import type { LessonFrontmatter } from '../src/content/schema';
-import { TUNINGS } from '../src/theory';
+import { TUNINGS, type TuningId } from '../src/theory';
 
 // Playing a lesson in an e2e test. A lesson opened with ?seed= asks the same questions as the pure
 // session built here with that seed, so the test always knows which question is on screen and its
@@ -20,11 +20,12 @@ export class LessonMirror {
   s: SessionState;
   constructor(
     quiz: LessonFrontmatter['quiz'],
-    opts: { seed: number; cardCount: number; hearts?: number },
+    opts: { seed: number; cardCount: number; hearts?: number; tuning?: TuningId },
   ) {
     this.s = createLessonSession({
       quiz,
-      tuning: TUNINGS.standard,
+      // A lesson that pins a tuning (drop D) is asked in it; the others follow the settings.
+      tuning: TUNINGS[opts.tuning ?? 'standard'],
       seed: opts.seed,
       hearts: opts.hearts ?? 5,
       cardCount: opts.cardCount,
@@ -72,6 +73,11 @@ export async function respond(page: Page, q: Question, right: boolean) {
       // swipe here, and the board undoes a scroll nobody asked for, so pan by focusing the cell.
       await cell(page, p).focus();
       await cell(page, p).click();
+    }
+  } else if (q.type === 'spellChord') {
+    // Wrong = every chord tone but one.
+    for (const pc of right ? q.answer : q.answer.slice(0, -1)) {
+      await page.getByRole('button', { name: pc, exact: true }).click();
     }
   } else {
     throw new Error(`No e2e answer for ${q.type} questions yet`);

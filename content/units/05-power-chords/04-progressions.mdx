@@ -1,0 +1,99 @@
+---
+id: u5-l4-progressions
+unit: u5
+order: 4
+title: Power chord progressions
+goals:
+  - Move a power chord up a 4th
+  - Move a power chord down a whole step
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        roots: [E, F, G],
+        fromStrings: [6],
+        rootStrings: [6, 5],
+        frets: [0, 5],
+        moves: [{ interval: P4, direction: up }],
+      }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        roots: ['F#', G, B, C],
+        rootStrings: [6, 5],
+        frets: [0, 5],
+        moves: [{ interval: M2, direction: down }],
+      }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        roots: [G, A, Bb],
+        fromStrings: [6],
+        rootStrings: [6, 5],
+        frets: [3, 8],
+        moves: [{ interval: P4, direction: up }, { interval: M2, direction: down }],
+      }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: A riff on E5 moves up a 4th. Which chord does it land on?
+      options: [A5, B5, G5]
+      answer: 0
+---
+
+<Card title="Up a 4th">
+<Fretboard notes={['A', 'D']} strings={[6, 5]} fretRange={[4, 6]} label="A on the low E string and D on the A string" />
+
+In standard tuning, to move a power chord up a 4th, keep the fret and go to the next thinner string. A5 becomes D5.
+
+<PlayButton notes={['A2', 'D3']} label="Play A, then the D a 4th above" />
+
+</Card>
+
+<Card title="A two-chord riff">
+<Tab text={`
+e|-----------------|
+B|-----------------|
+G|----------7------|
+D|--7---7---7---7--|
+A|--7---7---5---7--|
+E|--5---5-------5--|
+`} label="Tab: A5, A5, D5, A5" />
+
+Chug A5, jump to D5 and come back. Your hand keeps its shape and its place.
+
+</Card>
+
+<Card title="Down a whole step">
+<Fretboard notes={['G', 'A']} strings={[6]} fretRange={[2, 6]} label="G and A on the low E string" />
+
+A whole step down is two frets back on the same string. A5 at fret 5 becomes G5 at fret 3.
+
+<PlayButton notes={['A2', 'G2']} label="Play A, then the G below it" />
+
+</Card>
+
+<Card title="Put them together">
+<Tab text={`
+e|-------------|
+B|-------------|
+G|------2------|
+D|--2---2---5--|
+A|--2---0---5--|
+E|--0-------3--|
+`} label="Tab: E5, A5, G5" />
+
+Up a 4th, then down a whole step. A5 is open here, so G5 is on string 6. Up a 4th works from any root on string 6. Down a whole step needs fret 2 or higher.
+
+<PlayButton notes={['E2', 'A2', 'G2']} label="Play the three roots" />
+
+</Card>

@@ -1,0 +1,73 @@
+---
+id: u5-l5-checkpoint
+unit: u5
+order: 5
+title: Checkpoint
+goals:
+  - Show you can build, find and move power chords
+xp: 10
+srsTags: [shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [E, A, D, G, C], qualities: ['5'], distractors: 2 }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [6], frets: [3, 8] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [5], frets: [3, 8] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { roots: ['F#', Ab, 'C#', Eb], rootStrings: [6, 5], frets: [1, 6] }
+    count: 1
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        roots: [E, F, G],
+        fromStrings: [6],
+        rootStrings: [6, 5],
+        frets: [0, 5],
+        moves: [{ interval: P4, direction: up }],
+      }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        roots: ['F#', G],
+        rootStrings: [6],
+        frets: [0, 5],
+        moves: [{ interval: M2, direction: down }],
+      }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does drop D change?
+      options:
+        [
+          The low E string goes down to D,
+          The high E string goes down to D,
+          Every string goes down a whole step,
+        ]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Why is a power chord neither major nor minor?
+      options: [It has no 3rd, It has no 5th, It is played on low strings]
+      answer: 0
+---
+
+<Card title="Unit 5 checkpoint">
+<PowerChord root="E" string={6} />
+
+Twelve questions on the whole unit: what a power chord is, roots on strings 6 and 5, drop D and moving a riff. No new ideas, so take your time.
+
+</Card>

@@ -58,6 +58,12 @@ const asMarker = (m: BoardMarker, extra: Partial<FretMarker> = {}): FretMarker =
   ...extra,
 });
 
+/** One marker a cell, `top` winning: a moved chord can land on the one the question shows. */
+function over(base: readonly FretMarker[], top: readonly FretMarker[]): FretMarker[] {
+  const taken = new Set(top.map(key));
+  return [...base.filter((m) => !taken.has(key(m))), ...top];
+}
+
 /** Tap the neck: every spot (findNote, completeScale) or one spot (buildInterval, placeShape). */
 export function TapBody({ question: q, response, onChange, result }: BodyProps<TapQuestion>) {
   const { board, mode, reveal, shapes } = q.payload;
@@ -65,9 +71,15 @@ export function TapBody({ question: q, response, onChange, result }: BodyProps<T
   const shown = board.shown.map((m) => asMarker(m));
   const answerKeys = new Set(q.answer.map(key));
   let markers = shown;
+  // The notes the board opens on.
+  let focus: readonly FretPos[] = board.shown;
+  // A note drawn again (tapped) keeps what the question says about it.
+  const given = (p: FretPos) => shown.find((m) => key(m) === key(p));
   if (result === null) {
     // One-tap questions show the tap as a ring; tap-every questions use the board's own selection.
-    if (mode === 'any' && tapped[0]) markers = [...shown, { ...tapped[0], variant: 'outline' }];
+    if (mode === 'any' && tapped[0]) {
+      markers = over(shown, [{ ...given(tapped[0]), ...tapped[0], variant: 'outline' }]);
+    }
   } else {
     const pulse = result === 'correct';
     const at = tapped[0] ? q.answer.findIndex((p) => key(p) === key(tapped[0]!)) : -1;
@@ -75,12 +87,20 @@ export function TapBody({ question: q, response, onChange, result }: BodyProps<T
     const right = shapes ? (shapes[Math.max(at, 0)] ?? []) : reveal;
     const wrongTaps = tapped
       .filter((p) => !answerKeys.has(key(p)))
-      .map((p): FretMarker => ({ ...p, variant: 'ghost' }));
-    markers = [...shown, ...wrongTaps, ...right.map((m) => asMarker(m, { pulse }))];
+      .map((p): FretMarker => ({ ...given(p), ...p, variant: 'ghost' }));
+    // A move question shows the chord it starts from: once checked it fades, so the new one reads.
+    const before = shapes ? shown.map((m): FretMarker => ({ ...m, variant: 'ghost' })) : shown;
+    markers = over(
+      over(before, wrongTaps),
+      right.map((m) => asMarker(m, { pulse })),
+    );
+    // A moved chord can sit past the one it came from, so a narrow board opens on the new one.
+    focus = shapes && shown.length > 0 ? right : markers;
   }
   const open = result === null;
   // Before checking, open on the given notes (not the player's taps, so the board never jumps).
-  const { fretRange, highlightRange } = view(board.fretRange, open ? board.shown : markers);
+  const { fretRange } = view(board.fretRange, open ? board.shown : markers);
+  const { highlightRange } = view(fretRange, focus);
   return (
     <Fretboard
       // A fresh board once checked: the selection gives way to the answer markers.

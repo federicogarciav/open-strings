@@ -112,7 +112,7 @@ const board = (t: Tuning, p: IntervalParams, labels: Board['labels']): Board => 
 });
 
 /** "a half step", "a major 3rd", "an octave". */
-function spoken(name: string): string {
+export function spoken(name: string): string {
   if (name === 'm2') return 'a half step';
   if (name === 'M2') return 'a whole step';
   const long = intervalLongName(name);

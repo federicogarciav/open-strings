@@ -1,0 +1,61 @@
+---
+id: u5-l2-root-6-and-5
+unit: u5
+order: 2
+title: Root on 6 vs root on 5
+goals:
+  - Play the shape with its root on string 6 or string 5
+  - Name any power chord by its root
+xp: 10
+srsTags: [shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [6], frets: [3, 8] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [5], frets: [3, 8] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { roots: ['F#', Ab, Bb, 'C#', Eb], rootStrings: [6, 5], frets: [1, 6] }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Your index finger is on the A string at fret 3. Which power chord is this?
+      options: [C5, G5, A5]
+      answer: 0
+---
+
+<Card title="Root on string 6">
+<PowerChord root="G" string={6} />
+
+Put your index finger on the low E string at fret 3. The 5th and the octave sit two frets higher on the next two strings. This is G5.
+
+</Card>
+
+<Card title="Root on string 5">
+<PowerChord root="C" string={5} />
+
+The same shape works from the A string. Start at fret 3 and you have C5.
+
+<PlayButton notes={['C3', 'G3', 'C4']} mode="chord" label="Play C5" />
+
+</Card>
+
+<Card title="The root names it">
+<PowerChord root="A" string={6} />
+
+The note under your index finger names the chord. A at fret 5 gives A5. Slide up two frets and it becomes B5.
+
+</Card>
+
+<Card title="Two places to play it">
+<Fretboard notes={['C']} root="C" strings={[6, 5]} fretRange={[3, 8]} label="C on the low E and A strings" />
+
+C is at fret 8 on string 6 and at fret 3 on string 5. Both are the same pitch, so both give the same C5. Pick the one nearer your hand.
+
+</Card>

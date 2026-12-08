@@ -247,6 +247,107 @@ describe('details', () => {
     }
   });
 
+  // C5: a 5th above E5 sits on the very cell E5's own 5th is drawn on.
+  it('placeShape moves: one marker a cell when the new root lands on the chord shown', async () => {
+    const q = generateQuestion(
+      'placeShape',
+      {
+        roots: ['E'],
+        fromStrings: [6],
+        rootStrings: [6, 5],
+        frets: [0, 5],
+        moves: [{ interval: 'P5', direction: 'up' }],
+      },
+      TUNINGS.standard,
+      createRng(1),
+      1,
+    );
+    const at = (string: number, fret: number) => [
+      ...document.querySelectorAll<SVGElement>(
+        `[data-marker][data-string-pos="${string}"][data-fret-pos="${fret}"]`,
+      ),
+    ];
+    const { screen } = await renderQuestion(q);
+    expect([at(6, 0), at(5, 2), at(4, 2)].map((m) => m.length)).toEqual([1, 1, 1]);
+
+    await cell(screen, { string: 5, fret: 2 }).click();
+    // The tap rings the note without hiding which degree it is.
+    expect(at(5, 2).map((m) => [m.dataset.degree, m.dataset.variant])).toEqual([['5', 'outline']]);
+
+    await screen.getByRole('button', { name: 'Check' }).click();
+    await expect
+      .element(screen.getByRole('status').getByText('Correct', { exact: true }))
+      .toBeVisible();
+    // The new chord's root wins the shared cell. What is left of the old chord fades.
+    expect(at(5, 2).map((m) => [m.dataset.degree, m.dataset.variant])).toEqual([['1', 'filled']]);
+    const variants = (cells: [number, number][]) =>
+      cells.map(([string, fret]) => at(string, fret).map((m) => m.dataset.variant));
+    expect(
+      variants([
+        [6, 0],
+        [4, 2],
+      ]),
+    ).toEqual([['ghost'], ['ghost']]);
+    expect(
+      variants([
+        [4, 4],
+        [3, 4],
+      ]),
+    ).toEqual([['filled'], ['filled']]);
+  });
+
+  it('a wrong tap on a note the question shows keeps its degree', async () => {
+    const q = questionOf('buildInterval');
+    if (q.type !== 'buildInterval') throw new Error(q.type);
+    const root = q.payload.board.shown[0]!;
+    const { screen } = await renderQuestion(q);
+    await cell(screen, root).click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    const markers = document.querySelectorAll<SVGElement>(
+      `[data-marker][data-string-pos="${root.string}"][data-fret-pos="${root.fret}"]`,
+    );
+    expect([...markers].map((m) => [m.dataset.degree, m.dataset.variant])).toEqual([
+      ['1', 'ghost'],
+    ]);
+  });
+
+  it('a wrong tap on a note of the revealed shape draws that cell once', async () => {
+    const q = generateQuestion(
+      'placeShape',
+      {
+        roots: ['G'],
+        rootStrings: [6],
+        frets: [0, 5],
+        moves: [{ interval: 'M2', direction: 'down' }],
+      },
+      TUNINGS.standard,
+      createRng(1),
+      1,
+    );
+    const { screen } = await renderQuestion(q);
+    // The answer is F5 with its root at 6:1, so 5:3 is its 5th.
+    await cell(screen, { string: 5, fret: 3 }).click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    const markers = document.querySelectorAll<SVGElement>(
+      '[data-marker][data-string-pos="5"][data-fret-pos="3"]',
+    );
+    expect([...markers].map((m) => [m.dataset.degree, m.dataset.variant])).toEqual([
+      ['5', 'filled'],
+    ]);
+  });
+
+  it('keeps the given note solid after Check when there is no chord to move', async () => {
+    const q = questionOf('buildInterval');
+    if (q.type !== 'buildInterval') throw new Error(q.type);
+    const root = q.payload.board.shown[0]!;
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, true);
+    const marker = document.querySelector<SVGElement>(
+      `[data-marker][data-string-pos="${root.string}"][data-fret-pos="${root.fret}"]`,
+    )!;
+    expect(marker.dataset.variant).not.toBe('ghost');
+  });
+
   it('spellScale: tapping a placed chip takes it back', async () => {
     const q = questionOf('spellScale');
     if (q.type !== 'spellScale') throw new Error(q.type);
@@ -409,6 +510,44 @@ describe('the board in view', () => {
     ]) {
       expect(markerAt(p), `shape note at ${p.string}:${p.fret}`).not.toBeNull();
     }
+  });
+
+  it('in portrait, shows the whole moved chord after Check', async () => {
+    const q = generateQuestion(
+      'placeShape',
+      {
+        roots: ['E'],
+        fromStrings: [6],
+        rootStrings: [6, 5],
+        frets: [0, 5],
+        moves: [{ interval: 'P4', direction: 'up' }],
+      },
+      TUNINGS.standard,
+      createRng(1),
+      1,
+    );
+    const { screen } = await renderQuestion(q);
+    // The other right spot, A at 6:5, whose chord reaches fret 7: past where the board opened.
+    await cell(screen, { string: 6, fret: 5 }).click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    await expect
+      .element(screen.getByRole('status').getByText('Correct', { exact: true }))
+      .toBeVisible();
+    await expect
+      .poll(() => {
+        const view = document
+          .querySelector('[data-testid="fretboard-scroll"]')!
+          .getBoundingClientRect();
+        return [
+          { string: 6, fret: 5 },
+          { string: 5, fret: 7 },
+          { string: 4, fret: 7 },
+        ].filter((p) => {
+          const dot = markerAt(p)!.getBoundingClientRect();
+          return dot.left < view.left || dot.right > view.right;
+        });
+      })
+      .toEqual([]);
   });
 
   it('in landscape, shows the whole neck with nothing over it', async () => {

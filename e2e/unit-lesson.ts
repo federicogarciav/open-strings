@@ -77,7 +77,11 @@ export async function playEndToEnd(page: Page, path: string, seed: number) {
   page.on('pageerror', (e) => errors.push(e.message));
   const lesson = lessonFile(path);
   expect(lesson.cards).toBeGreaterThan(0);
-  const m = new LessonMirror(lesson.meta.quiz, { seed, cardCount: lesson.cards });
+  const m = new LessonMirror(lesson.meta.quiz, {
+    seed,
+    cardCount: lesson.cards,
+    tuning: lesson.meta.tuning,
+  });
 
   await page.goto(`./#/lesson/${lesson.meta.id}?seed=${seed}`);
   await expect(

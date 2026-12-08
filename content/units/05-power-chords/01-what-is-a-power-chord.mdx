@@ -1,0 +1,70 @@
+---
+id: u5-l1-what-is-a-power-chord
+unit: u5
+order: 1
+title: What a power chord is
+goals:
+  - Spell any power chord from its root and 5th
+  - Know why it is neither major nor minor
+xp: 10
+srsTags: [shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [E, A, D, G, C, F, B], qualities: ['5'], distractors: 2 }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { roots: [C, D, E, F, G, A, B], rootStrings: [6, 5], frets: [0, 5] }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which note of a major or minor chord does a power chord leave out?
+      options: [The 3rd, The 5th, The root]
+      answer: 0
+---
+
+<Card title="Root and 5th">
+<PowerChord root="A" string={6} octave={false} />
+
+A power chord is built from a root and the 5th above it. You write it with a 5, so this one is A5.
+
+<PlayButton notes={['A2', 'E3']} mode="chord" label="Play A5" />
+
+</Card>
+
+<Card title="Finding the 5th">
+<IntervalShape root="A" interval="P5" string={6} to={5} label="A on the low E string and its 5th, E, on the A string" />
+
+Count five letters from the root, the root included: A B C D E. So A5 is the notes A and E. One catch: the 5th of B is F#.
+
+</Card>
+
+<Card title="Add the octave">
+<PowerChord root="A" string={6} />
+
+Many players add the root again, one octave up. It is still A5, only bigger.
+
+<PlayButton notes={['A2', 'E3', 'A3']} mode="chord" label="Play A5 with the octave" />
+
+</Card>
+
+<Card title="No 3rd">
+<PowerChord root="E" string={6} />
+
+The 3rd is what makes a chord major or minor. A power chord has none, so E5 can stand in for E major or E minor.
+
+<PlayButton notes={['E2', 'B2', 'E3']} mode="chord" label="Play E5" />
+
+</Card>
+
+<Card title="Made for distortion">
+<PowerChord root="G" string={6} />
+
+With heavy distortion, a full chord can turn to mud. A root and its 5th stay clear, which is why punk and metal lean on them.
+
+<PlayButton notes={['G2', 'D3', 'G3']} mode="chord" label="Play G5" />
+
+</Card>
