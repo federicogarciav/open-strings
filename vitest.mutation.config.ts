@@ -8,6 +8,9 @@ export default defineConfig({
   plugins: contentPlugins(),
   test: {
     environment: 'node',
+    // Stryker's instrumented code runs several times slower, and on CI some tests pass 5 s there.
+    // Normal test runs keep the default.
+    testTimeout: 30_000,
     include: ['src/**/*.test.{ts,tsx}'],
     exclude: ['src/**/*.browser.test.{ts,tsx}'],
   },
