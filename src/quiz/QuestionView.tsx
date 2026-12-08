@@ -14,6 +14,11 @@ export type QuestionViewProps = {
   onAnswered?: (result: { correct: boolean; response: Response }) => void;
   /** Called with Continue, after the feedback. */
   onContinue?: () => void;
+  /**
+   * Fill the rest of a full-height flex column (a player with its own header) instead of a whole
+   * screen of its own, so the header and the question together never overflow the screen.
+   */
+  fill?: boolean;
 };
 
 function play(audio: AudioEngine, sound: Sound) {
@@ -31,7 +36,8 @@ function answerText(q: Question): string {
 
 /**
  * One question, one-handed: the prompt, the way to answer, and the Check button pinned to the
- * bottom in portrait. A landscape phone is too short to pin it over the neck, so there it follows.
+ * bottom, on a phone and on a computer alike. A phone on its side is too short to pin it over the
+ * neck, so there it follows.
  * Right = green pulse and the note sound; wrong = a short shake and the right answer shown
  * (docs/PLAN.md section 7).
  */
@@ -52,7 +58,7 @@ export function QuestionView(props: QuestionViewProps) {
   return <QuestionRun key={runKey(props.question)} {...props} />;
 }
 
-function QuestionRun({ question: q, onAnswered, onContinue }: QuestionViewProps) {
+function QuestionRun({ question: q, onAnswered, onContinue, fill = false }: QuestionViewProps) {
   const [response, setResponse] = useState<Response>(() => emptyResponse(q));
   const [result, setResult] = useState<Result>(null);
   const audio = useAudio();
@@ -75,7 +81,7 @@ function QuestionRun({ question: q, onAnswered, onContinue }: QuestionViewProps)
     <section
       aria-labelledby={promptId}
       // Landscape: the neck gets the full width (frets 0 to 12 at once) and the bar follows it.
-      className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 pt-4 landscape:max-w-5xl"
+      className={`mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4 landscape:max-w-5xl ${fill ? 'flex-1' : 'min-h-dvh'}`}
     >
       <h2 id={promptId} className="text-heading leading-snug">
         {q.prompt}
@@ -94,7 +100,7 @@ function QuestionRun({ question: q, onAnswered, onContinue }: QuestionViewProps)
           labelledBy={promptId}
         />
       </div>
-      <div className="sticky bottom-0 -mx-4 mt-auto landscape:static flex flex-col gap-3 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 -mx-4 mt-auto phone-landscape:static flex flex-col gap-3 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div role="status" aria-live="polite">
           {result && (
             <div

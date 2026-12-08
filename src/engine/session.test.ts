@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TUNINGS } from '../theory';
+import type { SrsItem } from '../storage';
 import type { Question } from './generators';
 import { createRng } from './rng';
 import {
@@ -503,5 +504,85 @@ describe('building the questions', () => {
     expect(s.startedAt).toBe(77);
     expect(s.phase).toBe('cards');
     expect(createLessonSession({ ...opts, seed: 43 }).questions).not.toEqual(s.questions);
+  });
+});
+
+describe('the refill round draws from SRS (F12.3)', () => {
+  const lessonQuiz: QuizSpec[] = [
+    { type: 'generated', generator: 'nameNote', params: { strings: [6], frets: [0, 3] }, count: 2 },
+  ];
+  const at = '2026-12-01T10:00:00.000Z';
+  const srs = (id: string, kind: SrsItem['kind'], box: SrsItem['box'], correct = 2): SrsItem => ({
+    id,
+    kind,
+    box,
+    due: at,
+    seen: 3,
+    correct,
+    lastAt: at,
+    updatedAt: at,
+  });
+  const items = [
+    srs('interval:P5', 'interval', 4),
+    srs('note:standard:s5f2', 'note', 3),
+    srs('note:facgce:s5f2', 'note', 5), // another tuning
+    srs('interval:M3', 'interval', 0), // not learned yet
+  ];
+
+  it('asks the strongest items first, then fills up from the lesson', () => {
+    const pool = buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5, items);
+    expect(pool).toHaveLength(5);
+    expect(pool.slice(0, 2).map((q) => q.srsItemId)).toEqual(['interval:P5', 'note:standard:s5f2']);
+    expect(pool.slice(2).every((q) => q.type === 'nameNote' && q.difficulty === 1)).toBe(true);
+  });
+
+  it('asks the SRS items at the easiest level', () => {
+    const pool = buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5, items);
+    expect(pool.slice(0, 2).map((q) => [q.srsItemId, q.difficulty])).toEqual([
+      ['interval:P5', 1],
+      ['note:standard:s5f2', 1],
+    ]);
+  });
+
+  it('needs no lesson questions when there are items enough', () => {
+    const many = Array.from({ length: 6 }, (_, i) => srs(`note:standard:s4f${i}`, 'note', 2));
+    const pool = buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5, many);
+    expect(pool).toHaveLength(5);
+    expect(pool.every((q) => q.srsItemId?.startsWith('note:standard:s4f'))).toBe(true);
+  });
+
+  it('gives the place of an item it cannot ask to a lesson question', () => {
+    // Reads as an id, but no scale can be spelled from Cbb, so no question comes of it.
+    const odd = [
+      srs('scaleDegree:Cbb:locrian:b5', 'scaleDegree', 5),
+      srs('interval:P5', 'interval', 4),
+    ];
+    const pool = buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5, odd);
+    expect(pool).toHaveLength(5);
+    expect(pool[0]!.srsItemId).toBe('interval:P5');
+    expect(pool.slice(1).every((q) => q.type === 'nameNote' && q.difficulty === 1)).toBe(true);
+  });
+
+  it('is the lesson pool as before with no items', () => {
+    expect(buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5, [])).toEqual(
+      buildRefillPool(lessonQuiz, TUNINGS.standard, createRng(2), 5),
+    );
+  });
+
+  it('still needs a quiz, even with items', () => {
+    expect(() => buildRefillPool([], TUNINGS.standard, createRng(1), 5, items)).toThrow(/quiz/);
+  });
+
+  it('createLessonSession hands the items to the refill pool', () => {
+    const s = createLessonSession({
+      quiz: lessonQuiz,
+      tuning: TUNINGS.standard,
+      seed: 42,
+      hearts: 0,
+      cardCount: 0,
+      startedAt: 0,
+      srsItems: items,
+    });
+    expect(s.refillPool[0]!.srsItemId).toBe('interval:P5');
   });
 });

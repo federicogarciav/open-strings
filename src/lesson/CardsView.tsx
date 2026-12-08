@@ -57,7 +57,7 @@ export function CardsView({ cards, index, onNext, onPrev }: CardsViewProps) {
       <div className="flex flex-col gap-4 text-body">
         <card.Body key={index} />
       </div>
-      <div className="sticky bottom-0 -mx-4 mt-auto border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] landscape:static">
+      <div className="sticky bottom-0 -mx-4 mt-auto border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] phone-landscape:static">
         <div className="flex gap-3">
           {/* Swiping right does the same; the button is there for anyone who can't swipe. */}
           {index > 0 && (

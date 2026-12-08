@@ -6,3 +6,4 @@ export * from './unlock';
 export * from './gamification';
 export * from './drills';
 export * from './practice';
+export * from './srs';

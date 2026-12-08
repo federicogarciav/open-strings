@@ -154,6 +154,8 @@ const keyParams = z.strictObject({
   sevenths: z.boolean(),
   /** Ask about bVI and bVII in major keys. */
   borrowed: z.boolean(),
+  /** Ask chordOf and numeralOf about these numerals only (a review of one SRS item, F12.2). */
+  numerals: z.array(z.string().min(1)).min(1).optional(),
 });
 type KeyParams = z.infer<typeof keyParams>;
 
@@ -202,9 +204,16 @@ function chordQuestion(
     ...diatonicTriads(k),
     ...(p.borrowed && k.mode === 'major' ? borrowedChords(k.tonic) : []),
   ];
-  const families = p.sevenths ? [triads, diatonicSevenths(k)] : [triads];
+  const wanted = (x: DiatonicChord) => p.numerals?.includes(x.numeral) ?? true;
+  const families = (p.sevenths ? [triads, diatonicSevenths(k)] : [triads]).filter((f) =>
+    f.some(wanted),
+  );
+  if (families.length === 0) {
+    throw new Error(`No chord in ${keyName(k)} has the numerals ${p.numerals!.join(', ')}`);
+  }
   const family = pick(rng, families);
-  const c: DiatonicChord = pick(rng, family);
+  // The other chords of the family stay as the wrong answers.
+  const c: DiatonicChord = pick(rng, family.filter(wanted));
   const field = kind === 'chordOf' ? 'symbol' : 'numeral';
   const { options, answer } = withDistractors(
     rng,

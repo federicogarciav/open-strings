@@ -5,6 +5,11 @@
 @import 'tailwindcss';
 @import './ui/tokens.css';
 
+/* A phone on its side: wider than tall, and short. Same query as PHONE_LANDSCAPE in
+   src/ui/useOrientation.ts. A desktop window or a tablet is wider than tall too, but tall enough to
+   keep a pinned bottom bar. */
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 500px));
+
 /* Tailwind utilities read the tokens: bg-surface, text-muted, border-border, bg-degree-root... */
 @theme inline {
   --color-bg: var(--bg);

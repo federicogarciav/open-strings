@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   XP_PER_CORRECT,
   awardXp,
+  leitner,
   recordSrsAnswer,
   settleDay,
   type PracticeAnswer,
@@ -18,13 +19,13 @@ export type PracticeOutcome = {
 };
 
 /**
- * Saves a practice run as it is played (docs/PLAN.md F11.2), so leaving at any point keeps it:
- * every answer goes to the attempt log, a right one pays its XP through awardXp (today's goal ring,
- * the streak and its milestones), and an SRS item the player already has is counted as seen.
- * Practice creates no SRS items: section 5 makes them in lessons. Writes go through the
- * repositories and stores only.
+ * Saves a practice run or a review as it is played (docs/PLAN.md F11.2, F12.3), so leaving at any
+ * point keeps it: every answer goes to the attempt log, a right one pays its XP through awardXp
+ * (today's goal ring, the streak and its milestones). In practice an SRS item the player already
+ * has is counted as seen; in a review the scheduler moves it between boxes too. Neither creates
+ * SRS items: section 5 makes them in lessons. Writes go through the repositories and stores only.
  */
-export function usePracticeRecorder() {
+export function usePracticeRecorder(source: 'practice' | 'review' = 'practice') {
   const [recorder] = useState(() => {
     const { adapter, clock } = currentStorage();
     const attempts = new AttemptLog(adapter);
@@ -47,7 +48,7 @@ export function usePracticeRecorder() {
         if (settled !== progress) void update({ hearts: settled.hearts, streak: settled.streak });
       },
 
-      answered({ question, correct, ms }: PracticeAnswer) {
+      answered({ question, correct, ms }: Pick<PracticeAnswer, 'question' | 'correct' | 'ms'>) {
         const at = clock();
         void attempts.append({
           at: at.toISOString(),
@@ -55,7 +56,7 @@ export function usePracticeRecorder() {
           srsItemId: question.srsItemId,
           correct,
           ms: Math.max(0, Math.round(ms)),
-          source: 'practice',
+          source,
         });
         if (correct) {
           const { progress, update } = useProgressStore.getState();
@@ -69,7 +70,10 @@ export function usePracticeRecorder() {
         void items.then((byId) => {
           const item = byId.get(id);
           if (!item) return;
-          const next = recordSrsAnswer(item, correct, at);
+          const next =
+            source === 'review'
+              ? leitner.answer(item, { correct, ms }, at)
+              : recordSrsAnswer(item, correct, at);
           byId.set(id, next);
           return srs.upsert([next]);
         });

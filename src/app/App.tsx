@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AudioProvider } from '../audio';
-import { JamScreen, LearnScreen, PracticeRoute, PracticeScreen, ProfileScreen } from '../features';
+import {
+  JamScreen,
+  LearnScreen,
+  PracticeRoute,
+  PracticeScreen,
+  ProfileScreen,
+  ReviewRoute,
+} from '../features';
 import { LessonRoute } from '../lesson';
 import { useSettingsStore } from '../storage';
 import { MotionProvider } from '../ui';
@@ -41,6 +48,7 @@ export function App() {
             </Route>
             <Route path="/lesson/:lessonId" element={<LessonRoute />} />
             <Route path="/practice/:drillId/:level" element={<PracticeRoute />} />
+            <Route path="/review" element={<ReviewRoute />} />
             <Route path="/dev/ui" element={<DevUi />} />
             <Route path="/dev/fretboard" element={<DevFretboard />} />
             <Route path="/dev/audio" element={<DevAudio />} />

@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { contentRegistry } from '../content';
-import { currentStorage } from '../storage';
+import { SrsRepo, currentStorage, type SrsItem } from '../storage';
 import { Button } from '../ui';
 import { LessonPlayer } from './LessonPlayer';
 import type { Lesson } from './types';
 
-type Loading = { id: string; lesson?: Lesson; failed?: boolean };
+type Loading = { id: string; lesson?: Lesson; srsItems?: SrsItem[]; failed?: boolean };
 
 /**
  * `#/lesson/:lessonId`, full screen with no tab bar. `?seed=` pins the questions (the e2e tests use
  * it); without it each visit gets new ones. An unknown lesson goes back to Learn. The lesson's
- * cards and quiz load from the content registry when it opens (F8.1). Leaving replaces the lesson
+ * cards and quiz load from the content registry when it opens (F8.1), with the saved SRS items
+ * its refill round draws from (F12.3). Leaving replaces the lesson
  * in the history, so Back on Learn doesn't open it again.
  */
 export function LessonRoute() {
@@ -29,8 +30,10 @@ export function LessonRoute() {
   useEffect(() => {
     if (!known) return;
     let live = true;
-    contentRegistry.loadLesson(lessonId).then(
-      (lesson) => live && setLoading({ id: lessonId, lesson }),
+    // Unreadable SRS items only cost the refill round its picks: the lesson still opens.
+    const srsItems = new SrsRepo(currentStorage().adapter).load().catch((): SrsItem[] => []);
+    Promise.all([contentRegistry.loadLesson(lessonId), srsItems]).then(
+      ([lesson, items]) => live && setLoading({ id: lessonId, lesson, srsItems: items }),
       () => live && setLoading({ id: lessonId, failed: true }),
     );
     return () => {
@@ -76,6 +79,7 @@ export function LessonRoute() {
       key={lesson.id}
       lesson={lesson}
       seed={seed}
+      srsItems={current.srsItems}
       onExit={leave}
       unitLessonIds={contentRegistry.units.find((u) => u.id === lesson.unitId)?.lessonIds}
     />

@@ -2,7 +2,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render } from 'vitest-browser-react';
 import '../index.css';
+import { localDay } from '../engine';
 import {
+  KEYS,
   LocalStorageAdapter,
   configureStorage,
   defaultProgress,
@@ -24,8 +26,11 @@ const engine = vi.hoisted(() => ({
 }));
 vi.mock('../audio', () => ({ useAudio: () => engine }));
 
+let storage: MemoryStorage;
+
 beforeEach(() => {
-  configureStorage(new LocalStorageAdapter(new MemoryStorage()));
+  storage = new MemoryStorage();
+  configureStorage(new LocalStorageAdapter(storage));
   resetStores();
 });
 
@@ -133,4 +138,52 @@ it("finishing a unit's last lesson through the route celebrates the unit", async
   expect(
     screen.container.querySelector('[data-testid="confetti"]')?.getAttribute('data-size'),
   ).toBe('big');
+});
+
+// F12.3: the refill round draws from SRS. The route loads the saved items with the lesson.
+it("the refill round asks the player's strongest SRS items first", async () => {
+  const at = new Date().toISOString();
+  storage.setItem(
+    KEYS.srs,
+    JSON.stringify([
+      {
+        id: 'key:G:IV',
+        kind: 'keyChord',
+        box: 4,
+        due: at,
+        seen: 5,
+        correct: 5,
+        lastAt: at,
+        updatedAt: at,
+      },
+    ]),
+  );
+  vi.spyOn(contentRegistry, 'loadLesson').mockResolvedValue({
+    id: FIXTURE_LESSON_ID,
+    unitId: 'u1',
+    order: 1,
+    title: 'One question',
+    goals: ['Lose a heart'],
+    xp: 10,
+    srsTags: [],
+    quiz: [
+      {
+        type: 'static',
+        question: { kind: 'multipleChoice', prompt: 'Ready?', options: ['yes', 'no'], answer: 0 },
+      },
+    ],
+    cards: [],
+  });
+  useProgressStore.setState({
+    progress: {
+      ...defaultProgress(),
+      hearts: { current: 1, max: 5, lastRefillDay: localDay(new Date()) },
+    },
+  });
+  const screen = await openAt(`/lesson/${FIXTURE_LESSON_ID}?seed=3`);
+  await screen.getByRole('radio', { name: 'no', exact: true }).click();
+  await screen.getByRole('button', { name: 'Check' }).click();
+  await screen.getByRole('button', { name: 'Continue' }).click();
+  await screen.getByRole('button', { name: 'Start refill round' }).click();
+  await expect.element(screen.getByRole('heading', { level: 2, name: /G major/ })).toBeVisible();
 });

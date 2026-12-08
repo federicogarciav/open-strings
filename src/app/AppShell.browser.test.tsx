@@ -91,6 +91,20 @@ describe('orientation', () => {
     await expect.element(screen.getByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 
+  // A desktop browser window is wider than tall too, but it is not a phone on its side: hiding
+  // the bar there left Jam with no way back to the other tabs.
+  it.each([
+    ['a desktop window', 1280, 720],
+    ['a large desktop window', 2400, 1300],
+    ['a tablet on its side', 1024, 768],
+  ])('keeps the tab bar on Jam in %s', async (_, width, height) => {
+    window.location.hash = '#/jam';
+    await page.viewport(width, height);
+    const screen = await render(<App />);
+    await expect.element(screen.getByRole('heading', { level: 1, name: 'Jam' })).toBeVisible();
+    await expect.element(screen.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  });
+
   it('keeps the tab bar on Jam in portrait', async () => {
     window.location.hash = '#/jam';
     const screen = await render(<App />);

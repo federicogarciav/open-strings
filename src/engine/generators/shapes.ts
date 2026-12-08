@@ -127,6 +127,8 @@ export const placeShape: Generator<ShapeParams> = {
         shapes: spots.map((s) => s.notes.map(marker)),
       },
       answer: spots.map((s) => s.root),
+      // Shapes move with the tuning (drop D's one-finger power chord), so the item names it.
+      srsItemId: `shape:${t.id}:${p.shape}:${root}`,
       difficulty,
       sound: { notes: spots[0]!.notes.map((n) => formatNote(n.note)), mode: 'chord' },
     };

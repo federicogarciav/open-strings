@@ -26,6 +26,11 @@ export async function seedAttempts(page: Page, attempts: unknown[]) {
   await seedKey(page, 'os:v1:attempts', attempts);
 }
 
+/** Starts the page with these SRS items (see seedProgress). */
+export async function seedSrs(page: Page, items: unknown[]) {
+  await seedKey(page, 'os:v1:srs', items);
+}
+
 /** Starts the page with these lessons already done (see seedProgress). */
 export async function seedCompleted(page: Page, lessonIds: string[]) {
   await seedProgress(page, {

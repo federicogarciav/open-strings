@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { DockContext, useOrientation } from '../ui';
+import { DockContext, PHONE_LANDSCAPE, useMediaQuery } from '../ui';
 import { TabBar } from './TabBar';
 
 export function AppShell() {
-  const orientation = useOrientation();
+  const phoneLandscape = useMediaQuery(PHONE_LANDSCAPE);
   const { pathname } = useLocation();
-  // Jam in landscape gives the whole screen to the neck (docs/PLAN.md F2.3).
-  const showTabs = !(orientation === 'landscape' && pathname.startsWith('/jam'));
+  // Jam on a phone in landscape gives the whole screen to the neck (docs/PLAN.md F2.3). A desktop
+  // window is wider than tall too, but keeps the bar: it has the room, and no way to rotate back.
+  const showTabs = !(phoneLandscape && pathname.startsWith('/jam'));
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const footer = useRef<HTMLDivElement>(null);
 

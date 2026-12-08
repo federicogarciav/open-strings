@@ -1322,42 +1322,42 @@ Status: shipped
 ### F12. Spaced repetition
 
 #### F12.1 Scheduler
-Status: todo · Read: section 5 (SRS)
+Status: shipped · Read: section 5 (SRS)
 
 **Tasks**
-- [ ] `Scheduler` interface + Leitner implementation (boxes, intervals, fast-answer skip)
+- [x] `Scheduler` interface + Leitner implementation (boxes, intervals, fast-answer skip)
 
 **Tests**
-- [ ] unit (fake timers): promotion, demotion, skip, due calculation
-- [ ] prop: box in 0..5; after a correct answer, due is in the future
+- [x] unit (fake timers): promotion, demotion, skip, due calculation
+- [x] prop: box in 0..5; after a correct answer, due is in the future
 
 **Done when**
-- [ ] Mutation score >= 75%
+- [x] Mutation score >= 75%
 
 #### F12.2 Item to question mapping
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Tuning-scoped item ids (`note:facgce:s6f5`, `interval:M3`, `key:G:IV`), parse id back to a generator call
+- [x] Tuning-scoped item ids (`note:facgce:s6f5`, `interval:M3`, `key:G:IV`), parse id back to a generator call
 
 **Tests**
-- [ ] prop: id round-trips; every item kind yields a valid question
+- [x] prop: id round-trips; every item kind yields a valid question
 
 **Done when**
-- [ ] Lesson player creates items with these ids
+- [x] Lesson player creates items with these ids
 
 #### F12.3 Review UI and refill
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Review card with due count at top of Practice, badge on the tab, session = due items then weakest up to 15
-- [ ] Lesson refill round draws from SRS
+- [x] Review card with due count at top of Practice, badge on the tab, session = due items then weakest up to 15
+- [x] Lesson refill round draws from SRS
 
 **Tests**
-- [ ] e2e: seed due items, review them, count drops after reload
+- [x] e2e: seed due items, review them, count drops after reload
 
 **Done when**
-- [ ] Due badge correct after reload
+- [x] Due badge correct after reload
 
 ---
 

@@ -1,14 +1,66 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { contentRegistry } from '../../content';
-import { levelTuning, type Difficulty, type PracticeLength } from '../../engine';
-import { useProgressStore, useSettingsStore } from '../../storage';
+import {
+  dueCount,
+  levelTuning,
+  reviewItems,
+  type Difficulty,
+  type PracticeLength,
+} from '../../engine';
+import { currentStorage, useProgressStore, useSettingsStore } from '../../storage';
+import type { TuningId } from '../../theory';
 import { Button, LockIcon, Sheet } from '../../ui';
 import { FOCUS_RING } from '../../ui/Button';
 import { drillLocks, type DrillLock } from './locks';
 import { TuningBadge, tuningShortName } from './TuningBadge';
+import { useSrsItems } from './useSrsItems';
 
 const LEVELS = 5;
+
+/**
+ * The review card at the top of the tab (docs/PLAN.md F12.3): how many SRS items are due, and a
+ * button to review them. With nothing due it still reviews the weakest items; before any lesson
+ * has made an item it says where they come from.
+ */
+function ReviewCard({ tuning, seed }: { tuning: TuningId; seed: string | null }) {
+  const navigate = useNavigate();
+  const titleId = useId();
+  const items = useSrsItems();
+  const now = currentStorage().clock();
+  const due = items ? dueCount(items, tuning, now) : 0;
+  const canReview = items !== null && reviewItems(items, tuning, now, 1).length > 0;
+  const start = () => navigate(seed === null ? '/review' : `/review?seed=${seed}`);
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="mt-4 flex flex-col gap-3 rounded-ui border border-border bg-surface p-4"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={titleId} className="font-display text-heading leading-snug">
+          Review
+        </h2>
+        {canReview && (
+          <span
+            className={`text-caption font-semibold ${due > 0 ? 'text-gold-text' : 'text-muted'}`}
+          >
+            {due > 0 ? `${due} due` : 'Nothing due'}
+          </span>
+        )}
+      </div>
+      <p className="text-body text-muted">
+        {!canReview
+          ? 'Facts from your lessons come back here when it is time to go over them.'
+          : due > 0
+            ? 'Notes and facts from your lessons, just as you start to forget them.'
+            : 'Go over the ones you miss most, up to 15.'}
+      </p>
+      <Button block disabled={!canReview} onClick={start}>
+        Start review
+      </Button>
+    </section>
+  );
+}
 
 function DrillCard({ lock, onOpen }: { lock: DrillLock; onOpen: () => void }) {
   const { drill, open } = lock;
@@ -190,6 +242,7 @@ export function PracticeScreen() {
       <p className="text-body text-muted">
         Free drills on what you have learned. Levels open as you finish lessons.
       </p>
+      <ReviewCard tuning={tuning} seed={query.get('seed')} />
       <ul className="mt-4 flex flex-col gap-3 landscape:grid landscape:grid-cols-2">
         {locks.map((lock) => (
           <DrillCard key={lock.drill.id} lock={lock} onOpen={() => setOpenId(lock.drill.id)} />

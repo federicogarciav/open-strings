@@ -15,5 +15,5 @@ export { Sheet } from './Sheet';
 export { StreakFlame } from './StreakFlame';
 export { Switch } from './Switch';
 export { Toast, type ToastTone } from './Toast';
-export { useOrientation, type Orientation } from './useOrientation';
+export { PHONE_LANDSCAPE, useMediaQuery, useOrientation, type Orientation } from './useOrientation';
 export { XpBadge } from './XpBadge';

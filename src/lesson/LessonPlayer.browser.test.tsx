@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 import '../index.css';
-import type { QuizSpec } from '../engine';
+import { parseItemId, type QuizSpec } from '../engine';
 import {
   AttemptLog,
   KEYS,
@@ -116,6 +116,82 @@ async function answer(screen: RenderResult, right: boolean) {
 const hearts = (screen: RenderResult, n: number) =>
   screen.getByRole('img', { name: `${n} of 5 hearts` });
 
+// Section 7: the primary button is pinned at the bottom. On a computer the browser window is wider
+// than tall, and the Check bar used to sit below the fold there, under the header's height.
+describe('the bottom button stays in reach', () => {
+  afterEach(async () => {
+    await page.viewport(390, 844);
+  });
+
+  const onScreen = (screen: RenderResult, name: string) => {
+    const box = screen.getByRole('button', { name }).element().getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= window.innerHeight;
+  };
+  const scrolls = () => document.documentElement.scrollHeight > window.innerHeight;
+
+  const boardLesson: Lesson = {
+    ...LESSON,
+    cards: [],
+    quiz: [
+      {
+        type: 'generated',
+        generator: 'nameNote',
+        params: { strings: [6], frets: [0, 12] },
+        count: 1,
+      },
+    ],
+  };
+
+  it.each([
+    [390, 844],
+    [1280, 720],
+    [2400, 1300],
+  ])('a short question fits at %ix%i: no scrolling, Check at the bottom', async (w, h) => {
+    await page.viewport(w, h);
+    const screen = await open({ ...LESSON, cards: [] });
+    await expect.element(screen.getByRole('button', { name: 'Check' })).toBeVisible();
+    expect(scrolls()).toBe(false);
+    const check = screen.getByRole('button', { name: 'Check' }).element().getBoundingClientRect();
+    expect(check.bottom).toBeGreaterThan(window.innerHeight - 40);
+    expect(check.bottom).toBeLessThanOrEqual(window.innerHeight);
+  });
+
+  it.each([
+    [1280, 720],
+    [1280, 600],
+    [1024, 768],
+  ])('a question with a board keeps Check on screen at %ix%i', async (w, h) => {
+    await page.viewport(w, h);
+    const screen = await open(boardLesson);
+    await expect.element(screen.getByRole('button', { name: 'Check' })).toBeVisible();
+    expect(onScreen(screen, 'Check')).toBe(true);
+  });
+
+  it('keeps Continue on screen with the feedback showing, on a computer', async () => {
+    await page.viewport(1280, 600);
+    const screen = await open(boardLesson);
+    await screen.getByRole('radio').first().click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    await expect.element(screen.getByTestId('feedback')).toBeVisible();
+    expect(onScreen(screen, 'Continue')).toBe(true);
+  });
+
+  it('keeps Next on screen under a long card, on a computer', async () => {
+    await page.viewport(1280, 600);
+    const long = () => (
+      <>
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i}>A long line of lesson text to make the card taller than the window.</p>
+        ))}
+      </>
+    );
+    const screen = await open({ ...LESSON, cards: [{ title: 'Long card', Body: long }] });
+    await expect.element(screen.getByRole('heading', { name: 'Long card' })).toBeVisible();
+    expect(scrolls()).toBe(true);
+    expect(onScreen(screen, 'Start quiz')).toBe(true);
+  });
+});
+
 describe('cards', () => {
   it('Next moves through the cards and the last one starts the quiz', async () => {
     const screen = await open();
@@ -223,7 +299,22 @@ describe('reaching every screen', () => {
   });
 
   it('keeps the hearts and the quit button on screen while the question scrolls', async () => {
-    const screen = await open();
+    // A board and four options on a small phone (iPhone SE): taller than the screen. The two
+    // short questions of LESSON fit on screen, so the page would have nothing to scroll.
+    await page.viewport(375, 667);
+    const tall: Lesson = {
+      ...LESSON,
+      quiz: [
+        {
+          type: 'generated',
+          generator: 'nameNote',
+          params: { strings: [6], frets: [0, 12] },
+          count: 1,
+        },
+      ],
+    };
+    const screen = await open(tall);
+    onTestFinished(() => page.viewport(390, 844));
     await toQuiz(screen);
     window.scrollTo(0, 5000);
     await expect.poll(() => window.scrollY).toBeGreaterThan(0);
@@ -409,6 +500,37 @@ describe('quiz, refill and results', () => {
         correct: 0,
       }),
     ]);
+  });
+
+  it('names each item with a tuning-scoped id that reads back to the same fact (F12.2)', async () => {
+    const facgce: Lesson = {
+      ...LESSON,
+      tuning: 'facgce',
+      cards: [],
+      quiz: [
+        {
+          type: 'generated',
+          generator: 'nameNote',
+          params: { strings: [6], frets: [0, 0] },
+          count: 1,
+        },
+      ],
+    };
+    const screen = await open(facgce);
+    // The open low string is F in FACGCE.
+    await screen.getByRole('radio', { name: 'F', exact: true }).click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    await screen.getByRole('button', { name: 'Continue' }).click();
+    await expect.element(screen.getByRole('heading', { name: 'Lesson complete' })).toBeVisible();
+    const repo = new SrsRepo(new LocalStorageAdapter(storage));
+    await expect
+      .poll(async () => (await repo.load()).map((i) => i.id))
+      .toEqual(['note:facgce:s6f0']);
+    expect(parseItemId('note:facgce:s6f0')).toEqual({
+      kind: 'note',
+      tuning: 'facgce',
+      pos: { string: 6, fret: 0 },
+    });
   });
 
   it('leaves an SRS item that already exists alone', async () => {

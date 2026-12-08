@@ -9,11 +9,14 @@ import type { PracticeOutcome } from './usePracticeRecorder';
  * XP counts toward the daily goal and streak, so reaching them is celebrated as in a lesson (F10.2).
  */
 export function PracticeResults({
+  title = 'Practice done',
   summary,
   outcome,
   seed,
   onContinue,
 }: {
+  /** The heading: a review (F12.3) ends with the same screen under its own name. */
+  title?: string;
   summary: PracticeSummary;
   outcome: PracticeOutcome;
   /** Places the confetti. */
@@ -31,7 +34,7 @@ export function PracticeResults({
         <Confetti size={milestone !== null ? 'big' : 'small'} seed={seed} />
       )}
       <h2 id={titleId} className="text-title leading-tight">
-        Practice done
+        {title}
       </h2>
       {(milestone !== null || goalReached) && (
         <ul className="flex flex-col gap-1">

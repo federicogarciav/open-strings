@@ -2,9 +2,12 @@
 // costs a heart and goes to the back of the queue; at 0 hearts the quiz pauses for a refill round
 // (+1 heart per right answer, back to the lesson at 3); the lesson ends once every question has
 // been answered right once. Pure: the player feeds it events and draws what it returns.
+import type { SrsItem } from '../storage';
 import type { Tuning } from '../theory';
 import { generateQuestion, type Difficulty, type GeneratorId, type Question } from './generators';
 import { createRng, type Rng } from './rng';
+import { itemQuestion } from './srs/items';
+import { refillItems } from './srs/select';
 
 export const MAX_HEARTS = 5;
 /** Section 5: the refill round ends, and the lesson resumes, at this many hearts. */
@@ -66,19 +69,31 @@ export function buildQuestions(
 }
 
 /**
- * Easy questions for the refill round: one per spec at difficulty 1, going round the lesson until
- * there are `size`. F12.3 replaces this with questions from mastered SRS items.
+ * Easy questions for the refill round (F12.3): the player's strongest SRS items first, at
+ * difficulty 1, then one per spec of the lesson, going round it until there are `size`.
  */
 export function buildRefillPool(
   quiz: readonly QuizSpec[],
   tuning: Tuning,
   rng: Rng,
   size: number = REFILL_POOL_SIZE,
+  srsItems: readonly SrsItem[] = [],
 ): Question[] {
   if (quiz.length === 0) throw new Error('A lesson needs a quiz to build a refill round from');
-  return Array.from({ length: size }, (_, i) =>
-    questionFrom(quiz[i % quiz.length]!, tuning, rng, 1),
-  );
+  const known = refillItems(srsItems, tuning.id, size).flatMap((item) => {
+    try {
+      const q = itemQuestion(item.id, tuning, rng, 1);
+      return q ? [q] : [];
+    } catch {
+      return []; // an item with no question in this tuning: the lesson fills its place
+    }
+  });
+  return [
+    ...known,
+    ...Array.from({ length: size - known.length }, (_, i) =>
+      questionFrom(quiz[i % quiz.length]!, tuning, rng, 1),
+    ),
+  ];
 }
 
 export type Phase = 'cards' | 'quiz' | 'outOfHearts' | 'refill' | 'results';
@@ -162,11 +177,19 @@ export function createLessonSession(opts: {
   hearts: number;
   cardCount: number;
   startedAt: number;
+  /** The player's SRS items: the refill round asks the strongest of them first. */
+  srsItems?: readonly SrsItem[];
 }): SessionState {
   return startSession({
     cardCount: opts.cardCount,
     questions: buildQuestions(opts.quiz, opts.tuning, createRng(opts.seed)),
-    refillPool: buildRefillPool(opts.quiz, opts.tuning, createRng(opts.seed + 1)),
+    refillPool: buildRefillPool(
+      opts.quiz,
+      opts.tuning,
+      createRng(opts.seed + 1),
+      REFILL_POOL_SIZE,
+      opts.srsItems,
+    ),
     hearts: opts.hearts,
     startedAt: opts.startedAt,
   });

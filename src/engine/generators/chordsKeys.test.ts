@@ -20,7 +20,7 @@ import {
   type PitchClass,
 } from '../../theory';
 import { createRng } from '../rng';
-import { GENERATORS, generateQuestion } from './registry';
+import { GENERATORS, generateQuestion, resolveParams } from './registry';
 import type { ChoiceQuestion, Question, SpellChordQuestion, TapQuestion } from './types';
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
@@ -428,6 +428,114 @@ describe('chord and key generators refuse what theory cannot spell', () => {
       );
       expect(q.payload.notes).toHaveLength(3);
       expect(q.payload.options).toHaveLength(4);
+    }
+  });
+});
+
+describe('keyQuestion numerals (F12.2: a key item asks about its own chord)', () => {
+  const chordKinds = { kinds: ['chordOf', 'numeralOf'] } as const;
+
+  it.each([
+    ['major', 'G', 'IV', {}],
+    ['minor', 'E', 'iv', {}],
+    ['major', 'D', 'V7', { sevenths: true }],
+    ['minor', 'A', 'VII7', { sevenths: true }],
+    ['major', 'C', 'bVI', { borrowed: true }],
+  ] as const)('asks only about %s %s %s when numerals name it', (mode, tonic, numeral, extra) => {
+    for (const seed of SEEDS) {
+      const q = keyQ(
+        generateQuestion(
+          'keyQuestion',
+          { ...chordKinds, modes: [mode], tonics: [tonic], numerals: [numeral], ...extra },
+          TUNINGS.standard,
+          createRng(seed),
+          3,
+        ),
+      );
+      expect(q.srsItemId).toBe(`key:${tonic}${mode === 'minor' ? 'm' : ''}:${numeral}`);
+      const chord = chordForNumeral({ tonic, mode }, numeral);
+      expect(right(q)).toBe(q.prompt.includes('which numeral') ? numeral : chord.symbol);
+    }
+  });
+
+  it('still offers the other chords of the key as wrong answers', () => {
+    const q = keyQ(
+      generateQuestion(
+        'keyQuestion',
+        { kinds: ['chordOf'], modes: ['major'], tonics: ['G'], numerals: ['IV'] },
+        TUNINGS.standard,
+        createRng(1),
+        3,
+      ),
+    );
+    expect(q.payload.options).toHaveLength(4);
+    expect(new Set(q.payload.options).size).toBe(4);
+  });
+
+  it('draws the same questions as before when numerals is left out', () => {
+    for (const seed of SEEDS) {
+      const params = { kinds: ['chordOf', 'numeralOf'], sevenths: true, borrowed: true };
+      const without = generateQuestion('keyQuestion', params, TUNINGS.standard, createRng(seed), 5);
+      const all = generateQuestion(
+        'keyQuestion',
+        { ...params, numerals: undefined },
+        TUNINGS.standard,
+        createRng(seed),
+        5,
+      );
+      expect(all).toEqual(without);
+    }
+    // Recorded from the generator before F12 added numerals: same seeds, same questions.
+    const BEFORE = [
+      ['In C major, which numeral is Bm7b5?', 'viiø7', 'Imaj7 viiø7 V7 IVmaj7'],
+      ['In Bb major, which numeral is F?', 'V', 'I bVI vii° V'],
+      ['In C major, which numeral is C?', 'I', 'vii° bVII vi I'],
+      ['In Bb major, which numeral is Bb?', 'I', 'I bVI bVII vii°'],
+      ['In F minor, which numeral is Cm?', 'v', 'ii° VII iv v'],
+      ['In C major, which numeral is Dm7?', 'ii7', 'viiø7 IVmaj7 iii7 ii7'],
+      ['What is the V7 chord in G major?', 'D7', 'Em7 Gmaj7 D7 F#m7b5'],
+      ['What is the v chord in D minor?', 'Am', 'Edim Dm Bb Am'],
+      ['What is the VI chord in B minor?', 'G', 'G A D Bm'],
+      ['In F# minor, which numeral is Dmaj7?', 'VImaj7', 'iiø7 VImaj7 v7 iv7'],
+    ];
+    const params = { kinds: ['chordOf', 'numeralOf'], sevenths: true, borrowed: true };
+    const now = BEFORE.map((_, i) => {
+      const q = keyQ(
+        generateQuestion('keyQuestion', params, TUNINGS.standard, createRng(i + 1), 5),
+      );
+      return [q.prompt, right(q), q.payload.options.join(' ')];
+    });
+    expect(now).toEqual(BEFORE);
+  });
+
+  it('refuses numerals no chord family of the key has', () => {
+    expect(() =>
+      generateQuestion(
+        'keyQuestion',
+        { ...chordKinds, modes: ['major'], tonics: ['G'], numerals: ['V7'], sevenths: false },
+        TUNINGS.standard,
+        createRng(1),
+        3,
+      ),
+    ).toThrow(/No chord in G major has the numerals V7/);
+  });
+
+  it('takes a list of numerals, never an empty one', () => {
+    expect(resolveParams('keyQuestion', { numerals: ['IV', 'V'] }, 3)).toMatchObject({
+      numerals: ['IV', 'V'],
+    });
+    expect(() => resolveParams('keyQuestion', { numerals: [] }, 3)).toThrow();
+  });
+});
+
+describe('placeShape item ids (F12.2)', () => {
+  it.each(tunings)('names the shape, its root and the tuning (%s)', (id, tuning) => {
+    for (const seed of SEEDS) {
+      for (const shape of ['power', 'octave'] as const) {
+        const q = place(generateQuestion('placeShape', { shape }, tuning, createRng(seed), 3));
+        const root = q.payload.reveal[0]!.name;
+        expect(q.srsItemId).toBe(`shape:${id}:${shape}:${root}`);
+      }
     }
   });
 });

@@ -118,6 +118,7 @@ export function PracticeRun({ title, level, tuning, length, seed, onExit }: Prac
           </header>
           <div className="flex flex-1 flex-col">
             <QuestionView
+              fill
               question={run.question}
               onAnswered={({ correct }) => answered(correct)}
               onContinue={() => dispatch({ type: 'continue', at: recorder.clock().getTime() })}

@@ -11,7 +11,7 @@ import {
 } from '../engine';
 import { LessonTuning } from '../content/diagrams/diagram';
 import { QuestionView } from '../quiz';
-import { useSettingsStore } from '../storage';
+import { useSettingsStore, type SrsItem } from '../storage';
 import { TUNINGS } from '../theory';
 import { Button, CloseIcon, HeartBar, IconButton, ProgressBar, Sheet } from '../ui';
 import { CardsView } from './CardsView';
@@ -27,6 +27,8 @@ type LessonPlayerProps = {
   onExit: () => void;
   /** Every lesson of this lesson's unit, to tell when finishing it completes the unit. */
   unitLessonIds?: readonly string[];
+  /** The player's SRS items: the refill round asks the strongest first (F12.3). */
+  srsItems?: readonly SrsItem[];
 };
 
 /**
@@ -34,7 +36,7 @@ type LessonPlayerProps = {
  * the results. The whole session lives in this one component's state, above anything that changes
  * with the orientation, so rotating the phone keeps the player where they were.
  */
-export function LessonPlayer({ lesson, seed, onExit, unitLessonIds }: LessonPlayerProps) {
+export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: LessonPlayerProps) {
   const recorder = useLessonRecorder(lesson, unitLessonIds);
   const settingsTuning = useSettingsStore((s) => s.settings.tuning);
   // A lesson that sets its own tuning (a drop D lesson, say) is asked in it, cards and quiz alike.
@@ -47,6 +49,7 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds }: LessonPlay
       hearts: recorder.hearts,
       cardCount: lesson.cards.length,
       startedAt: recorder.clock().getTime(),
+      srsItems,
     }),
   );
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
@@ -161,6 +164,7 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds }: LessonPlay
             </p>
           )}
           <QuestionView
+            fill
             key={shown.key}
             question={shown.question}
             onAnswered={({ correct }) => answered(correct)}
