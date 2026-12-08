@@ -219,3 +219,45 @@ test.prop([tuning, params, onlyFrets, seed, difficulty])(
     for (const p of found.answer) expect(chroma(noteAt(t, p).pc)).toBe(pc);
   },
 );
+
+const wantedNote = fc.constantFrom<PitchClass>(
+  ...(['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const),
+);
+
+test.prop([
+  tuning,
+  params,
+  wantedNote,
+  fc.option(onlyFrets, { nil: undefined }),
+  fc.boolean(),
+  seed,
+  difficulty,
+])(
+  'with a note, findNote wants every spot of it on the strings it asks about, or refuses',
+  (t, ps, wanted, only, accidentalsOnly, s, d) => {
+    const allowed = cells(ps).filter(
+      (p) =>
+        chroma(noteAt(t, p).pc) === chroma(wanted) &&
+        (only?.includes(p.fret) ?? true) &&
+        (!ps.naturalsOnly || naturalAt(t, p)) &&
+        (!accidentalsOnly || !naturalAt(t, p)),
+    );
+    const pinned = { ...ps, note: wanted, accidentalsOnly, ...(only && { onlyFrets: only }) };
+    if (allowed.length === 0) {
+      expect(() => generateQuestion('findNote', pinned, t, createRng(s), d)).toThrow(/no note/i);
+      return;
+    }
+    const q = generateQuestion('findNote', pinned, t, createRng(s), d);
+    if (q.type !== 'findNote') throw new Error(q.type);
+    const asked = q.payload.board.strings;
+    if (ps.oneString) {
+      expect(asked).toHaveLength(1);
+      expect(allowed.map((p) => p.string)).toContain(asked[0]);
+    } else {
+      expect(asked).toEqual([...ps.strings].sort((a, b) => a - b));
+    }
+    const everywhere = positionsOf(wanted, t, ps.frets).filter((p) => asked.includes(p.string));
+    expect(q.answer).toEqual(everywhere);
+    expect(q.payload.reveal.map((m) => m.name)).toEqual(everywhere.map(() => wanted));
+  },
+);

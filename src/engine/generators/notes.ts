@@ -26,6 +26,7 @@ import {
   isNatural,
   isNaturalChroma,
   noteNames,
+  pitchClassSchema,
   posKey,
   sortStrings,
   spelledAt,
@@ -100,19 +101,31 @@ const board = (t: Tuning, strings: number[], frets: FretRange, labels: Board['la
   labels,
 });
 
-export const findNote: Generator<NoteParams> = {
+/** findNote can also be told which note to ask for (unit 3: every C on the neck). */
+const findParams = noteParams.extend({ note: pitchClassSchema.optional() });
+type FindParams = z.infer<typeof findParams>;
+
+/** The cells that hold the note asked for; all of them when none is named. */
+const holding = (t: Tuning, cells: FretPos[], note: PitchClass | undefined): FretPos[] =>
+  note === undefined ? cells : cells.filter((pos) => chroma(noteAt(t, pos).pc) === chroma(note));
+
+export const findNote: Generator<FindParams> = {
   id: 'findNote',
   produces: 'findNote',
-  schema: noteParams,
+  schema: findParams,
   defaults: noteLadder,
   generate(p, t, rng, difficulty) {
-    const strings = questionStrings(t, p, rng);
-    const cells = askable(t, strings, p);
+    // One string per question must be one that has the named note.
+    const among = p.oneString
+      ? p.strings.filter((s) => holding(t, askable(t, [s], p), p.note).length > 0)
+      : p.strings;
+    const strings = questionStrings(t, { ...p, strings: among }, rng);
+    const cells = holding(t, askable(t, strings, p), p.note);
     if (cells.length === 0) throw new Error(NO_NOTE);
     const chromas = [...new Set(cells.map((pos) => chroma(noteAt(t, pos).pc)))].sort(
       (a, b) => a - b,
     );
-    const pc = spellChroma(pick(rng, chromas), { accidentals: p.accidentals });
+    const pc = p.note ?? spellChroma(pick(rng, chromas), { accidentals: p.accidentals });
     const answer = positionsOf(pc, t, p.frets).filter((pos) => strings.includes(pos.string));
     const [lowest] = [...answer].sort((a, b) => midiAt(t, a) - midiAt(t, b));
     return compact({

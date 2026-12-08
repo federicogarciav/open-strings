@@ -1,0 +1,53 @@
+---
+id: u3-l6-checkpoint
+unit: u3
+order: 6
+title: Checkpoint
+goals:
+  - Show you can find notes on all six strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findOctave
+    params: { strings: [6, 4], frets: [0, 7], naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: findOctave
+    params: { strings: [5, 3], frets: [0, 7], naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: findOctave
+    params: { strings: [4, 2], frets: [0, 10], naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: findOctave
+    params: { strings: [3, 1], frets: [0, 10], naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: nameNote
+    params: { strings: [4, 3], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params: { strings: [2, 1], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: findNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which of these octave shapes needs three frets instead of two?
+      options: [D string to B string, Low E string to D string, A string to G string]
+      answer: 0
+---
+
+<Card title="Unit 3 checkpoint">
+<Fretboard notes={['C']} root="C" fretRange={[0, 5]} label="C on three strings up to fret 5" />
+
+Twelve questions on the whole unit: octave shapes, the B-string shift and notes on every string. No new ideas, so take your time.
+
+</Card>

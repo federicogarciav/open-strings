@@ -1,0 +1,72 @@
+---
+id: u3-l2-b-string-shift
+unit: u3
+order: 2
+title: The B-string shift
+goals:
+  - Add one fret when an octave shape lands on the B or high e string
+  - Find octaves from the D and G strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findOctave
+    params: { strings: [4, 2], frets: [0, 10], naturalsOnly: true }
+    count: 3
+  - type: generated
+    generator: findOctave
+    params: { strings: [3, 1], frets: [0, 10], naturalsOnly: true }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: When an octave shape lands on the B or high e string, what changes?
+      options: [It needs one more fret, It needs one fret less, Nothing changes]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Why does the octave shape change around the B string?
+      options:
+        [
+          B is tuned four frets above G rather than five,
+          The frets get smaller up the neck,
+          B is the thinnest string,
+        ]
+      answer: 0
+---
+
+<Card title="One string is different">
+<Fretboard notes={['B']} root="B" strings={[3, 2]} fretRange={[0, 5]} label="B at fret 4 of the G string and on the open B string" />
+
+Strings are tuned five frets apart, except one pair. The open B matches the G string at fret 4.
+
+</Card>
+
+<Card title="From the D string">
+<Fretboard notes={['G']} root="G" strings={[4, 2]} fretRange={[4, 8]} label="G on the D string and its octave on the B string" />
+
+When it lands on the B string, the shape stretches to two strings up and three frets higher. Going back down, drop three frets.
+
+<PlayButton notes={['G3', 'G4']} label="Play G, then the G above it" />
+
+</Card>
+
+<Card title="From the G string">
+<Fretboard notes={['C']} root="C" strings={[3, 1]} fretRange={[4, 8]} label="C on the G string and its octave on the high e string" />
+
+Starting on G, the shape crosses the B string too, so go two strings up and three frets higher.
+
+<PlayButton notes={['C4', 'C5']} label="Play C, then the C above it" />
+
+</Card>
+
+<Card title="Chain the shapes">
+<Fretboard notes={['A']} root="A" strings={[6, 4, 2]} fretRange={[5, 10]} label="A on the low E, D and B strings" />
+
+Low E to D takes two frets. D to B takes three. That gives you A in three octaves.
+
+<PlayButton notes={['A2', 'A3', 'A4']} label="Play the three As, low to high" />
+
+</Card>

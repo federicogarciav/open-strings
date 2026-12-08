@@ -1,0 +1,65 @@
+---
+id: u3-l4-b-high-e
+unit: u3
+order: 4
+title: B and high e
+goals:
+  - Read the high e string like the low E
+  - Find notes on the B string from the D string
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findNote
+    params: { strings: [2], frets: [0, 12], naturalsOnly: true }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [1], frets: [0, 12], naturalsOnly: true }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which string has the same note names as the high e, fret for fret?
+      options: [The low E, The B, The A]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: To name a B string note, where do you look on the D string?
+      options: [Three frets lower, Two frets lower, At the same fret]
+      answer: 0
+---
+
+<Card title="High e is low E">
+<Fretboard notes={['G', 'A']} strings={[6, 1]} fretRange={[2, 6]} label="G and A on the low E and high e strings" />
+
+Both E strings share every note name, fret for fret. Learn the low one and the high one is free.
+
+<PlayButton notes={['G2', 'G4']} label="Play low G, then high G" />
+
+</Card>
+
+<Card title="B comes from D">
+<Fretboard notes={['F']} root="F" strings={[4, 2]} fretRange={[2, 6]} label="F on the D string and its octave on the B string" />
+
+For the B string, start on D. Two strings up and three frets higher gives the same note.
+
+<PlayButton notes={['F3', 'F4']} label="Play F, then the F above it" />
+
+</Card>
+
+<Card title="Work it backwards">
+<Fretboard notes={['A']} root="A" strings={[4, 2]} fretRange={[6, 10]} label="A on the D and B strings" />
+
+Stuck at fret 10 on the B string? Fret 7 on the D string is A too, one octave down.
+
+</Card>
+
+<Card title="Near the nut">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[2]} fretRange={[0, 5]} label="Natural notes on the B string up to fret 5" />
+
+Open B, then C right next to it at fret 1. D sits at 3 and E at 5.
+
+</Card>

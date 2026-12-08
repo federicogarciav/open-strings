@@ -1,0 +1,59 @@
+---
+id: u3-l3-d-g-strings
+unit: u3
+order: 3
+title: D and G strings
+goals:
+  - Find notes on the D and G strings using octaves
+  - Name the natural notes on both strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findNote
+    params: { strings: [4], frets: [0, 12], naturalsOnly: true }
+    count: 2
+  - type: generated
+    generator: findNote
+    params: { strings: [3], frets: [0, 12], naturalsOnly: true }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [4, 3], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: A note at fret 7 of the G string has the same name as which note?
+      options: [Fret 5 of the A string, Fret 7 of the A string, Fret 5 of the low E string]
+      answer: 0
+---
+
+<Card title="D comes from low E">
+<Fretboard notes={['G', 'A']} strings={[6, 4]} fretRange={[3, 7]} label="G and A on the low E and D strings" />
+
+You know the low E string. Two strings up and two frets higher, every note appears again on D.
+
+</Card>
+
+<Card title="G comes from A">
+<Fretboard notes={['C', 'D']} strings={[5, 3]} fretRange={[3, 7]} label="C and D on the A and G strings" />
+
+The G string copies the A string the same way, two strings up and two frets higher.
+
+</Card>
+
+<Card title="Work it backwards">
+<Fretboard notes={['C']} root="C" strings={[6, 4]} fretRange={[8, 12]} label="C on the low E and D strings" />
+
+Lost at fret 10 on the D string? Look two frets lower on the low E, and there is your C.
+
+</Card>
+
+<Card title="Near the nut">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[4, 3]} fretRange={[0, 5]} label="Natural notes on the D and G strings up to fret 5" />
+
+Here are the naturals on D and G up to fret 5. Say each name as you play it.
+
+</Card>

@@ -1,0 +1,66 @@
+---
+id: u3-l1-octave-shapes
+unit: u3
+order: 1
+title: Octave shapes
+goals:
+  - Find a note's octave two strings up and two frets higher
+  - Use the shape from the low E and A strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findOctave
+    params: { strings: [6, 4], frets: [0, 7], naturalsOnly: true }
+    count: 3
+  - type: generated
+    generator: findOctave
+    params: { strings: [5, 3], frets: [0, 7], naturalsOnly: true }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Where is the octave of a note on the low E string?
+      options:
+        [
+          Two strings up and two frets higher,
+          One string up at the same fret,
+          Two strings up at the same fret,
+        ]
+      answer: 0
+---
+
+<Card title="Same note, higher">
+<Fretboard notes={['G']} root="G" strings={[6, 4]} fretRange={[2, 6]} label="G on the low E string and its octave on the D string" />
+
+Start on the low E, then go two strings up and two frets higher. You get the same note one octave up.
+
+<PlayButton notes={['G2', 'G3']} label="Play low G, then the G above it" />
+
+</Card>
+
+<Card title="From the A string">
+<Fretboard notes={['C']} root="C" strings={[5, 3]} fretRange={[2, 6]} label="C on the A string and its octave on the G string" />
+
+The same shape works from the A string. Here is C on strings 5 and 3. Strings are numbered from the thinnest: high e is 1, low E is 6.
+
+<PlayButton notes={['C3', 'C4']} label="Play C, then the C above it" />
+
+</Card>
+
+<Card title="Slide it anywhere">
+<Fretboard notes={['B']} root="B" strings={[6, 4]} fretRange={[6, 10]} label="B on the low E string and its octave on the D string" />
+
+Move the shape and the note changes, but the two dots stay one octave apart. Here the note is B. It works backwards too: two strings down, two frets lower.
+
+</Card>
+
+<Card title="The octave riff">
+<Fretboard notes={['A']} root="A" strings={[6, 4]} fretRange={[4, 8]} label="An A octave shape" />
+
+Punk and emo riffs lean on this shape. Fret both notes, mute the string between, and slide.
+
+<PlayButton notes={['A2', 'A3']} mode="chord" label="Play both As together" />
+
+</Card>

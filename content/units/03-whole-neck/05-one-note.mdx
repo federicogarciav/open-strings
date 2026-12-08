@@ -1,0 +1,58 @@
+---
+id: u3-l5-one-note
+unit: u3
+order: 5
+title: One note everywhere
+goals:
+  - Find every C up to fret 12
+  - Find any natural note on all six strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [1, 2, 3, 4, 5, 6], frets: [0, 12], note: C, naturalsOnly: true, oneString: false }
+    count: 1
+  - type: generated
+    generator: findNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many places can you play a C between the nut and fret 12?
+      options: ['6', '5', '3']
+      answer: 0
+---
+
+<Card title="C near the nut">
+<Fretboard notes={['C']} root="C" fretRange={[0, 5]} label="Every C up to fret 5" />
+
+Three Cs live in the first five frets, on the B, A and G strings.
+
+</Card>
+
+<Card title="C higher up">
+<Fretboard notes={['C']} root="C" fretRange={[8, 12]} label="Every C from fret 8 to fret 12" />
+
+Three more sit higher: fret 8 on both E strings, fret 10 on D. That makes one C on every string.
+
+</Card>
+
+<Card title="Same pitch, two places">
+<Fretboard notes={['C']} root="C" strings={[3, 2]} fretRange={[0, 5]} label="The same C on the G and B strings" />
+
+These two Cs sound at exactly the same pitch. Pick whichever is closer to your hand.
+
+</Card>
+
+<Card title="Climb by shapes">
+<Fretboard notes={['C']} root="C" strings={[5, 3, 1]} fretRange={[3, 8]} label="C on the A, G and high e strings" />
+
+Chain octave shapes from the A string: two frets higher on G, then three more on high e.
+
+<PlayButton notes={['C3', 'C4', 'C5']} label="Play the three Cs, low to high" />
+
+</Card>

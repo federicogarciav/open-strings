@@ -1507,6 +1507,21 @@ Status: shipped · Read: sections 7, 8, 9 (Unit 2)
 **Done when**
 - [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
 
+#### C3 Unit 3: Map the whole neck
+Status: shipped · Read: sections 7, 8, 9 (Unit 3)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
 ---
 
 ## 14. Future
