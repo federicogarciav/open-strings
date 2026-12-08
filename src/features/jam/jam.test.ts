@@ -23,6 +23,8 @@ describe('JAM_ROOTS', () => {
 describe('scaleMarkers, whole neck', () => {
   // The generated table: every scale x root x tuning, every cell of frets 0 to 24.
   it('marks exactly the scale notes, with the degree and spelling src/theory gives', () => {
+    // Mismatches are collected and asserted once: 60,000 expect calls ran past 5 s on CI.
+    const wrong: string[] = [];
     for (const scale of SCALE_IDS) {
       for (const root of JAM_ROOTS) {
         for (const tuningId of TUNING_IDS) {
@@ -35,21 +37,21 @@ describe('scaleMarkers, whole neck', () => {
             for (let fret = JAM_RANGE[0]; fret <= JAM_RANGE[1]; fret++) {
               const d = degreeOf(noteAt(t, { string, fret }), root, scale);
               const m = markers.get(key({ string, fret }));
-              if (!d) {
-                expect(m, `${root} ${scale} ${tuningId} s${string}f${fret}`).toBeUndefined();
-                continue;
+              if (d) expected++;
+              const want = d ? `${d.label} ${d.pc}` : 'none';
+              const got = m ? `${m.degree} ${m.name}` : 'none';
+              if (got !== want) {
+                wrong.push(`${root} ${scale} ${tuningId} s${string}f${fret}: ${got}, want ${want}`);
               }
-              expected++;
-              expect(m, `${root} ${scale} ${tuningId} s${string}f${fret}`).toMatchObject({
-                degree: d.label,
-                name: d.pc,
-              });
             }
           }
-          expect(markers.size).toBe(expected);
+          if (markers.size !== expected) {
+            wrong.push(`${root} ${scale} ${tuningId}: ${markers.size} markers, want ${expected}`);
+          }
         }
       }
     }
+    expect(wrong).toEqual([]);
   });
 
   it('E minor pentatonic in standard: low E roots at 0, 12 and 24, as squares', () => {
