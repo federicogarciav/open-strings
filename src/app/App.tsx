@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AudioProvider } from '../audio';
 import {
-  JamScreen,
   LearnScreen,
   PracticeRoute,
   PracticeScreen,
@@ -19,6 +18,14 @@ import { DevFretboard } from './DevFretboard';
 import { DevQuiz } from './DevQuiz';
 import { DevUi } from './DevUi';
 import { HydrationGate } from './HydrationGate';
+import { JamFailed } from './JamFailed';
+
+// Its own chunk, fetched when the Jam tab first opens (docs/PLAN.md F15.3).
+const JamScreen = lazy(() =>
+  import('../features/jam/JamScreen')
+    .then((m) => ({ default: m.JamScreen }))
+    .catch(() => ({ default: JamFailed })),
+);
 
 /** Hands the saved settings to the parts of the app that read them through context. */
 function SettingsProviders({ children }: { children: ReactNode }) {
@@ -43,7 +50,14 @@ export function App() {
             <Route element={<AppShell />}>
               <Route path="/learn" element={<LearnScreen />} />
               <Route path="/practice" element={<PracticeScreen />} />
-              <Route path="/jam" element={<JamScreen />} />
+              <Route
+                path="/jam"
+                element={
+                  <Suspense>
+                    <JamScreen />
+                  </Suspense>
+                }
+              />
               <Route path="/profile" element={<ProfileScreen />} />
             </Route>
             <Route path="/lesson/:lessonId" element={<LessonRoute />} />

@@ -7,7 +7,7 @@ import {
   hydrateStores,
   importBackup,
 } from '../../storage';
-import { Button, Sheet, Toast, type ToastTone } from '../../ui';
+import { Button, Docked, Sheet, Toast, type ToastTone } from '../../ui';
 
 type Notice = { message: string; tone: ToastTone };
 
@@ -81,11 +81,13 @@ export function BackupPanel() {
         Reset everything
       </Button>
       {notice && (
-        // Fixed just above the tab bar (56 px row + 6 px binding), so it shows wherever the page
-        // is scrolled.
-        <div className="fixed inset-x-4 bottom-[calc(4.5rem_+_env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl">
-          <Toast message={notice.message} tone={notice.tone} onDismiss={() => setNotice(null)} />
-        </div>
+        // In the shell's dock: it shows wherever the page is scrolled, and stacks under the update
+        // toast instead of hiding behind it.
+        <Docked>
+          <div className="mx-auto max-w-xl px-3 pb-2">
+            <Toast message={notice.message} tone={notice.tone} onDismiss={() => setNotice(null)} />
+          </div>
+        </Docked>
       )}
       <Sheet open={confirming} title="Reset everything?" onClose={() => setConfirming(false)}>
         <p className="text-body">

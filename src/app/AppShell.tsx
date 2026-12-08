@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { DockContext, PHONE_LANDSCAPE, useMediaQuery } from '../ui';
+import { usePwaStore } from '../pwa';
+import { DockContext, PHONE_LANDSCAPE, Toast, useMediaQuery } from '../ui';
 import { TabBar } from './TabBar';
 
 export function AppShell() {
@@ -9,6 +10,9 @@ export function AppShell() {
   // Jam on a phone in landscape gives the whole screen to the neck (docs/PLAN.md F2.3). A desktop
   // window is wider than tall too, but keeps the bar: it has the room, and no way to rotate back.
   const showTabs = !(phoneLandscape && pathname.startsWith('/jam'));
+  // Only tab screens offer the new version, so a reload never cuts a lesson or a drill short. The
+  // full-screen neck skips it too: the toast would sit on Jam's chord strip.
+  const reload = usePwaStore((s) => s.reload);
   const [dock, setDock] = useState<HTMLElement | null>(null);
   const footer = useRef<HTMLDivElement>(null);
 
@@ -39,6 +43,15 @@ export function AppShell() {
         </div>
         {/* A screen's pinned button (the dock) and the tab bar stick to the bottom together. */}
         <div ref={footer} className="sticky bottom-0 z-10">
+          {reload && showTabs && (
+            <div className="px-3 pb-2">
+              <Toast
+                message="New version available"
+                action={{ label: 'Reload', onClick: reload }}
+                onDismiss={() => usePwaStore.setState({ reload: null })}
+              />
+            </div>
+          )}
           <div ref={setDock} />
           {showTabs && <TabBar />}
         </div>

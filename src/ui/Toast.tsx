@@ -11,6 +11,8 @@ type ToastProps = {
   onDismiss?: () => void;
   /** Milliseconds before onDismiss is called on its own. */
   duration?: number;
+  /** A button the message offers, such as Reload. */
+  action?: { label: string; onClick: () => void };
 };
 
 const BORDER: Record<ToastTone, string> = {
@@ -19,7 +21,7 @@ const BORDER: Record<ToastTone, string> = {
   error: 'border-error',
 };
 
-export function Toast({ message, tone = 'info', onDismiss, duration }: ToastProps) {
+export function Toast({ message, tone = 'info', onDismiss, duration, action }: ToastProps) {
   const motion = useMotionAttr();
 
   // The latest callback, read when the timer fires: a parent re-rendering with a fresh arrow
@@ -47,6 +49,15 @@ export function Toast({ message, tone = 'info', onDismiss, duration }: ToastProp
       }`}
     >
       <span className="flex-1">{message}</span>
+      {action && (
+        <button
+          type="button"
+          className="min-h-11 min-w-11 px-2 font-semibold underline"
+          onClick={action.onClick}
+        >
+          {action.label}
+        </button>
+      )}
       {onDismiss && (
         <IconButton label="Dismiss" onClick={onDismiss}>
           <CloseIcon size={20} />

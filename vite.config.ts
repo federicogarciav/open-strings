@@ -1,9 +1,17 @@
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { contentChunk, contentPlugins } from './scripts/vite-content';
 import { drillsCheckPlugin } from './scripts/vite-drills';
+import { parseTokens } from './src/ui/tokens';
+
+// GitHub Pages serves the app from https://<user>.github.io/open-strings/
+const BASE = '/open-strings/';
+// The browser bar and the splash screen take the page background from the tokens.
+const { bg } = parseTokens(readFileSync('src/ui/tokens.css', 'utf8'));
 
 const PERF_TESTS = 'src/**/*.perf.browser.test.{ts,tsx}';
 
@@ -20,15 +28,54 @@ const browser = () => ({
 });
 
 export default defineConfig({
-  // GitHub Pages serves the app from https://<user>.github.io/open-strings/
-  base: '/open-strings/',
+  base: BASE,
   plugins: [
     ...contentPlugins(),
     drillsCheckPlugin(),
     react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),
     tailwindcss(),
+    {
+      name: 'theme-color',
+      transformIndexHtml: () => [
+        { tag: 'meta', attrs: { name: 'theme-color', content: bg! }, injectTo: 'head' },
+      ],
+    },
+    // docs/PLAN.md F15.1: installable, and everything cached for offline use. main.tsx registers
+    // the worker; a new version waits until the player taps Reload.
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false,
+      // The icons are already in globPatterns.
+      includeManifestIcons: false,
+      manifest: {
+        name: 'Open Strings',
+        short_name: 'Open Strings',
+        description: 'Learn guitar theory and the fretboard.',
+        display: 'standalone',
+        orientation: 'any',
+        start_url: BASE,
+        scope: BASE,
+        theme_color: bg,
+        background_color: bg,
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // The app, the lesson chunks, the fonts, the licenses and every sound.
+        globPatterns: ['**/*.{js,css,html,woff2,png,mp3,txt}'],
+        // The overdrive soundfont is 2.8 MB, over Workbox's 2 MB default.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Serve the first visit too, without waiting for a second load.
+        clientsClaim: true,
+      },
+    }),
   ],
   build: {
+    // The bundled libraries' licenses, linked from Profile > About.
+    license: { fileName: 'licenses.txt' },
     rolldownOptions: {
       output: {
         // Lesson content stays out of the first load: one chunk per unit, fetched when a lesson

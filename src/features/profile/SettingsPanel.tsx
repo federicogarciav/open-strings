@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from 'react';
-import { OVERDRIVE_ATTRIBUTION, SAMPLE_ATTRIBUTION } from '../../audio';
 import { reachGoal } from '../../engine';
 import {
   DAILY_GOALS,
@@ -61,25 +60,6 @@ export function Choice<T extends string | number>({
           </Chip>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Credit({ text, links }: { text: string; links: [string, string][] }) {
-  return (
-    <div className="text-caption text-muted">
-      <p>{text}</p>
-      <p className="flex gap-4">
-        {links.map(([name, href]) => (
-          <a
-            key={name}
-            className="inline-flex min-h-11 min-w-11 items-center underline"
-            href={href}
-          >
-            {name}
-          </a>
-        ))}
-      </p>
     </div>
   );
 }
@@ -165,20 +145,6 @@ export function SettingsPanel() {
           />
         </div>
         <SilentSwitchHint />
-        <Credit
-          text={SAMPLE_ATTRIBUTION.text}
-          links={[
-            ['Source', SAMPLE_ATTRIBUTION.repoUrl],
-            ['License', SAMPLE_ATTRIBUTION.licenseUrl],
-          ]}
-        />
-        <Credit
-          text={OVERDRIVE_ATTRIBUTION.text}
-          links={[
-            ['Source', OVERDRIVE_ATTRIBUTION.sourceUrl],
-            ['License', OVERDRIVE_ATTRIBUTION.licenseUrl],
-          ]}
-        />
       </Divider>
       <Divider>
         <Switch

@@ -166,7 +166,8 @@ describe('a control for every setting, saved as soon as it changes', () => {
 });
 
 it('credits both guitar sounds', async () => {
-  const { region } = await open();
+  const { screen } = await open();
+  const region = screen.getByRole('region', { name: 'About' });
   await expect
     .element(region.getByText(OVERDRIVE_ATTRIBUTION.text, { exact: false }))
     .toBeVisible();

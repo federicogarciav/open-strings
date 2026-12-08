@@ -6,11 +6,11 @@ const baseURL = `http://localhost:${port}/open-strings/`;
 const portrait = { width: 390, height: 844 };
 const landscape = { width: 844, height: 390 };
 
-// Only the offline project may use a service worker, and it runs only the offline specs.
-const offlineSpecs = '**/offline.spec.ts';
+// Only the offline project may use a service worker, and it runs only the specs that need one.
+const offlineSpecs = ['**/offline.spec.ts', '**/pwa.spec.ts'];
 // Screenshot baselines are made on Linux in CI (fonts differ per OS), so visual runs in CI only.
 const visualSpecs = '**/visual/**/*.spec.ts';
-const online = { testIgnore: [offlineSpecs, visualSpecs] };
+const online = { testIgnore: [...offlineSpecs, visualSpecs] };
 const visual = process.env.CI
   ? [
       {

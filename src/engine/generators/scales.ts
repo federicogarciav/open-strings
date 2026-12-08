@@ -121,9 +121,8 @@ function stringRun(
   });
 }
 
-/** Every shape the params allow that fits inside the frets. */
-function shapes(t: Tuning, p: CompleteParams): Shape[] {
-  const out: Shape[] = [];
+/** The shapes of one scale that the params allow and that fit inside the frets. */
+function* shapesOf(t: Tuning, p: CompleteParams, scale: ScaleId): IterableIterator<Shape> {
   // At least 4 notes, one of them a root (it stays on the board as the anchor), inside the frets.
   const fits = (notes: readonly BoardMarker[]) =>
     notes.length >= 4 &&
@@ -131,31 +130,26 @@ function shapes(t: Tuning, p: CompleteParams): Shape[] {
     notes.every((n) => n.fret >= p.frets[0] && n.fret <= p.frets[1]);
   const markers = (notes: ReturnType<typeof scaleShape>): BoardMarker[] =>
     notes.map((n) => ({ string: n.string, fret: n.fret, degree: n.label, name: n.note.pc }));
-  for (const scale of new Set(p.scales)) {
-    for (const root of new Set(p.roots)) {
-      if (!safeScale(root, scale)) continue;
-      if (p.shape === 'string') {
-        for (const s of new Set(p.strings)) {
-          const notes = stringRun(t, root, scale, s, p.frets);
-          if (fits(notes)) out.push({ scale, root, where: ` on string ${s}`, strings: [s], notes });
-        }
-      } else if (isPent(scale)) {
-        for (const box of new Set(p.boxes)) {
-          const notes = markers(pentatonicBox(root, scale, box, t, p.frets[0]));
-          if (fits(notes))
-            out.push({ scale, root, where: `, box ${box}`, strings: ALL_STRINGS, notes });
-        }
-      } else {
-        for (const rs of new Set(p.rootStrings)) {
-          const notes = markers(scaleShape(root, scale, rs, t, p.frets[0]));
-          const where = `, root on string ${rs}`;
-          if (fits(notes)) out.push({ scale, root, where, strings: ALL_STRINGS, notes });
-        }
+  for (const root of new Set(p.roots)) {
+    if (!safeScale(root, scale)) continue;
+    if (p.shape === 'string') {
+      for (const s of new Set(p.strings)) {
+        const notes = stringRun(t, root, scale, s, p.frets);
+        if (fits(notes)) yield { scale, root, where: ` on string ${s}`, strings: [s], notes };
+      }
+    } else if (isPent(scale)) {
+      for (const box of new Set(p.boxes)) {
+        const notes = markers(pentatonicBox(root, scale, box, t, p.frets[0]));
+        if (fits(notes)) yield { scale, root, where: `, box ${box}`, strings: ALL_STRINGS, notes };
+      }
+    } else {
+      for (const rs of new Set(p.rootStrings)) {
+        const notes = markers(scaleShape(root, scale, rs, t, p.frets[0]));
+        const where = `, root on string ${rs}`;
+        if (fits(notes)) yield { scale, root, where, strings: ALL_STRINGS, notes };
       }
     }
   }
-  if (out.length === 0) throw new Error('No scale shape fits these frets');
-  return out;
 }
 
 export const completeScale: Generator<CompleteParams> = {
@@ -164,13 +158,13 @@ export const completeScale: Generator<CompleteParams> = {
   schema: completeParams,
   defaults: completeLadder,
   generate(p, t, rng, difficulty) {
-    const all = shapes(t, p);
-    // A scale first, so each scale asked for is as likely as the others.
-    const scale = pick(rng, [...new Set(all.map((s) => s.scale))]);
-    const shape = pick(
-      rng,
-      all.filter((s) => s.scale === scale),
-    );
+    // A scale first, so each scale asked for is as likely as the others. Only the picked one has all
+    // its shapes built: doing that for every scale on every question was slow enough to time out the
+    // mutation run on CI.
+    const scales = [...new Set(p.scales)].filter((s) => !shapesOf(t, p, s).next().done);
+    if (scales.length === 0) throw new Error('No scale shape fits these frets');
+    const scale = pick(rng, scales);
+    const shape = pick(rng, [...shapesOf(t, p, scale)]);
     const { root, notes } = shape;
     const k = Math.min(int(rng, ...p.gaps), notes.length - 2);
     // One root always stays on the board, so the shape has an anchor.

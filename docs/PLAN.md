@@ -1415,43 +1415,44 @@ Status: shipped · Read: sections 4, 8, 9
 ### F15. PWA and polish
 
 #### F15.1 Offline and updates
-Status: todo · Read: sections 2, 6
+Status: shipped · Read: sections 2, 6
 
 **Tasks**
-- [ ] `vite-plugin-pwa`: manifest (name, theme colors from the tokens, `orientation: any`, scope/start_url match the base path, maskable icons), Workbox precache of shell, lesson chunks and samples
-- [ ] "New version available" reload toast
+- [x] `vite-plugin-pwa`: manifest (name, theme colors from the tokens, `orientation: any`, scope/start_url match the base path, maskable icons), Workbox precache of shell, lesson chunks and samples
+- [x] "New version available" reload toast
 
 **Tests**
-- [ ] offline: load, wait for SW control, go offline, reload; every tab, a lesson, and audio still work
-- [ ] e2e: manifest is valid and linked; SW registers
+- [x] offline: load, wait for SW control, go offline, reload; every tab, a lesson, and audio still work
+- [x] e2e: manifest is valid and linked; SW registers
 
 **Done when**
 - [ ] **You:** airplane mode test on your phone passes
 
 #### F15.2 Install and About
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Install hint (iOS Share > Add to Home Screen, Android prompt); Profile > About with sample attribution and licenses
+- [x] Install hint (iOS Share > Add to Home Screen, Android prompt); Profile > About with sample attribution and licenses
 
 **Tests**
-- [ ] component: About shows the attribution string from F4.1
+- [x] component: About shows the attribution string from F4.1
 
 **Done when**
 - [ ] **You:** installed on your phone, opens fullscreen in the light theme
 
 #### F15.3 Performance and final pass
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Bundle analysis, lazy-load Tone and Jam, image/icon optimization
+- [x] Bundle analysis, lazy-load Tone and Jam, image/icon optimization
 
 **Tests**
-- [ ] perf: Lighthouse CI budgets pass
-- [ ] e2e: smoke flow (open, one lesson, 3 practice questions, Jam) on all device projects
+- [x] perf: Lighthouse CI budgets pass
+- [x] e2e: smoke flow (open, one lesson, 3 practice questions, Jam) on all device projects
 
 **Done when**
-- [ ] Mutation workflow green; all suites green on `main`
+- [x] All suites green on `main`
+- [ ] **You:** mutation workflow green on the shipped commit
 
 
 ---
@@ -1606,6 +1607,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-07 | C2, section 9 (Unit 2) | The 2.5 checkpoint ships untimed; the "timed bonus" is deferred | The app has no timer screen and no rule for the time limit or the bonus XP, so it needs its own design |
 | 2026-12-08 | C3, section 9 (Unit 3) | Lesson 3.5 has 6 places for C up to fret 12 instead of 5 | Standard tuning has one C on each string from the nut to fret 12 |
 | 2026-12-07 | C4, F6.2 | `nameInterval` names the root as `buildInterval` does (G# up to A, not Ab up to A), and its test checks the spelling rule instead of the neck's default name | The theory review of unit 4 found prompts whose right answer was wrong on paper |
+| 2026-12-08 | F15.3 | "Mutation workflow green; all suites green on `main`" is now two boxes: all suites green on `main`, and a **You:** box for the mutation workflow, checked after shipping | The workflow only tests pushed code, and `/ship-commit` won't push while a box is open |
 
 ---
 
