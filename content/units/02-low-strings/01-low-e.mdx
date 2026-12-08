@@ -1,0 +1,65 @@
+---
+id: u2-l1-low-e
+unit: u2
+order: 1
+title: Natural notes on the low E
+goals:
+  - Find E, F, G, A, B, C and D on the low E string
+  - Know that E-F and B-C sit on neighbouring frets
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [0, 5], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [6], frets: [5, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [6], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: On the low E, which two notes sit on neighbouring frets?
+      options: [B and C, A and B, C and D]
+      answer: 0
+---
+
+<Card title="String 6">
+<Fretboard notes={['E']} root="E" strings={[6]} fretRange={[0, 5]} label="The open low E string" />
+
+The thickest string is string 6, the low E. Most power chords take their root here or one string over.
+
+</Card>
+
+<Card title="E F G A">
+<Fretboard notes={['E', 'F', 'G', 'A']} strings={[6]} fretRange={[0, 5]} label="E, F, G and A on the low E string" />
+
+F is one fret up from the open E. Then G is at fret 3 and A at fret 5.
+
+<PlayButton notes={['E2', 'F2', 'G2', 'A2']} label="Play E, F, G, A" />
+
+</Card>
+
+<Card title="A B C">
+<Fretboard notes={['A', 'B', 'C']} strings={[6]} fretRange={[5, 10]} label="A, B and C on the low E string" />
+
+B is at fret 7 and C comes right after it, at fret 8. Like E and F, they have no note between them.
+
+<PlayButton notes={['A2', 'B2', 'C3']} label="Play A, B, C" />
+
+</Card>
+
+<Card title="C D E">
+<Fretboard notes={['C', 'D', 'E']} strings={[6]} fretRange={[7, 12]} label="C, D and E on the low E string" />
+
+D is at fret 10 and E at fret 12, where the open string's note comes back an octave higher.
+
+<PlayButton notes={['C3', 'D3', 'E3']} label="Play C, D, E" />
+
+</Card>

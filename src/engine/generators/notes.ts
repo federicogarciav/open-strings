@@ -20,8 +20,10 @@ import {
   arp,
   cellsIn,
   compact,
+  fretSchema,
   fretsSchema,
   fretsText,
+  isNatural,
   isNaturalChroma,
   noteNames,
   posKey,
@@ -38,7 +40,14 @@ import type { Board, Difficulty } from './types';
 const noteParams = z.strictObject({
   strings: stringsSchema,
   frets: fretsSchema,
+  /**
+   * Ask only about notes on these frets (the dotted ones, say). The board and findNote's answer
+   * still cover all of `frets`.
+   */
+  onlyFrets: z.array(fretSchema).min(1).optional(),
   naturalsOnly: z.boolean(),
+  /** Ask only about sharps and flats. Needs `naturalsOnly: false`, or there is nothing to ask. */
+  accidentalsOnly: z.boolean().optional(),
   /** Ask about one of `strings` per question (drill levels 1 and 2). */
   oneString: z.boolean(),
   accidentals: accidentalsSchema,
@@ -67,7 +76,12 @@ const NO_NOTE = 'No note to ask about in this window';
 
 /** Cells on the strings that hold a note the params allow. */
 const askable = (t: Tuning, strings: readonly number[], p: NoteParams): FretPos[] =>
-  cellsIn(strings, p.frets).filter((pos) => !p.naturalsOnly || isNaturalChroma(midiAt(t, pos)));
+  cellsIn(strings, p.frets).filter(
+    (pos) =>
+      (p.onlyFrets?.includes(pos.fret) ?? true) &&
+      (!p.naturalsOnly || isNaturalChroma(midiAt(t, pos))) &&
+      (!p.accidentalsOnly || !isNaturalChroma(midiAt(t, pos))),
+  );
 
 /** The strings this question is about: all of them, or one that has something to ask. */
 function questionStrings(t: Tuning, p: NoteParams, rng: Rng): number[] {
@@ -129,7 +143,10 @@ export const nameNote: Generator<NoteParams> = {
     if (cells.length === 0) throw new Error(NO_NOTE);
     const pos = pick(rng, cells);
     const note = noteAt(t, pos, { accidentals: p.accidentals });
-    const pool = p.naturalsOnly ? NATURAL_NAMES : noteNames(p.accidentals);
+    // Options come from the same kind of note as the answer, or the odd one out gives it away.
+    const pool = p.naturalsOnly
+      ? NATURAL_NAMES
+      : noteNames(p.accidentals).filter((n) => !p.accidentalsOnly || !isNatural(n));
     const { options, answer } = withDistractors<PitchClass>(rng, note.pc, pool, chroma);
     return compact({
       id: `nameNote:${t.id}:${posKey(pos)}:${options.join('|')}`,
@@ -151,7 +168,7 @@ export const nameNote: Generator<NoteParams> = {
   },
 };
 
-const octaveParams = noteParams.omit({ oneString: true });
+const octaveParams = noteParams.omit({ oneString: true, onlyFrets: true, accidentalsOnly: true });
 type OctaveParams = z.infer<typeof octaveParams>;
 
 /** The octave shape on the low strings first, then the whole neck (B-string shift), then sharps. */

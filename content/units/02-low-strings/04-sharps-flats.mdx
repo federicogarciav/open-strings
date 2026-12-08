@@ -1,0 +1,102 @@
+---
+id: u2-l4-sharps-flats
+unit: u2
+order: 4
+title: Sharps and flats on low strings
+goals:
+  - Find any sharp or flat on the two low strings
+  - Give each in-between fret both of its names
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [6],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        accidentals: sharps,
+        oneString: false,
+      }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [5],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        accidentals: flats,
+        oneString: false,
+      }
+    count: 2
+  - type: generated
+    generator: findNote
+    params:
+      {
+        strings: [6],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        accidentals: flats,
+        oneString: false,
+      }
+    count: 2
+  - type: generated
+    generator: findNote
+    params:
+      {
+        strings: [5],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        accidentals: sharps,
+        oneString: false,
+      }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: On one string, how far apart are F# and Gb?
+      options: [They share a fret, One fret apart, Two frets apart]
+      answer: 0
+---
+
+<Card title="Fill the gaps">
+<Fretboard notes={['F', 'F#', 'G', 'G#', 'A']} strings={[6]} fretRange={[0, 5]} label="F to A on the low E, with the sharps" />
+
+The frets between letters are sharps. F# sits between F and G, and G# between G and A.
+
+</Card>
+
+<Card title="Or call them flats">
+<Fretboard notes={['Gb', 'Ab', 'Bb']} strings={[6]} fretRange={[1, 6]} label="G flat, A flat and B flat on the low E" />
+
+Those frets have flat names too. Fret 2 is F# or Gb, fret 4 is G# or Ab, fret 6 is A# or Bb.
+
+</Card>
+
+<Card title="On the A string">
+<Fretboard notes={['A#', 'C#', 'D#']} strings={[5]} fretRange={[1, 6]} label="A sharp, C sharp and D sharp on the A string" />
+
+Same idea here: A# (Bb) at fret 1, C# (Db) at fret 4 and D# (Eb) at fret 6.
+
+</Card>
+
+<Card title="E-F and B-C">
+<Fretboard notes={['E', 'F', 'B', 'C']} strings={[6, 5]} fretRange={[0, 3]} label="E and F on the low E, B and C on the A string" />
+
+E to F and B to C are already one fret apart, so there's no in-between fret to name.
+
+</Card>
+
+<Card title="Higher up">
+<Fretboard notes={['A#', 'C#', 'D#', 'F#', 'G#']} strings={[6, 5]} fretRange={[6, 11]} label="The sharps from fret 6 to fret 11 on both low strings" />
+
+The sharps carry on up the neck. Even a dot can be one: fret 9 is C# on the low E and F# on the A string.
+
+</Card>

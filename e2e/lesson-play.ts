@@ -67,7 +67,12 @@ export async function respond(page: Page, q: Question, right: boolean) {
       )
       .find((p) => !answers.has(key(p)))!;
     const spots = right ? (q.payload.mode === 'any' ? q.answer.slice(0, 1) : q.answer) : [miss];
-    for (const p of spots) await cell(page, p).click();
+    for (const p of spots) {
+      // A fret past the portrait window has to be panned to first. Mobile WebKit has no wheel or
+      // swipe here, and the board undoes a scroll nobody asked for, so pan by focusing the cell.
+      await cell(page, p).focus();
+      await cell(page, p).click();
+    }
   } else {
     throw new Error(`No e2e answer for ${q.type} questions yet`);
   }

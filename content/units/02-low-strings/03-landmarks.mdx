@@ -1,0 +1,80 @@
+---
+id: u2-l3-landmarks
+unit: u2
+order: 3
+title: Landmarks
+goals:
+  - Name the notes at frets 3, 5, 7 and 12 on both low strings at a glance
+  - Count from a dot you know instead of from the nut
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [6],
+        frets: [0, 12],
+        onlyFrets: [3, 5, 7, 12],
+        naturalsOnly: true,
+        oneString: false,
+      }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [5],
+        frets: [0, 12],
+        onlyFrets: [3, 5, 7, 12],
+        naturalsOnly: true,
+        oneString: false,
+      }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [6, 5],
+        frets: [0, 12],
+        onlyFrets: [2, 8, 10],
+        naturalsOnly: true,
+        oneString: false,
+      }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which fret has the double dot?
+      options: ['12', '7', '9']
+      answer: 0
+---
+
+<Card title="Dots are anchors">
+<Fretboard notes={['G', 'A', 'B']} strings={[6]} fretRange={[2, 7]} label="G, A and B on the dotted frets of the low E" />
+
+Use the dots as landmarks. On the low E, G is at fret 3, A at fret 5 and B at fret 7.
+
+</Card>
+
+<Card title="Same dots, A string">
+<Fretboard notes={['C', 'D', 'E']} strings={[5]} fretRange={[2, 7]} label="C, D and E on the dotted frets of the A string" />
+
+On the A string, those same three dots give you C, D and E.
+
+</Card>
+
+<Card title="The double dot">
+<Fretboard markers={[{ string: 6, fret: 12 }, { string: 5, fret: 12 }]} fretRange={[8, 12]} label="E and A at fret 12" />
+
+Two dots mark fret 12. The notes there match the open strings: E and A.
+
+</Card>
+
+<Card title="Count from a dot">
+<Fretboard notes={['B', 'C', 'D']} strings={[6]} fretRange={[5, 10]} label="B, C and D on the low E, counting up from the dot at fret 7" />
+
+Jump to a dot you know and step from there. C is one fret past the B dot, and D is two past C.
+
+</Card>

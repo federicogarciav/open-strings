@@ -1492,6 +1492,21 @@ Units C2 to C12 copy this block with their unit number and title:
 
 `/feature-start C4` creates the C4 block from the C1 template if it isn't in the file yet, then fills it in. Suggested order: C1 to C3 before the trip (that's weeks of daily practice), then one unit every few days.
 
+#### C2 Unit 2: Map the low strings
+Status: shipped · Read: sections 7, 8, 9 (Unit 2)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
 ---
 
 ## 14. Future
@@ -1540,6 +1555,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-06 | Section 4, F5.3 | `Settings` gains `guitarSound`; F5.3 gains a guitar sound picker | Federico wants people to pick the sound they like in the app |
 | 2026-12-06 | Section 4, F5.3 | `guitarSound` is `clean`, `overdrive` or `highGain` (crunch dropped); F5.3 gains a task to self-host the FluidR3 overdrive soundfont and raise its level | Federico picked these three after listening; overdrive sounded a bit quiet |
 | 2026-12-07 | F10.2, F11.2 | F10.2 is wired into the lesson player only; F11.2 gains a box to send practice XP through `awardXp` | The Practice tab is a placeholder until F11 |
+| 2026-12-07 | C2, section 9 (Unit 2) | The 2.5 checkpoint ships untimed; the "timed bonus" is deferred | The app has no timer screen and no rule for the time limit or the bonus XP, so it needs its own design |
 
 ---
 

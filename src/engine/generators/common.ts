@@ -36,9 +36,9 @@ export type Generator<P> = {
 export const ALL_STRINGS = [1, 2, 3, 4, 5, 6];
 
 export const stringsSchema = z.array(z.number().int().min(1).max(6)).min(1);
-const fret = z.number().int().min(0).max(24);
+export const fretSchema = z.number().int().min(0).max(24);
 export const fretsSchema = z
-  .tuple([fret, fret])
+  .tuple([fretSchema, fretSchema])
   .refine(([from, to]) => from <= to, 'frets go from low to high');
 /** A spelled note name such as "F#" or "Bb". */
 export const pitchClassSchema = z.custom<PitchClass>(

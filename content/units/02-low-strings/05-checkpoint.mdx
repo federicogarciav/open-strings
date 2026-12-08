@@ -1,0 +1,59 @@
+---
+id: u2-l5-checkpoint
+unit: u2
+order: 5
+title: Checkpoint
+goals:
+  - Show you can find and name any note on the two low strings
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [6, 5], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [6], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: findNote
+    params: { strings: [5], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params:
+      {
+        strings: [6, 5],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        oneString: false,
+      }
+    count: 2
+  - type: generated
+    generator: findNote
+    params:
+      {
+        strings: [6, 5],
+        frets: [0, 12],
+        naturalsOnly: false,
+        accidentalsOnly: true,
+        oneString: false,
+      }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which note is one fret above B?
+      options: [C, A, D]
+      answer: 0
+---
+
+<Card title="Unit 2 checkpoint">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[6, 5]} fretRange={[0, 5]} label="Natural notes on both low strings" />
+
+Twelve questions on the two low strings: letters, sharps and flats. No new ideas, take your time.
+
+</Card>

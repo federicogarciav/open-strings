@@ -168,3 +168,54 @@ test.prop([seed, difficulty, tuning])(
     expect(right[0]).not.toBe(pc[0]);
   },
 );
+
+test.prop([tuning, params, seed, difficulty])(
+  'with accidentalsOnly, nameNote and findNote never ask about a natural note',
+  (t, ps, s, d) => {
+    const accidental = { ...ps, naturalsOnly: false, accidentalsOnly: true };
+    if (cells(ps).every((p) => naturalAt(t, p))) {
+      expect(() => generateQuestion('nameNote', accidental, t, createRng(s), d)).toThrow(
+        /no note/i,
+      );
+      expect(() => generateQuestion('findNote', accidental, t, createRng(s), d)).toThrow(
+        /no note/i,
+      );
+      return;
+    }
+    const named = generateQuestion('nameNote', accidental, t, createRng(s), d);
+    if (named.type !== 'nameNote') throw new Error(named.type);
+    expect(naturalAt(t, named.payload.board!.shown[0]!)).toBe(false);
+
+    const found = generateQuestion('findNote', accidental, t, createRng(s), d);
+    if (found.type !== 'findNote') throw new Error(found.type);
+    for (const p of found.answer) expect(naturalAt(t, p)).toBe(false);
+  },
+);
+
+const onlyFrets = fc.uniqueArray(fc.integer({ min: 0, max: 24 }), { minLength: 1, maxLength: 5 });
+
+test.prop([tuning, params, onlyFrets, seed, difficulty])(
+  'with onlyFrets, nameNote and findNote ask about a note on one of those frets',
+  (t, ps, only, s, d) => {
+    const askable = cells(ps).filter(
+      (p) => only.includes(p.fret) && (!ps.naturalsOnly || naturalAt(t, p)),
+    );
+    const withOnly = { ...ps, onlyFrets: only };
+    if (askable.length === 0) {
+      expect(() => generateQuestion('nameNote', withOnly, t, createRng(s), d)).toThrow(/no note/i);
+      expect(() => generateQuestion('findNote', withOnly, t, createRng(s), d)).toThrow(/no note/i);
+      return;
+    }
+    const named = generateQuestion('nameNote', withOnly, t, createRng(s), d);
+    if (named.type !== 'nameNote') throw new Error(named.type);
+    const dot = named.payload.board!.shown[0]!;
+    expect(only).toContain(dot.fret);
+    expect(inWindow(dot, ps)).toBe(true);
+
+    const found = generateQuestion('findNote', withOnly, t, createRng(s), d);
+    if (found.type !== 'findNote') throw new Error(found.type);
+    const pc = chroma(found.payload.reveal[0]!.name!);
+    expect(found.answer.filter((p) => only.includes(p.fret)).length).toBeGreaterThan(0);
+    for (const p of found.answer) expect(chroma(noteAt(t, p).pc)).toBe(pc);
+  },
+);

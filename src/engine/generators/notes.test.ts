@@ -318,3 +318,192 @@ describe('findNote on every string of an empty window', () => {
     ).toThrow(/no note/i);
   });
 });
+
+describe('accidentalsOnly (C2: the sharps and flats lesson)', () => {
+  const params = {
+    strings: [6],
+    frets: [0, 5],
+    naturalsOnly: false,
+    accidentalsOnly: true,
+    oneString: false,
+  };
+
+  it('nameNote asks only about sharps and flats, spelled as asked', () => {
+    const asked = new Set<string>();
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = choice(
+        generateQuestion(
+          'nameNote',
+          { ...params, accidentals: 'flats' },
+          TUNINGS.standard,
+          createRng(seed),
+          1,
+        ),
+      );
+      asked.add(q.payload.options[q.answer]!);
+    }
+    // Frets 2 and 4 of the low E: the only two in 0 to 5 with no letter of their own.
+    expect([...asked].sort()).toEqual(['Ab', 'Gb']);
+  });
+
+  it.each(['sharps', 'flats', 'auto'] as const)(
+    'offers four sharps or flats (%s), so a natural never gives the answer away',
+    (accidentals) => {
+      for (const seed of SEEDS) {
+        const q = choice(
+          generateQuestion(
+            'nameNote',
+            { ...params, accidentals },
+            TUNINGS.standard,
+            createRng(seed),
+            1,
+          ),
+        );
+        expect(q.payload.options).toHaveLength(4);
+        for (const o of q.payload.options) expect(NATURALS).not.toContain(o);
+      }
+    },
+  );
+
+  it('findNote asks only for sharps and flats', () => {
+    const asked = new Set<string>();
+    for (const seed of SEEDS) {
+      const q = generateQuestion(
+        'findNote',
+        { ...params, accidentals: 'sharps' },
+        TUNINGS.standard,
+        createRng(seed),
+        1,
+      );
+      asked.add(pcIn(q, /^Tap every (\S+) /));
+    }
+    expect([...asked].sort()).toEqual(['F#', 'G#']);
+  });
+
+  it('without it, a natural answer still gets sharps and naturals mixed as options', () => {
+    const others = new Set<string>();
+    for (const seed of SEEDS) {
+      // The open low E: the answer is always E, as on drill levels 4 and 5 for any natural.
+      const q = choice(
+        generateQuestion(
+          'nameNote',
+          { strings: [6], frets: [0, 0], naturalsOnly: false, oneString: false },
+          TUNINGS.standard,
+          createRng(seed),
+          1,
+        ),
+      );
+      for (const o of q.payload.options) if (o !== 'E') others.add(o);
+    }
+    expect([...others].some((o) => NATURALS.includes(o))).toBe(true);
+    expect([...others].some((o) => !NATURALS.includes(o))).toBe(true);
+  });
+
+  it.each([{ accidentalsOnly: true }, { onlyFrets: [3] }])(
+    'findOctave refuses %o, which it would ignore',
+    (extra) => {
+      expect(() =>
+        generateQuestion('findOctave', extra, TUNINGS.standard, createRng(1), 1),
+      ).toThrow(Object.keys(extra)[0]!);
+    },
+  );
+
+  it('has nothing to ask when naturalsOnly is on too', () => {
+    expect(() =>
+      generateQuestion(
+        'nameNote',
+        { ...params, naturalsOnly: true },
+        TUNINGS.standard,
+        createRng(1),
+        1,
+      ),
+    ).toThrow('No note to ask about in this window');
+  });
+});
+
+describe('onlyFrets (C2: landmark frets on a whole-neck board)', () => {
+  const LANDMARKS = [3, 5, 7, 12];
+
+  it('nameNote puts its dot only on those frets, on a board that keeps the whole range', () => {
+    const params = {
+      strings: [6, 5],
+      frets: [0, 12],
+      onlyFrets: LANDMARKS,
+      naturalsOnly: true,
+      oneString: false,
+    };
+    const asked = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = choice(generateQuestion('nameNote', params, TUNINGS.standard, createRng(seed), 1));
+      expect(q.payload.board!.fretRange).toEqual([0, 12]);
+      asked.add(key(q.payload.board!.shown[0]!));
+    }
+    // Every listed fret on both strings, and nothing else.
+    expect([...asked].sort()).toEqual(
+      [5, 6].flatMap((s) => LANDMARKS.map((f) => `${s}:${f}`)).sort(),
+    );
+  });
+
+  it('findNote asks only for notes found there, and wants every spot of them on the board', () => {
+    const asked = new Set<string>();
+    for (const seed of SEEDS) {
+      const q = tap(
+        generateQuestion(
+          'findNote',
+          {
+            strings: [6],
+            frets: [0, 16],
+            onlyFrets: [2, 4],
+            naturalsOnly: false,
+            oneString: false,
+            accidentals: 'sharps',
+          },
+          TUNINGS.standard,
+          createRng(seed),
+          1,
+        ),
+      );
+      const pc = pcIn(q, /^Tap every (\S+) on string 6, frets 0–16\.$/);
+      asked.add(pc);
+      // F# is on frets 2 and 14: both count, though only fret 2 is listed.
+      expect(sortPos(q.answer)).toEqual(
+        sortPos(positionsOf(pc, TUNINGS.standard, [0, 16]).filter((p) => p.string === 6)),
+      );
+      expect(q.answer).toHaveLength(2);
+    }
+    // Frets 2 and 4 of the low E.
+    expect([...asked].sort()).toEqual(['F#', 'G#']);
+  });
+
+  it('picks one string only among those with something to ask on those frets', () => {
+    for (const seed of SEEDS) {
+      // Fret 2 is a natural on the A string (B) and a sharp on the low E.
+      const q = choice(
+        generateQuestion(
+          'nameNote',
+          { strings: [6, 5], frets: [0, 12], onlyFrets: [2], naturalsOnly: true, oneString: true },
+          TUNINGS.standard,
+          createRng(seed),
+          1,
+        ),
+      );
+      expect(q.payload.board!.strings).toEqual([5]);
+      expect(q.payload.board!.shown[0]).toEqual({ string: 5, fret: 2 });
+    }
+  });
+
+  it('refuses frets outside the window, an empty list and a fret past the neck', () => {
+    const ask = (onlyFrets: number[]) => () =>
+      generateQuestion(
+        'nameNote',
+        { strings: [6], frets: [0, 5], onlyFrets },
+        TUNINGS.standard,
+        createRng(1),
+        1,
+      );
+    expect(ask([7])).toThrow('No note to ask about in this window');
+    expect(ask([])).toThrow(/onlyFrets/);
+    expect(ask([25])).toThrow(/onlyFrets/);
+    expect(ask([3])).not.toThrow();
+  });
+});

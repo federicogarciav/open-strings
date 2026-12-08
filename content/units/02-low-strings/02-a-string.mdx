@@ -1,0 +1,72 @@
+---
+id: u2-l2-a-string
+unit: u2
+order: 2
+title: Natural notes on the A string
+goals:
+  - Find A, B, C, D, E, F and G on the A string
+  - Know where B-C and E-F sit on neighbouring frets here
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [5], frets: [0, 5], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [5], frets: [5, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [5], frets: [0, 12], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: On the A string, which two notes sit on neighbouring frets?
+      options: [E and F, D and E, F and G]
+      answer: 0
+---
+
+<Card title="String 5">
+<Fretboard notes={['A']} root="A" strings={[5]} fretRange={[0, 5]} label="The open A string" />
+
+Next to the low E is string 5, the A string. Open, it plays A.
+
+</Card>
+
+<Card title="A B C">
+<Fretboard notes={['A', 'B', 'C']} strings={[5]} fretRange={[0, 5]} label="A, B and C on the A string" />
+
+B is at fret 2, and C is right next to it at fret 3.
+
+<PlayButton notes={['A2', 'B2', 'C3']} label="Play A, B, C" />
+
+</Card>
+
+<Card title="D E F">
+<Fretboard notes={['D', 'E', 'F']} strings={[5]} fretRange={[4, 9]} label="D, E and F on the A string" />
+
+D is at fret 5 and E at fret 7. F follows right away, at fret 8.
+
+<PlayButton notes={['D3', 'E3', 'F3']} label="Play D, E, F" />
+
+</Card>
+
+<Card title="F G A">
+<Fretboard notes={['F', 'G', 'A']} strings={[5]} fretRange={[7, 12]} label="F, G and A on the A string" />
+
+G is at fret 10. At fret 12 you're back to A, an octave above the open string.
+
+<PlayButton notes={['F3', 'G3', 'A3']} label="Play F, G, A" />
+
+</Card>
+
+<Card title="Same alphabet">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[6, 5]} fretRange={[0, 5]} label="Natural notes on both low strings" />
+
+Both low strings follow the same alphabet. They just start in different places.
+
+</Card>
