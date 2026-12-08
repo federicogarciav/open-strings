@@ -6,6 +6,7 @@ import { ChordBox } from './ChordBox';
 import { CircleOfFifths } from './CircleOfFifths';
 import { DegreeRow } from './DegreeRow';
 import { IntervalShape } from './IntervalShape';
+import { IntervalTable } from './IntervalTable';
 import { LessonFretboard } from './LessonFretboard';
 import { NoteRing } from './NoteRing';
 import { PianoStrip } from './PianoStrip';
@@ -22,6 +23,7 @@ export {
   CircleOfFifths,
   DegreeRow,
   IntervalShape,
+  IntervalTable,
   LessonFretboard,
   NoteRing,
   PianoStrip,
@@ -38,6 +40,7 @@ export const MDX_COMPONENTS = {
   NoteRing,
   StepPattern,
   IntervalShape,
+  IntervalTable,
   ScaleShape,
   ChordBox,
   PowerChord,

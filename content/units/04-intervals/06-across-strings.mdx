@@ -1,0 +1,74 @@
+---
+id: u4-l6-across-strings
+unit: u4
+order: 6
+title: Shapes across strings
+goals:
+  - Add a fret when a shape crosses from the G side to the B string
+  - Name intervals on any pair of strings
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: nameInterval
+    params: { intervals: [m3, M3, P4, P5], strings: [2, 3, 4], frets: [3, 8], crossing: only }
+    count: 3
+  - type: generated
+    generator: nameInterval
+    params:
+      { intervals: [m3, M3, P4, P5, P8], strings: [1, 2, 3, 4, 5, 6], frets: [3, 8], crossing: any }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which pair of strings changes the shapes?
+      options: [G and B, A and D, B and high E]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Why do shapes shift on the B string?
+      options:
+        - G to B is a major 3rd, not a 4th
+        - The frets get closer together
+        - The B string is thinner
+      answer: 0
+---
+
+<Card title="One odd pair">
+<Fretboard markers={[{ string: 3, fret: 4 }, { string: 2, fret: 0 }]} fretRange={[0, 5]} label="The B at fret 4 on the G string, and the open B string" />
+
+Most strings sit a 4th apart, so fret 5 plays the next open string. G to B is only a major 3rd, so there it's fret 4.
+
+</Card>
+
+<Card title="The 5th shifts">
+<IntervalShape root="D" interval="P5" string={3} to={2} />
+
+Cross from the G string to the B string and the upper note moves one fret higher. This 5th is three frets up, not two.
+
+</Card>
+
+<Card title="So does the 4th">
+<IntervalShape root="D" interval="P4" string={3} to={2} />
+
+From G to B, a 4th is no longer the same fret. It's one fret higher.
+
+<PlayButton notes={['D4', 'G4']} label="Play a 4th across G and B" />
+
+</Card>
+
+<Card title="3rds across the B string">
+<Fretboard notes={['C', 'E', 'Eb']} root="C" strings={[3, 2]} fretRange={[3, 6]} label="C on the G string, with E and Eb on the B string" />
+
+From G to B, the major 3rd (E) lands on the same fret. The minor 3rd (Eb) is one fret back.
+
+</Card>
+
+<Card title="Skipping a string">
+<IntervalShape root="A" interval="P8" string={4} to={2} />
+
+Wider shapes shift too. If one crosses from the G string or lower to the B or high E, add a fret. This octave goes three frets up.
+
+</Card>

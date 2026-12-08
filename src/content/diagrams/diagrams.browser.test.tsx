@@ -67,6 +67,7 @@ it('offers every diagram section 7 lists, plus Card and the lesson Fretboard', (
       'DegreeRow',
       'Fretboard',
       'IntervalShape',
+      'IntervalTable',
       'NoteRing',
       'PianoStrip',
       'PlayButton',
@@ -293,9 +294,75 @@ describe('IntervalShape', () => {
     await expect.poll(() => errorBox(screen, 'IntervalShape')?.textContent).toMatch(/string 6/);
   });
 
+  it('draws the one shape that lands on the `to` string', async () => {
+    const next = await draw('IntervalShape', { root: 'A', interval: 'P5', string: 6, to: 5 });
+    await expectNoError(next);
+    await expect.poll(() => markers(next).sort()).toEqual(['s5f7:5', 's6f5:1']);
+    const same = await draw('IntervalShape', { root: 'A', interval: 'm3', string: 6, to: 6 });
+    await expect.poll(() => markers(same).sort()).toEqual(['s6f5:1', 's6f8:b3']);
+  });
+
+  it('shows an error box when the interval has no spot on the `to` string', async () => {
+    // A major 3rd above A (fret 5, string 6) would be below the nut on string 4.
+    const screen = await draw('IntervalShape', {
+      root: 'A',
+      interval: 'M3',
+      string: 6,
+      to: 4,
+    });
+    await expect.poll(() => errorBox(screen, 'IntervalShape')?.textContent).toMatch(/string 4/);
+  });
+
   it('shows an error box for bad props', async () => {
     await expectError('IntervalShape', { root: 'A', interval: 'P9', string: 6 });
     await expectError('IntervalShape', { root: 'A', interval: 'P5', string: 0 });
+    await expectError('IntervalShape', { root: 'A', interval: 'P5', string: 6, to: 7 });
+  });
+});
+
+describe('IntervalTable', () => {
+  const rows = (screen: RenderResult) =>
+    all(screen, 'tbody tr').map((tr) =>
+      [...tr.querySelectorAll('th, td')].map((c) => c.textContent?.trim()).join(' '),
+    );
+
+  it('lists the twelve intervals by their half steps, counted by src/theory', async () => {
+    const screen = await draw('IntervalTable', {});
+    await expectNoError(screen);
+    expect(rows(screen)).toEqual([
+      '1 minor 2nd',
+      '2 major 2nd',
+      '3 minor 3rd',
+      '4 major 3rd',
+      '5 perfect 4th',
+      '6 augmented 4th',
+      '7 perfect 5th',
+      '8 minor 6th',
+      '9 major 6th',
+      '10 minor 7th',
+      '11 major 7th',
+      '12 octave',
+    ]);
+    await expect
+      .element(screen.getByRole('table', { name: 'Intervals by half steps' }))
+      .toBeVisible();
+    expect(texts(screen, 'thead th')).toEqual(['Half steps', 'Interval']);
+  });
+
+  it('lists only the intervals asked for, smallest first', async () => {
+    const screen = await draw('IntervalTable', {
+      intervals: ['P8', 'd5', 'P4'],
+      label: 'Perfect and tritone',
+    });
+    expect(rows(screen)).toEqual(['5 perfect 4th', '6 diminished 5th', '12 octave']);
+    await expect.element(screen.getByRole('table', { name: 'Perfect and tritone' })).toBeVisible();
+  });
+
+  it('shows an error box for bad props', async () => {
+    await expectError('IntervalTable', { intervals: [] });
+    await expectError('IntervalTable', { intervals: ['P9'] });
+    await expectError('IntervalTable', { intervals: ['P5', 'P5'] });
+    await expectError('IntervalTable', { rows: [['7', 'perfect 5th']] });
   });
 });
 

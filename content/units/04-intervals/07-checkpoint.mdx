@@ -1,0 +1,66 @@
+---
+id: u4-l7-checkpoint
+unit: u4
+order: 7
+title: Checkpoint
+goals:
+  - Show you can find and name intervals on any string
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [m2, M2],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [0, 5],
+        crossing: avoid,
+        stringsUp: [0],
+      }
+    count: 2
+  - type: generated
+    generator: nameInterval
+    params: { intervals: [m2, M2, m3, M3, P4], strings: [6], frets: [0, 5], crossing: any }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [P4, P5],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 3
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [m3, M3],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 2
+  - type: generated
+    generator: nameInterval
+    params: { intervals: [m3, M3, P4, P5], strings: [2, 3, 4], frets: [3, 8], crossing: only }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: A 5th turned upside down is which interval?
+      options: [A perfect 4th, A major 3rd, An octave]
+      answer: 0
+---
+
+<Card title="Unit 4 checkpoint">
+<IntervalTable />
+
+Twelve questions on steps, 5ths, 4ths, 3rds and the B string shift. No new ideas, take your time.
+
+</Card>

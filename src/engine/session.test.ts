@@ -448,6 +448,68 @@ describe('building the questions', () => {
       expect(new Set(qs.map(fact)).size).toBe(1);
     });
 
+    it('once the facts run out, still asks a question the quiz has not had', () => {
+      // Every question is the fact interval:P5, and there are four roots to ask it from.
+      const fifths: QuizSpec = {
+        type: 'generated',
+        generator: 'buildInterval',
+        params: { intervals: ['P5'], strings: [6, 5], frets: [3, 8], crossing: 'avoid' },
+        count: 4,
+      };
+      for (let seed = 0; seed < 20; seed++) {
+        const qs = buildQuestions([fifths], TUNINGS.standard, createRng(seed));
+        expect(new Set(qs.map(fact)).size, `seed ${seed}`).toBe(1);
+        expect(new Set(qs.map((q) => q.id)).size, `seed ${seed}`).toBe(4);
+      }
+    });
+
+    // What the player gets: ids also carry the option order and the spec's window.
+    const onScreen = (q: Question) =>
+      JSON.stringify([q.prompt, (q.payload as { board?: { shown: unknown } }).board?.shown]);
+    const fifth = (
+      generator: 'buildInterval' | 'nameInterval',
+      frets: [number, number],
+      count: number,
+    ): QuizSpec => ({
+      type: 'generated',
+      generator,
+      params: { intervals: ['P5'], strings: [6, 5], frets, crossing: 'avoid' },
+      count,
+    });
+
+    it('does not count the same dots with the options reshuffled as a new question', () => {
+      // Four pairs of dots to name.
+      for (let seed = 0; seed < 20; seed++) {
+        const qs = buildQuestions(
+          [fifth('nameInterval', [3, 8], 4)],
+          TUNINGS.standard,
+          createRng(seed),
+        );
+        expect(new Set(qs.map(onScreen)).size, `seed ${seed}`).toBe(4);
+      }
+    });
+
+    it('does not ask the same root again from an overlapping window', () => {
+      // The first window has one of the second window's four roots.
+      const quiz = [fifth('buildInterval', [3, 5], 1), fifth('buildInterval', [3, 8], 3)];
+      for (let seed = 0; seed < 20; seed++) {
+        const qs = buildQuestions(quiz, TUNINGS.standard, createRng(seed));
+        expect(new Set(qs.map(onScreen)).size, `seed ${seed}`).toBe(4);
+      }
+    });
+
+    it('repeats a question when there is only one to ask, keeping the count', () => {
+      const only: QuizSpec = {
+        type: 'generated',
+        generator: 'buildInterval',
+        params: { intervals: ['M3'], strings: [3, 2], frets: [5, 5], crossing: 'any' },
+        count: 3,
+      };
+      const qs = buildQuestions([only], TUNINGS.standard, createRng(1));
+      expect(qs).toHaveLength(3);
+      expect(new Set(qs.map((q) => q.id)).size).toBe(1);
+    });
+
     it('tells facts apart by prompt when there is no SRS item', () => {
       const letters: QuizSpec = {
         type: 'generated',

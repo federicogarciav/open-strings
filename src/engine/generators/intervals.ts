@@ -39,6 +39,12 @@ const intervalParams = z.strictObject({
    * a fret in standard tuning (the B string). 'avoid' leaves those out, 'only' asks nothing else.
    */
   crossing: z.enum(['avoid', 'only', 'any']),
+  /**
+   * The shapes asked: how many strings the upper note sits above the root (0 = the same string).
+   * Only roots with such a spot in the window are used, so a lesson can ask the shape it has just
+   * taught. buildInterval still accepts the pitch anywhere on the board. Left out, any of 0 to 2.
+   */
+  stringsUp: z.array(z.number().int().min(0).max(2)).min(1).optional(),
 });
 type IntervalParams = z.infer<typeof intervalParams>;
 
@@ -77,6 +83,7 @@ function candidates(t: Tuning, p: IntervalParams): Candidate[] {
         ({ target }) =>
           strings.includes(target.string) &&
           target.fret >= p.frets[0] &&
+          (p.stringsUp === undefined || p.stringsUp.includes(root.string - target.string)) &&
           (p.crossing === 'any' || crosses(root, target) === (p.crossing === 'only')),
       );
       if (shapes.length > 0) out.push({ name, root, shapes });
@@ -167,7 +174,8 @@ function intervalOptions(rng: Rng, right: string, preferred: readonly string[]) 
   const taken = new Set([semis(right)]);
   const take = (pool: readonly string[], n: number) => {
     const fresh = shuffle(rng, pool).filter((x) => {
-      if (taken.has(semis(x))) return false;
+      // The tritone fills in only as the augmented 4th, the name the lessons teach.
+      if (taken.has(semis(x)) || (x === 'd5' && !preferred.includes(x))) return false;
       taken.add(semis(x));
       return true;
     });
@@ -187,7 +195,7 @@ export const nameInterval: Generator<IntervalParams> = {
   generate(p, t, rng, difficulty) {
     const { name, root, shapes } = pickCandidate(t, p, rng);
     const { target } = pick(rng, shapes);
-    const rootNote = noteAt(t, root);
+    const { rootNote, targetNote } = plainPair(t, root, name);
     const { options, answer } = intervalOptions(rng, name, p.intervals);
     return {
       id: `nameInterval:${t.id}:${posKey(root)}:${posKey(target)}:${options.join('|')}`,
@@ -206,7 +214,7 @@ export const nameInterval: Generator<IntervalParams> = {
       answer,
       srsItemId: `interval:${name}`,
       difficulty,
-      sound: { notes: [formatNote(rootNote), formatNote(target.note)], mode: 'arp' },
+      sound: { notes: [formatNote(rootNote), formatNote(targetNote)], mode: 'arp' },
     };
   },
 };

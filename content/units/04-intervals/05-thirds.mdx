@@ -1,0 +1,89 @@
+---
+id: u4-l5-thirds
+unit: u4
+order: 5
+title: Major vs minor 3rd
+goals:
+  - Tell a major 3rd from a minor 3rd by shape and sound
+  - Know they are four and three half steps
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [M3],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [m3],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [m3, M3],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [0, 5],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which 3rd sounds darker?
+      options: [The minor 3rd, The major 3rd, They sound the same]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many half steps is a major 3rd?
+      options: ['4', '3', '5']
+      answer: 0
+---
+
+<Card title="Major 3rd">
+<IntervalShape root="A" interval="M3" string={6} to={5} />
+
+Four half steps, bright and happy. Next string, one fret back.
+
+<PlayButton notes={['A2', 'C#3']} label="Play a major 3rd" />
+
+</Card>
+
+<Card title="Minor 3rd">
+<IntervalShape root="A" interval="m3" string={6} to={5} />
+
+Three half steps, darker and sadder. Next string, two frets back.
+
+<PlayButton notes={['A2', 'C3']} label="Play a minor 3rd" />
+
+</Card>
+
+<Card title="Side by side">
+<Fretboard notes={['C', 'E', 'Eb']} root="C" strings={[5, 4]} fretRange={[1, 5]} label="C with E, its major 3rd, and Eb, its minor 3rd" />
+
+C up to E is the major 3rd.
+
+<PlayButton notes={['C3', 'E3']} label="Play C major 3rd" />
+
+C up to Eb is the minor 3rd, and that one fret turns a chord from major to minor.
+
+<PlayButton notes={['C3', 'Eb3']} label="Play C minor 3rd" />
+
+</Card>

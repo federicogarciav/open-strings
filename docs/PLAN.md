@@ -304,7 +304,7 @@ Roots are always also drawn as a **square-ish rounded marker** (others are circl
 
 ### Diagram components (for lessons)
 
-`<Fretboard>`, `<NoteRing>` (12 notes on a circle, naturals vs sharps), `<StepPattern>` (W W H boxes), `<IntervalShape>`, `<ScaleShape root scale position>`, `<ChordBox>` (classic vertical chord diagram), `<PowerChord root string>`, `<PianoStrip>` (just to show "no black key between E-F and B-C"), `<CircleOfFifths highlight>`, `<DegreeRow scale root>`, `<Tab>` (renders short tab text), `<Callout tone="tip|warn">`, `<PlayButton notes>`. All diagram notes are **computed by `theory`**, never hand-typed, so content can't drift into wrong positions.
+`<Fretboard>`, `<NoteRing>` (12 notes on a circle, naturals vs sharps), `<StepPattern>` (W W H boxes), `<IntervalShape>`, `<IntervalTable>` (names by half steps), `<ScaleShape root scale position>`, `<ChordBox>` (classic vertical chord diagram), `<PowerChord root string>`, `<PianoStrip>` (just to show "no black key between E-F and B-C"), `<CircleOfFifths highlight>`, `<DegreeRow scale root>`, `<Tab>` (renders short tab text), `<Callout tone="tip|warn">`, `<PlayButton notes>`. All diagram notes are **computed by `theory`**, never hand-typed, so content can't drift into wrong positions.
 
 ---
 
@@ -1522,6 +1522,21 @@ Status: shipped · Read: sections 7, 8, 9 (Unit 3)
 **Done when**
 - [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
 
+#### C4 Unit 4: Intervals
+Status: shipped · Read: sections 7, 8, 9 (Unit 4)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
 ---
 
 ## 14. Future
@@ -1572,6 +1587,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-07 | F10.2, F11.2 | F10.2 is wired into the lesson player only; F11.2 gains a box to send practice XP through `awardXp` | The Practice tab is a placeholder until F11 |
 | 2026-12-07 | C2, section 9 (Unit 2) | The 2.5 checkpoint ships untimed; the "timed bonus" is deferred | The app has no timer screen and no rule for the time limit or the bonus XP, so it needs its own design |
 | 2026-12-08 | C3, section 9 (Unit 3) | Lesson 3.5 has 6 places for C up to fret 12 instead of 5 | Standard tuning has one C on each string from the nut to fret 12 |
+| 2026-12-07 | C4, F6.2 | `nameInterval` names the root as `buildInterval` does (G# up to A, not Ab up to A), and its test checks the spelling rule instead of the neck's default name | The theory review of unit 4 found prompts whose right answer was wrong on paper |
 
 ---
 

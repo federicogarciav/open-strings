@@ -1,0 +1,74 @@
+---
+id: u4-l2-naming-intervals
+unit: u4
+order: 2
+title: Naming intervals
+goals:
+  - Name an interval by counting half steps
+  - Know the names from a minor 2nd to an octave
+xp: 10
+srsTags: [interval]
+quiz:
+  - type: generated
+    generator: nameInterval
+    params: { intervals: [m2, M2, m3, M3, P4], strings: [6], frets: [0, 5], crossing: any }
+    count: 3
+  - type: generated
+    generator: nameInterval
+    params: { intervals: [m2, M2, m3, M3, P4], strings: [5], frets: [0, 5], crossing: any }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Seven half steps up is which interval?
+      options: [A perfect 5th, A perfect 4th, A major 6th]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Nine half steps up is which interval?
+      options: [A major 6th, A minor 6th, A minor 7th]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many half steps is a minor 7th?
+      options: ['10', '11', '9']
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What do six half steps make?
+      options: [The tritone, A perfect 5th, A minor 6th]
+      answer: 0
+---
+
+<Card title="Distance between notes">
+<IntervalShape root="A" interval="m3" string={6} to={6} />
+
+An interval is the distance between two notes. Count the frets: three up is a minor 3rd.
+
+<PlayButton notes={['A2', 'C3']} label="Play a minor 3rd" />
+
+</Card>
+
+<Card title="Twelve names">
+<IntervalTable />
+
+Every count from one to twelve has a name.
+
+</Card>
+
+<Card title="Minor and major">
+<IntervalTable intervals={['m2', 'M2', 'm3', 'M3', 'm6', 'M6', 'm7', 'M7']} label="Minor and major intervals" />
+
+2nds, 3rds, 6ths and 7ths come in two sizes. Minor is one half step smaller than major.
+
+</Card>
+
+<Card title="Perfect ones">
+<IntervalTable intervals={['P4', 'A4', 'P5', 'P8']} label="Perfect intervals and the tritone" />
+
+4ths, 5ths and octaves are called perfect. Six half steps, the augmented 4th, is the tritone: the tense sound in many metal riffs.
+
+</Card>

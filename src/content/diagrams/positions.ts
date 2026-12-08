@@ -42,9 +42,13 @@ export function intervalShapeNotes(p: z.infer<typeof intervalShapeSchema>, t: Tu
   );
   if (!rootPos)
     throw new RangeError(`No ${p.root} on string ${p.string} from fret ${p.minFret ?? 0}`);
-  const shapes = intervalShapes(t, rootPos, p.interval);
-  if (shapes.length === 0)
-    throw new RangeError(`No room for a ${p.interval} above fret ${rootPos.fret}`);
+  const shapes = intervalShapes(t, rootPos, p.interval).filter(
+    (s) => p.to === undefined || s.target.string === p.to,
+  );
+  if (shapes.length === 0) {
+    const where = p.to === undefined ? '' : ` on string ${p.to}`;
+    throw new RangeError(`No room for a ${p.interval}${where} above fret ${rootPos.fret}`);
+  }
   return onNeck([shapes[0]!.root, ...shapes.map((s) => s.target)]);
 }
 

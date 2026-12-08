@@ -3,11 +3,14 @@ import {
   INTERVAL_NAMES,
   TUNINGS,
   TUNING_IDS,
+  formatNote,
   intervalLongName,
   interval,
   midiAt,
   noteAt,
+  transposeBy,
   type FretPos,
+  type Note,
 } from '../../theory';
 import { createRng } from '../rng';
 import { GENERATORS, generateQuestion } from './registry';
@@ -213,9 +216,19 @@ describe('nameInterval', () => {
         const semis = q.payload.options.map((o) => interval(LONG_TO_NAME.get(o)!).semitones);
         expect(new Set(semis).size).toBe(q.payload.options.length);
         expect(q.payload.options).toHaveLength(4);
-        expect(q.prompt).toBe(
-          `What interval is it from ${noteAt(t, root!).pc} up to the other note?`,
+        // The root is named as the dot's own pitch, spelled so the interval above it reads plainly
+        // whenever one of the dot's spellings allows it.
+        const named = /^What interval is it from (\S+) up to the other note\?$/.exec(q.prompt)?.[1];
+        const spellings = (['sharps', 'flats'] as const).map((accidentals) =>
+          noteAt(t, root!, { accidentals }),
         );
+        const dot = spellings.find((n) => n.pc === named);
+        expect(dot, q.prompt).toBeDefined();
+        const odd = (n: Note) => /^(?:[A-G](?:##|bb)|E#|B#|Fb|Cb)$/.test(transposeBy(n, right).pc);
+        if (spellings.some((n) => !odd(n))) expect(odd(dot!), q.prompt).toBe(false);
+        // Where both spellings read plainly, the neck's own name stands.
+        if (spellings.every((n) => !odd(n))) expect(named, q.prompt).toBe(noteAt(t, root!).pc);
+        expect(q.sound!.notes).toEqual([formatNote(dot!), formatNote(transposeBy(dot!, right))]);
       }
     }
   });
@@ -225,5 +238,86 @@ describe('nameInterval', () => {
     expect(q.payload.options).toHaveLength(4);
     const levelOne = q.payload.options.filter((o) => ['minor 2nd', 'major 2nd'].includes(o));
     expect(levelOne).toHaveLength(2);
+  });
+
+  it('fills the options with the tritone only as the augmented 4th, the name lessons teach', () => {
+    const params = { intervals: ['P4', 'P5'], crossing: 'any' };
+    const offered = new Set(
+      Array.from({ length: 100 }, (_, seed) =>
+        name(generateQuestion('nameInterval', params, TUNINGS.standard, createRng(seed), 1)),
+      ).flatMap((q) => q.payload.options),
+    );
+    expect(offered).toContain('augmented 4th');
+    expect(offered).not.toContain('diminished 5th');
+  });
+
+  it.each([
+    // [interval, string, frets, root name, sound]
+    ['m2', 6, [4, 5], 'G#', ['G#2', 'A2']],
+    ['M3', 5, [4, 8], 'Db', ['Db3', 'F3']],
+  ] as const)(
+    'names the root so the %s target is plain (no Bbb or E#)',
+    (iv, string, frets, root, sound) => {
+      const q = name(
+        generateQuestion(
+          'nameInterval',
+          { intervals: [iv], strings: [string], frets, crossing: 'any' },
+          TUNINGS.standard,
+          createRng(1),
+          1,
+        ),
+      );
+      expect(q.prompt).toBe(`What interval is it from ${root} up to the other note?`);
+      expect(q.sound).toEqual({ notes: sound, mode: 'arp' });
+    },
+  );
+});
+
+// A lesson teaches one shape ("next string, two frets higher"): stringsUp asks only where it fits.
+describe('stringsUp', () => {
+  const window = { strings: [1, 2, 3, 4, 5, 6], frets: [0, 5], crossing: 'avoid' };
+
+  it.each([
+    ['m2', 0],
+    ['P5', 1],
+    ['P5', 2],
+  ] as const)('only asks a %s from roots with a spot %i strings up', (iv, up) => {
+    const params = { ...window, intervals: [iv], stringsUp: [up] };
+    for (const seed of SEEDS) {
+      const tap = build(
+        generateQuestion('buildInterval', params, TUNINGS.standard, createRng(seed), 1),
+      );
+      const root = tap.payload.board.shown[0]!;
+      expect(tap.answer.map((p) => root.string - p.string)).toContain(up);
+      const choice = name(
+        generateQuestion('nameInterval', params, TUNINGS.standard, createRng(seed), 1),
+      );
+      const [from, to] = choice.payload.board!.shown;
+      expect(from!.string - to!.string).toBe(up);
+    }
+  });
+
+  it('refuses a window where no root has such a spot', () => {
+    expect(() =>
+      generateQuestion(
+        'buildInterval',
+        { ...window, intervals: ['P8'], stringsUp: [0] },
+        TUNINGS.standard,
+        createRng(1),
+        1,
+      ),
+    ).toThrow(/No interval fits/);
+  });
+
+  it.each([[[3]], [[]], [[-1]]])('refuses stringsUp %j', (stringsUp) => {
+    expect(() =>
+      generateQuestion(
+        'buildInterval',
+        { ...window, intervals: ['P5'], stringsUp },
+        TUNINGS.standard,
+        createRng(1),
+        1,
+      ),
+    ).toThrow(/stringsUp/);
   });
 });

@@ -45,8 +45,16 @@ const markersOutOfView = (page: Page) =>
     });
   });
 
-/** Turns every card of every lesson file and lists the dots a player would have to pan to. */
-export async function hiddenDots(page: Page, paths: readonly string[], seed: number) {
+/**
+ * Turns every card of every lesson file and lists the dots a player would have to pan to.
+ * `onCard` runs on each card, for what else a unit wants to see there.
+ */
+export async function hiddenDots(
+  page: Page,
+  paths: readonly string[],
+  seed: number,
+  onCard?: () => Promise<void>,
+) {
   const hidden: string[] = [];
   for (const path of paths) {
     const lesson = lessonFile(path);
@@ -55,6 +63,7 @@ export async function hiddenDots(page: Page, paths: readonly string[], seed: num
       await expect(
         page.getByText(`Card ${card} of ${lesson.cards}`, { exact: false }),
       ).toBeVisible();
+      await onCard?.();
       for (const spot of await markersOutOfView(page)) hidden.push(`${path} card ${card}: ${spot}`);
       if (card < lesson.cards) await page.getByRole('button', { name: 'Next' }).click();
     }

@@ -1,0 +1,86 @@
+---
+id: u4-l3-perfect-fifth
+unit: u4
+order: 3
+title: Perfect 5th
+goals:
+  - Find the 5th above a note on the next string
+  - Hear why power chords sound so solid
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [P5],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [0, 5],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 3
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [P5],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many half steps is a perfect 5th?
+      options: ['7', '5', '6']
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Your root is on the low E string. Where is its 5th?
+      options:
+        - Next string, two frets higher
+        - Next string, same fret
+        - Same string, two frets higher
+      answer: 0
+---
+
+<Card title="The power chord interval">
+<IntervalShape root="A" interval="P5" string={6} to={5} />
+
+A perfect 5th is seven half steps. Find it on the next string, two frets higher. It's the core of every power chord.
+
+<PlayButton notes={['A2', 'E3']} mode="chord" label="Play A and its 5th" />
+
+</Card>
+
+<Card title="Root on the A string">
+<IntervalShape root="C" interval="P5" string={5} to={4} />
+
+Move your root to the A string and the shape stays the same.
+
+<PlayButton notes={['C3', 'G3']} mode="chord" label="Play C and its 5th" />
+
+</Card>
+
+<Card title="Root on the D string">
+<IntervalShape root="G" interval="P5" string={4} to={3} />
+
+It works from the D string too: one string over, two frets up.
+
+<PlayButton notes={['G3', 'D4']} mode="chord" label="Play G and its 5th" />
+
+</Card>
+
+<Card title="Chug it">
+<IntervalShape root="E" interval="P5" string={6} to={5} />
+
+Open low E plus fret 2 on the A string. Palm mute it and you have a punk riff.
+
+<PlayButton notes={['E2', 'B2']} mode="chord" label="Play E and its 5th" />
+
+</Card>

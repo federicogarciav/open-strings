@@ -43,10 +43,20 @@ export const MAX_DRAWS = 100;
 /** What a question asks about: its SRS fact, or its prompt when it has none. */
 const factOf = (q: Question) => q.srsItemId ?? q.prompt;
 
+/** What the player gets. An id won't do: it also carries the option order and the spec's window. */
+const screenOf = (q: Question) =>
+  JSON.stringify([
+    q.type,
+    q.prompt,
+    'board' in q.payload && q.payload.board?.shown,
+    q.sound?.notes,
+  ]);
+
 /**
  * The lesson's questions: each spec `count` times (static ones once), in the order written. A
  * generated question that asks a fact the quiz already has is drawn again, so the same note isn't
- * asked twice while the spec has others to ask.
+ * asked twice while the spec has others to ask. Once its facts run out (every question on one
+ * interval, say), the first draw with a prompt, dots or sound the quiz hasn't had is used.
  */
 export function buildQuestions(
   quiz: readonly QuizSpec[],
@@ -55,14 +65,19 @@ export function buildQuestions(
   difficulty: Difficulty = 1,
 ): Question[] {
   const asked = new Set<string>();
+  const screens = new Set<string>();
   return quiz.flatMap((spec) => {
     const count = spec.type === 'generated' ? spec.count : 1;
     return Array.from({ length: count }, () => {
       let q = questionFrom(spec, tuning, rng, difficulty);
+      let unseen = screens.has(screenOf(q)) ? undefined : q;
       for (let draw = 1; draw < MAX_DRAWS && asked.has(factOf(q)); draw++) {
         q = questionFrom(spec, tuning, rng, difficulty);
+        unseen ??= screens.has(screenOf(q)) ? undefined : q;
       }
+      if (asked.has(factOf(q))) q = unseen ?? q;
       asked.add(factOf(q));
+      screens.add(screenOf(q));
       return q;
     });
   });

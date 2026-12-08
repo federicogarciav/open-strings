@@ -95,6 +95,27 @@ test.prop([tuning, intervalParams, seed, difficulty])(
   },
 );
 
+const stringsUp = fc.subarray([0, 1, 2], { minLength: 1 });
+
+test.prop([tuning, intervalParams, stringsUp, seed, difficulty])(
+  'stringsUp: both interval generators only ask where a shape that many strings up fits',
+  (t, ps, up, s, d) => {
+    const params = { ...ps, stringsUp: up };
+    const built = tryGenerate('buildInterval', params, t, createRng(s), d);
+    if (built?.type === 'buildInterval') {
+      const root = built.payload.board.shown[0]!;
+      expect(built.answer.some((p) => up.includes(root.string - p.string))).toBe(true);
+    }
+    const named = tryGenerate('nameInterval', params, t, createRng(s), d);
+    if (named?.type === 'nameInterval') {
+      const [root, target] = named.payload.board!.shown;
+      expect(up).toContain(root!.string - target!.string);
+      expect(named.prompt).not.toMatch(/##|bb/);
+      expect(named.sound!.notes.join(' ')).not.toMatch(/##|bb/);
+    }
+  },
+);
+
 const scaleParams = fc.record({
   scales: fc.subarray([...SCALE_IDS], { minLength: 1 }),
   roots: fc.subarray(['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Bb', 'Eb', 'F#'] as PitchClass[], {

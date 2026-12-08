@@ -1,0 +1,84 @@
+---
+id: u4-l4-perfect-fourth
+unit: u4
+order: 4
+title: Perfect 4th
+goals:
+  - Find the 4th on the next string at the same fret
+  - Know that a 5th turned upside down is a 4th
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [P4],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [0, 5],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params:
+      {
+        intervals: [P4],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 1
+  - type: generated
+    generator: nameInterval
+    params:
+      {
+        intervals: [P4, P5],
+        strings: [1, 2, 3, 4, 5, 6],
+        frets: [3, 8],
+        crossing: avoid,
+        stringsUp: [1],
+      }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Turn a perfect 5th upside down. What do you get?
+      options: [A perfect 4th, Another perfect 5th, A major 3rd]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Your root is on the A string. Where is its 4th?
+      options:
+        - D string, same fret
+        - D string, two frets higher
+        - D string, one fret back
+      answer: 0
+---
+
+<Card title="Same fret, next string">
+<IntervalShape root="A" interval="P4" string={6} to={5} />
+
+A perfect 4th is the next string at the same fret. One finger can hold both notes.
+
+<PlayButton notes={['A2', 'D3']} label="Play a perfect 4th" />
+
+</Card>
+
+<Card title="Five half steps">
+<StepPattern steps={['W', 'W', 'H']} label="A perfect 4th as steps" />
+
+That's five half steps: two whole steps and a half. Most neighbouring strings are tuned this far apart.
+
+</Card>
+
+<Card title="Flip a 5th">
+<Fretboard notes={['A', 'E']} root="A" strings={[6, 5, 4]} fretRange={[4, 8]} label="A, the E a 5th above it, and the A a 4th above that" />
+
+A up to E is a 5th. From that E up to the next A is a 4th, and together they make an octave.
+
+</Card>

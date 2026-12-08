@@ -5,6 +5,7 @@ import {
   CircleOfFifths,
   DegreeRow,
   IntervalShape,
+  IntervalTable,
   LessonFretboard,
   NoteRing,
   PianoStrip,
@@ -75,6 +76,10 @@ export function DevDiagrams() {
 
       <Section name="IntervalShape">
         <IntervalShape root="A" interval="P5" string={6} />
+      </Section>
+
+      <Section name="IntervalTable">
+        <IntervalTable intervals={['P4', 'A4', 'P5', 'P8']} />
       </Section>
 
       <Section name="ScaleShape">

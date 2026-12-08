@@ -91,6 +91,19 @@ export const intervalShapeSchema = z.strictObject({
   string: stringNumber,
   /** The root goes at the first fret at or above this one. */
   minFret: fretNumber.optional(),
+  /** Draws only the shape whose upper note is on this string. Left out, every nearby one shows. */
+  to: stringNumber.optional(),
+  label,
+});
+
+/** <IntervalTable> */
+export const intervalTableSchema = z.strictObject({
+  /** The rows. Left out, one per half step up to the octave, the tritone as an augmented 4th. */
+  intervals: z
+    .array(intervalName)
+    .min(1)
+    .refine((i) => new Set(i).size === i.length, 'each interval once')
+    .optional(),
   label,
 });
 
@@ -253,6 +266,7 @@ export const DIAGRAM_SCHEMAS = {
   NoteRing: noteRingSchema,
   StepPattern: stepPatternSchema,
   IntervalShape: intervalShapeSchema,
+  IntervalTable: intervalTableSchema,
   ScaleShape: scaleShapeSchema,
   ChordBox: chordBoxSchema,
   PowerChord: powerChordSchema,
@@ -270,6 +284,7 @@ export const VISUAL_COMPONENTS = [
   'NoteRing',
   'StepPattern',
   'IntervalShape',
+  'IntervalTable',
   'ScaleShape',
   'ChordBox',
   'PowerChord',
