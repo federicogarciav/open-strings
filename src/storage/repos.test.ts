@@ -4,6 +4,7 @@ import { MemoryStorage } from './memoryStorage';
 import {
   ATTEMPT_CAP,
   AttemptLog,
+  JamRepo,
   KEYS,
   ProgressRepo,
   SettingsRepo,
@@ -13,8 +14,10 @@ import {
 import {
   EPOCH,
   SCHEMA_VERSION,
+  defaultJam,
   defaultProgress,
   defaultSettings,
+  type Jam,
   type Settings,
   type SrsItem,
 } from './schema';
@@ -44,6 +47,7 @@ describe('keys', () => {
       settings: 'os:v1:settings',
       srs: 'os:v1:srs',
       attempts: 'os:v1:attempts',
+      jam: 'os:v1:jam',
     });
   });
 });
@@ -90,7 +94,7 @@ type RecordRepo<T> = {
 };
 
 function recordRepoTests<T extends { updatedAt: string }>(
-  name: 'settings' | 'progress',
+  name: 'settings' | 'progress' | 'jam',
   makeRepo: () => RecordRepo<T>,
   defaults: () => T,
 ) {
@@ -141,6 +145,50 @@ describe('settings repo', () =>
   recordRepoTests('settings', () => new SettingsRepo(adapter, clock), defaultSettings));
 describe('progress repo', () =>
   recordRepoTests('progress', () => new ProgressRepo(adapter, clock), defaultProgress));
+describe('jam repo', () => recordRepoTests('jam', () => new JamRepo(adapter, clock), defaultJam));
+
+describe('JamRepo', () => {
+  const repo = () => new JamRepo(adapter, clock);
+  const saved: Jam = {
+    root: 'D',
+    scale: 'phrygian',
+    tuning: 'dropD',
+    position: '3nps2',
+    labels: 'names',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  };
+
+  it('defaults to E minor pentatonic in standard, whole neck, degrees', () => {
+    expect(defaultJam()).toEqual({
+      root: 'E',
+      scale: 'minorPent',
+      tuning: 'standard',
+      position: 'all',
+      labels: 'degrees',
+      updatedAt: EPOCH,
+    });
+  });
+
+  it('round-trips every field', async () => {
+    storage.setItem(KEYS.jam, JSON.stringify(saved));
+    expect(await repo().load()).toEqual(saved);
+  });
+
+  it.each([
+    ['a root that is not a note', { root: 'H' }],
+    ['a double flat root, which the scale map cannot spell', { root: 'Fbb' }],
+    ['a root spelled past the 12 plain names', { root: 'B#' }],
+    ['an unknown label mode', { labels: 'tab' }],
+    ['an unknown scale', { scale: 'bebop' }],
+    ['an unknown tuning', { tuning: 'banjo' }],
+    ['a box past 5', { position: 'box6' }],
+    ['a 3NPS area past 7', { position: '3nps8' }],
+    ['an unknown position', { position: 'everywhere' }],
+  ])('falls back to the defaults on %s', async (_, bad) => {
+    storage.setItem(KEYS.jam, JSON.stringify({ ...saved, ...bad }));
+    expect(await repo().load()).toEqual(defaultJam());
+  });
+});
 
 describe('SettingsRepo', () => {
   const repo = () => new SettingsRepo(adapter, clock);

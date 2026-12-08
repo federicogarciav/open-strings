@@ -4,6 +4,7 @@ export { LEGACY_KEYS, MIGRATIONS, migrate, migrateStorage, type StoredData } fro
 export {
   ATTEMPT_CAP,
   AttemptLog,
+  JamRepo,
   KEYS,
   ProgressRepo,
   SettingsRepo,
@@ -28,8 +29,10 @@ export {
   hydrateStores,
   resetStores,
   useHydrationStore,
+  useJamStore,
   useProgressStore,
   useSettingsStore,
+  type JamState,
   type ProgressState,
   type SettingsState,
 } from './stores';

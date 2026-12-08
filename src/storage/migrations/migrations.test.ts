@@ -6,6 +6,10 @@ import { AttemptLog, KEYS, ProgressRepo, SettingsRepo, SrsRepo } from '../repos'
 import { SCHEMA_VERSION, defaultProgress, defaultSettings } from '../schema';
 import { LEGACY_KEYS, MIGRATIONS, migrate, migrateStorage } from './index';
 
+// Where the v0 parts end up. Records added since v1 (jam) have nothing to migrate.
+const V1_KEYS = (Object.keys(LEGACY_KEYS) as (keyof typeof LEGACY_KEYS)[])
+  .map((p) => KEYS[p])
+  .sort();
 const NOW = '2026-12-06T12:00:00.000Z';
 const clock = () => new Date(NOW);
 
@@ -49,7 +53,7 @@ describe('migrateStorage', () => {
     expect(await migrateStorage(adapter, clock)).toEqual({ from: 0, to: 1 });
 
     // The v0 keys are gone and the data lives under os:v1:.
-    expect(allKeys()).toEqual(Object.values(KEYS).sort());
+    expect(allKeys()).toEqual(V1_KEYS);
 
     const v0Progress = V0['os:progress'] as object;
     expect(await new ProgressRepo(adapter, clock).load()).toEqual({
@@ -156,7 +160,7 @@ describe('migrateStorage when a write fails partway', () => {
     spy.mockRestore();
     expect(await migrateStorage(adapter, clock)).toEqual({ from: 0, to: 1 });
     expect(await new AttemptLog(adapter).list()).toEqual(V0['os:attempts']);
-    expect(allKeys()).toEqual(Object.values(KEYS).sort());
+    expect(allKeys()).toEqual(V1_KEYS);
   });
 
   it('drops a v0 part whose current key was written since: that one is newer', async () => {

@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalStorageAdapter, type StorageAdapter } from './adapter';
 import { MemoryStorage } from './memoryStorage';
 import { KEYS } from './repos';
-import { defaultProgress, defaultSettings } from './schema';
+import { defaultJam, defaultProgress, defaultSettings } from './schema';
 import {
   configureStorage,
   hydrateStores,
   resetStores,
   useHydrationStore,
+  useJamStore,
   useProgressStore,
   useSettingsStore,
 } from './stores';
@@ -139,6 +140,19 @@ describe('progress store', () => {
       dailyGoalXp: 30,
       updatedAt: NOW,
     });
+  });
+});
+
+describe('jam store', () => {
+  it('persists and rehydrates', async () => {
+    await hydrateStores();
+    expect(await useJamStore.getState().update({ root: 'D', scale: 'phrygian' })).toBe(true);
+    const expected = { ...defaultJam(), root: 'D', scale: 'phrygian', updatedAt: NOW };
+    expect(stored(KEYS.jam)).toEqual(expected);
+    await reload();
+    expect(useJamStore.getState().jam).toEqual(expected);
+    resetStores();
+    expect(useJamStore.getState().jam).toEqual(defaultJam());
   });
 });
 

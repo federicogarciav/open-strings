@@ -2,12 +2,15 @@ import type { z } from 'zod';
 import { StorageFullError, type StorageAdapter } from './adapter';
 import {
   attemptSchema,
+  defaultJam,
   defaultProgress,
   defaultSettings,
+  jamSchema,
   progressSchema,
   settingsSchema,
   srsItemSchema,
   type Attempt,
+  type Jam,
   type Progress,
   type Settings,
   type SrsItem,
@@ -22,6 +25,7 @@ export const KEYS = {
   settings: 'os:v1:settings',
   srs: 'os:v1:srs',
   attempts: 'os:v1:attempts',
+  jam: 'os:v1:jam',
 } as const;
 
 /** The log keeps the newest attempts only, so localStorage never fills up with them. */
@@ -105,6 +109,12 @@ export class SettingsRepo extends RecordRepo<Settings> {
 export class ProgressRepo extends RecordRepo<Progress> {
   constructor(adapter: StorageAdapter, clock: Clock = systemClock) {
     super(adapter, KEYS.progress, progressSchema, defaultProgress, clock);
+  }
+}
+
+export class JamRepo extends RecordRepo<Jam> {
+  constructor(adapter: StorageAdapter, clock: Clock = systemClock) {
+    super(adapter, KEYS.jam, jamSchema, defaultJam, clock);
   }
 }
 

@@ -11,8 +11,13 @@ import {
   keyScale,
   keySignature,
   relativeKey,
+  parentScale,
   romanNumeral,
+  scaleTriads,
+  spellRoot,
 } from './keys';
+import { SCALE_IDS, scaleNotes } from './scales';
+import { FLAT_NAMES, SHARP_NAMES, alterationOf, chroma } from './notes';
 import type { Key } from './types';
 
 const major = (tonic: Key['tonic']): Key => ({ tonic, mode: 'major' });
@@ -256,5 +261,83 @@ describe('romanNumeral', () => {
   it('refuses a degree outside 1..7', () => {
     expect(() => romanNumeral(0, 'maj')).toThrow(RangeError);
     expect(() => romanNumeral(8, 'maj')).toThrow(RangeError);
+  });
+});
+
+describe('scaleTriads', () => {
+  const symbols = (...args: Parameters<typeof scaleTriads>) =>
+    scaleTriads(...args).map((c) => c.symbol);
+
+  it('stacks thirds on a mode: D Phrygian', () => {
+    expect(symbols('D', 'phrygian')).toEqual(['Dm', 'Eb', 'F', 'Gm', 'Adim', 'Bb', 'Cm']);
+  });
+
+  it('matches the key for major and natural minor', () => {
+    expect(scaleTriads('F', 'major')).toEqual(diatonicTriads(major('F')));
+    expect(scaleTriads('A', 'naturalMinor')).toEqual(diatonicTriads(minor('A')));
+  });
+
+  it('uses the parent key for the pentatonics and blues', () => {
+    expect(scaleTriads('E', 'minorPent')).toEqual(diatonicTriads(minor('E')));
+    expect(scaleTriads('E', 'blues')).toEqual(diatonicTriads(minor('E')));
+    expect(scaleTriads('G', 'majorPent')).toEqual(diatonicTriads(major('G')));
+  });
+
+  it('has the augmented III of harmonic minor', () => {
+    expect(symbols('A', 'harmonicMinor')).toEqual(['Am', 'Bdim', 'Caug', 'Dm', 'E', 'F', 'G#dim']);
+  });
+
+  it('every chord tone is in the parent 7-note scale, for every scale and root', () => {
+    const roots = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
+    for (const id of SCALE_IDS) {
+      for (const root of roots) {
+        const chords = scaleTriads(root, id);
+        expect(chords).toHaveLength(7);
+        const pool = new Set(chords.map((c) => chroma(c.root)));
+        for (const c of chords) {
+          for (const pc of c.notes) expect(pool.has(chroma(pc))).toBe(true);
+        }
+        // The scale's own notes are all chord roots (pentatonics are a subset of the parent);
+        // the blues b5 is the one passing note outside it.
+        const own = scaleNotes(root, id).filter((_, i) => !(id === 'blues' && i === 3));
+        for (const pc of own) expect(pool.has(chroma(pc))).toBe(true);
+      }
+    }
+  });
+});
+
+describe('parentScale', () => {
+  it('is natural minor for minor pent and blues, major for major pent, the scale itself otherwise', () => {
+    expect(parentScale('minorPent')).toBe('naturalMinor');
+    expect(parentScale('blues')).toBe('naturalMinor');
+    expect(parentScale('majorPent')).toBe('major');
+    expect(parentScale('dorian')).toBe('dorian');
+    expect(parentScale('harmonicMinor')).toBe('harmonicMinor');
+  });
+});
+
+describe('spellRoot', () => {
+  it('picks the spelling with fewer accidentals, keeping the given one on a tie', () => {
+    expect(spellRoot('Db', 'naturalMinor')).toBe('C#');
+    expect(spellRoot('Db', 'minorPent')).toBe('C#');
+    expect(spellRoot('Ab', 'naturalMinor')).toBe('G#');
+    expect(spellRoot('Bb', 'locrian')).toBe('A#');
+    expect(spellRoot('Db', 'phrygian')).toBe('C#');
+    expect(spellRoot('Eb', 'major')).toBe('Eb');
+    expect(spellRoot('Db', 'major')).toBe('Db');
+    expect(spellRoot('F#', 'major')).toBe('F#');
+    expect(spellRoot('E', 'phrygian')).toBe('E');
+  });
+
+  it('never gives a double sharp or flat, and keeps the pitch, for every root and scale', () => {
+    for (const id of SCALE_IDS) {
+      for (const root of [...SHARP_NAMES, ...FLAT_NAMES]) {
+        const spelled = spellRoot(root, id);
+        expect(chroma(spelled)).toBe(chroma(root));
+        for (const pc of scaleNotes(spelled, id)) {
+          expect(Math.abs(alterationOf(pc)), `${root} ${id}: ${pc}`).toBeLessThan(2);
+        }
+      }
+    }
   });
 });

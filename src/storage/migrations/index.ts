@@ -17,8 +17,9 @@ export const LEGACY_KEYS = {
   attempts: 'os:attempts',
 } as const;
 
-type Part = keyof typeof KEYS;
-const PARTS = Object.keys(KEYS) as Part[];
+// The parts a v0 build had: records added since (jam) have nothing to move.
+type Part = keyof typeof LEGACY_KEYS;
+const PARTS = Object.keys(LEGACY_KEYS) as Part[];
 
 /**
  * Brings data from any earlier schema version up to the current one. Throws on a version it

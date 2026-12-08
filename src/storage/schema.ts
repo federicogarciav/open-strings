@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { TuningId } from '../theory';
+import { FLAT_NAMES, SHARP_NAMES, type PitchClass, type ScaleId, type TuningId } from '../theory';
 
 // The persisted records of docs/PLAN.md section 4, as zod schemas: every read and every import is
 // checked against them, so bad data falls back to defaults instead of reaching the app.
@@ -33,6 +33,34 @@ export const settingsSchema = z.object({
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export type GuitarSound = Settings['guitarSound'];
+
+const SCALE_IDS = [
+  'major',
+  'naturalMinor',
+  'minorPent',
+  'majorPent',
+  'blues',
+  'harmonicMinor',
+  'dorian',
+  'phrygian',
+  'lydian',
+  'mixolydian',
+  'locrian',
+] as const satisfies readonly ScaleId[];
+
+/** Jam mode's picks (docs/PLAN.md section 9). Position: the whole neck, a pentatonic box or a 3NPS area. */
+export const jamSchema = z.object({
+  // Only the plain sharp and flat names: the screen respells them, and Fbb would not spell.
+  root: z.custom<PitchClass>(
+    (v) => SHARP_NAMES.includes(v as PitchClass) || FLAT_NAMES.includes(v as PitchClass),
+  ),
+  scale: z.enum(SCALE_IDS),
+  tuning: z.enum(TUNING_IDS),
+  position: z.string().regex(/^(all|box[1-5]|3nps[1-7])$/),
+  labels: z.enum(['names', 'degrees', 'none']),
+  updatedAt: timestamp,
+});
+export type Jam = z.infer<typeof jamSchema>;
 
 export const DAILY_GOALS = [10, 20, 30, 50] as const;
 
@@ -111,6 +139,15 @@ export const defaultSettings = (): Settings => ({
   accidentals: 'auto',
   fretCount: 22,
   reduceMotion: false,
+  updatedAt: EPOCH,
+});
+
+export const defaultJam = (): Jam => ({
+  root: 'E',
+  scale: 'minorPent',
+  tuning: 'standard',
+  position: 'all',
+  labels: 'degrees',
   updatedAt: EPOCH,
 });
 

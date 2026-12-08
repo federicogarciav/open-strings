@@ -1,8 +1,8 @@
 import { chordQualityOf, chordSymbol } from './chords';
 import { transposeBy } from './intervals';
-import { letterOf } from './notes';
+import { FLAT_NAMES, SHARP_NAMES, alterationOf, chroma, letterOf } from './notes';
 import { scaleNotes } from './scales';
-import type { ChordQuality, Key, KeyMode, Letter, PitchClass } from './types';
+import type { ChordQuality, Key, KeyMode, Letter, PitchClass, ScaleId } from './types';
 
 /** C, then the 7 sharp keys, then the 7 flat keys. */
 export const MAJOR_KEY_TONICS: readonly PitchClass[] = [
@@ -102,6 +102,40 @@ export const diatonicTriads = (key: Key): DiatonicChord[] => stack(keyScale(key)
 
 /** Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7 in major; i7 iiø7 IIImaj7 iv7 v7 VImaj7 VII7 in minor. */
 export const diatonicSevenths = (key: Key): DiatonicChord[] => stack(keyScale(key), 4);
+
+// The 7-note scale a 5- or 6-note scale's chords come from.
+const PARENT: Partial<Record<ScaleId, ScaleId>> = {
+  minorPent: 'naturalMinor',
+  blues: 'naturalMinor',
+  majorPent: 'major',
+};
+
+/**
+ * Triads stacked on each degree of a scale (D Phrygian: Dm Eb F Gm Adim Bb Cm). The pentatonics and
+ * blues take their parent key's chords. Numerals count from the scale's own root.
+ */
+export const scaleTriads = (root: PitchClass, id: ScaleId): DiatonicChord[] =>
+  stack(scaleNotes(root, parentScale(id)), 3);
+
+/** The 7-note scale a scale's chords come from: the scale itself when it has 7 notes. */
+export const parentScale = (id: ScaleId): ScaleId => PARENT[id] ?? id;
+
+// A double sharp or flat costs 4, so it loses any tie with single accidentals.
+const accidentalCost = (pcs: PitchClass[]): number =>
+  pcs.reduce((n, pc) => n + alterationOf(pc) ** 2, 0);
+
+/**
+ * The spelling of a root that writes its scale with the fewest accidentals: Db minor becomes C#
+ * minor (no Fb or Bbb), Eb major stays Eb. On a tie the root keeps the spelling it came with.
+ */
+export function spellRoot(root: PitchClass, id: ScaleId): PitchClass {
+  const cost = (pc: PitchClass) => accidentalCost(scaleNotes(pc, id));
+  const c = chroma(root);
+  return [SHARP_NAMES[c]!, FLAT_NAMES[c]!].reduce(
+    (best, pc) => (cost(pc) < cost(best) ? pc : best),
+    root,
+  );
+}
 
 /** bVI and bVII of a major key, borrowed from its parallel minor (C major: Ab and Bb). */
 export const borrowedChords = (tonic: PitchClass): DiatonicChord[] =>

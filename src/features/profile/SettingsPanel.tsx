@@ -33,7 +33,7 @@ const ACCIDENTALS: Option<Settings['accidentals']>[] = [
 const FRET_COUNTS: Settings['fretCount'][] = [12, 15, 22, 24];
 
 /** A labelled row of chips; exactly one is selected. */
-function Choice<T extends string | number>({
+export function Choice<T extends string | number>({
   title,
   options,
   value,

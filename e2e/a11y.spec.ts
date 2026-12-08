@@ -86,6 +86,22 @@ for (const tab of ['practice', 'jam', 'profile']) {
   });
 }
 
+// F13: Jam in landscape with a chord picked, then with the controls sheet open.
+test('jam screen with a chord and the controls sheet has no axe violations', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('./#/jam');
+  await page.getByRole('button', { name: 'Em', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Em', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(await axeViolations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Controls' }).click();
+  await expect(page.getByRole('dialog', { name: 'Jam controls' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 // F11.2: the Practice tab with a level open, its level sheet, a practice question and the results.
 test('practice tab with open levels and the level sheet has no axe violations', async ({
   page,

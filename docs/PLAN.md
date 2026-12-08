@@ -156,6 +156,9 @@ type Settings = { tuning: Tuning['id']; labels: 'names'|'degrees'|'none'; sound:
                   guitarSound: 'clean'|'overdrive'|'highGain';  // Federico's picks in F4.4
                   volume: number; accidentals: 'sharps'|'flats'|'auto'; fretCount: 12|15|22|24;
                   reduceMotion: boolean; updatedAt: string };
+type Jam = { root: PitchClass; scale: ScaleId; tuning: Tuning['id'];   // Jam mode's picks (F13)
+             position: 'all'|'box1'..'box5'|'3nps1'..'3nps7'; labels: 'names'|'degrees'|'none';
+             updatedAt: string };
 ```
 
 ### Storage layer (sync-ready)
@@ -170,8 +173,8 @@ interface StorageAdapter {            // swappable: LocalStorageAdapter now, Syn
 ```
 
 - Async API even though localStorage is sync, so a network/IndexedDB adapter drops in with no UI changes.
-- Keys namespaced: `os:v1:progress`, `os:v1:settings`, `os:v1:srs`, `os:v1:attempts`.
-- Repositories (`ProgressRepo`, `SrsRepo`, `SettingsRepo`, `AttemptLog`) are the only code that touches the adapter.
+- Keys namespaced: `os:v1:progress`, `os:v1:settings`, `os:v1:srs`, `os:v1:attempts`, `os:v1:jam`.
+- Repositories (`ProgressRepo`, `SrsRepo`, `SettingsRepo`, `AttemptLog`, `JamRepo`) are the only code that touches the adapter.
 - Every record has `updatedAt`; attempts are append-only with UUIDs (cap at last 5,000). This makes future merge simple: union attempts, last-write-wins on records.
 - `schemaVersion` + `migrations/` folder. Export/import progress as JSON in Profile (manual backup now, cheap insurance before sync exists).
 - localStorage ~5 MB limit is plenty; if attempts grow, move to IndexedDB behind the same interface.
@@ -1364,28 +1367,28 @@ Status: shipped
 ### F13. Jam mode
 
 #### F13.1 Scale map
-Status: todo · Read: section 9 (Jam mode)
+Status: shipped · Read: section 9 (Jam mode)
 
 **Tasks**
-- [ ] Jam state (root, scale, tuning, position, labels) persisted; full-width Fretboard with only scale notes, degree colors, root squares
+- [x] Jam state (root, scale, tuning, position, labels) persisted; full-width Fretboard with only scale notes, degree colors, root squares
 
 **Tests**
-- [ ] unit: positions for every scale x root x tuning match `src/theory` (generated table)
-- [ ] visual: E minor pent, D phrygian dropD, F major FACGCE
+- [x] unit: positions for every scale x root x tuning match `src/theory` (generated table)
+- [x] visual: E minor pent, D phrygian dropD, F major FACGCE
 
 **Done when**
-- [ ] Landscape-first layout, portrait fallback
+- [x] Landscape-first layout, portrait fallback
 
 #### F13.2 Controls, chord strip, presets
-Status: todo
+Status: shipped
 
 **Tasks**
-- [ ] Bottom-sheet controls; diatonic chord strip (tap highlights chord tones, long-press strums); presets from section 9
+- [x] Bottom-sheet controls; diatonic chord strip (tap highlights chord tones, long-press strums); presets from section 9
 
 **Tests**
-- [ ] component: chord tap highlights correct tones, others dimmed
-- [ ] e2e: pick a preset in landscape, tap a note, hear it (engine called)
-- [ ] a11y: Jam screen
+- [x] component: chord tap highlights correct tones, others dimmed
+- [x] e2e: pick a preset in landscape, tap a note, hear it (engine called)
+- [x] a11y: Jam screen
 
 **Done when**
 - [ ] **You:** usable one-handed in landscape

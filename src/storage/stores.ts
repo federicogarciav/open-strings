@@ -1,8 +1,15 @@
 import { create } from 'zustand';
 import { LocalStorageAdapter, type StorageAdapter } from './adapter';
 import { migrateStorage } from './migrations';
-import { ProgressRepo, SettingsRepo, type Clock } from './repos';
-import { defaultProgress, defaultSettings, type Progress, type Settings } from './schema';
+import { JamRepo, ProgressRepo, SettingsRepo, type Clock } from './repos';
+import {
+  defaultJam,
+  defaultProgress,
+  defaultSettings,
+  type Jam,
+  type Progress,
+  type Settings,
+} from './schema';
 
 // Zustand stores for the persisted records (docs/PLAN.md F5.2). They hold the defaults until
 // hydrateStores() has read storage; the app shell renders nothing before that. Every change is
@@ -13,6 +20,7 @@ type Repos = {
   clock: Clock;
   settings: SettingsRepo;
   progress: ProgressRepo;
+  jam: JamRepo;
 };
 
 const systemClock: Clock = () => new Date();
@@ -23,6 +31,7 @@ function makeRepos(adapter: StorageAdapter, clock: Clock): Repos {
     clock,
     settings: new SettingsRepo(adapter, clock),
     progress: new ProgressRepo(adapter, clock),
+    jam: new JamRepo(adapter, clock),
   };
 }
 
@@ -49,6 +58,7 @@ type RecordState<K extends string, T> = Record<K, T> & {
 
 export type SettingsState = RecordState<'settings', Settings>;
 export type ProgressState = RecordState<'progress', Progress>;
+export type JamState = RecordState<'jam', Jam>;
 
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   settings: defaultSettings(),
@@ -68,6 +78,15 @@ export const useProgressStore = create<ProgressState>()((set, get) => ({
   },
 }));
 
+export const useJamStore = create<JamState>()((set, get) => ({
+  jam: defaultJam(),
+  update(patch) {
+    const next = repos.jam.stamp({ ...get().jam, ...patch });
+    set({ jam: next });
+    return repos.jam.replace(next);
+  },
+}));
+
 export const useHydrationStore = create<{ hydrated: boolean }>()(() => ({ hydrated: false }));
 
 /** Runs pending migrations, then loads every store. Never rejects: on failure the defaults stay. */
@@ -79,9 +98,14 @@ export async function hydrateStores(): Promise<void> {
     console.warn('Could not finish moving saved data to the new format.', error);
   }
   try {
-    const [settings, progress] = await Promise.all([repos.settings.load(), repos.progress.load()]);
+    const [settings, progress, jam] = await Promise.all([
+      repos.settings.load(),
+      repos.progress.load(),
+      repos.jam.load(),
+    ]);
     useSettingsStore.setState({ settings });
     useProgressStore.setState({ progress });
+    useJamStore.setState({ jam });
   } catch (error) {
     // Storage blocked (a locked-down browser): the app still works, it just won't remember.
     console.warn('Could not read saved data; starting from defaults.', error);
@@ -93,5 +117,6 @@ export async function hydrateStores(): Promise<void> {
 export function resetStores(): void {
   useSettingsStore.setState({ settings: defaultSettings() });
   useProgressStore.setState({ progress: defaultProgress() });
+  useJamStore.setState({ jam: defaultJam() });
   useHydrationStore.setState({ hydrated: false });
 }
