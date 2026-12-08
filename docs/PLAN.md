@@ -397,7 +397,7 @@ Crossing onto the B string? Shift **one more** fret.
 | 3.2 | The B-string shift | Add one fret when crossing to B | `Fretboard` shapes s4->s2, s3->s1 | `findOctave` upper strings |
 | 3.3 | D and G strings | Find via octaves from E/A | `Fretboard` s4/s3 | `findNote` s4/s3, `nameNote` |
 | 3.4 | B and high e | High e = low E; B via octave | `Fretboard` s2/s1 | `findNote` s2/s1 |
-| 3.5 | One note everywhere | Every C on the neck (5 places) | `Fretboard` all Cs | `findNote` all strings |
+| 3.5 | One note everywhere | Every C on the neck (6 places up to fret 12) | `Fretboard` all Cs | `findNote` all strings |
 | 3.6 | Checkpoint | | | mixed |
 
 ### Unit 4: Intervals
@@ -1571,6 +1571,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-06 | Section 4, F5.3 | `guitarSound` is `clean`, `overdrive` or `highGain` (crunch dropped); F5.3 gains a task to self-host the FluidR3 overdrive soundfont and raise its level | Federico picked these three after listening; overdrive sounded a bit quiet |
 | 2026-12-07 | F10.2, F11.2 | F10.2 is wired into the lesson player only; F11.2 gains a box to send practice XP through `awardXp` | The Practice tab is a placeholder until F11 |
 | 2026-12-07 | C2, section 9 (Unit 2) | The 2.5 checkpoint ships untimed; the "timed bonus" is deferred | The app has no timer screen and no rule for the time limit or the bonus XP, so it needs its own design |
+| 2026-12-08 | C3, section 9 (Unit 3) | Lesson 3.5 has 6 places for C up to fret 12 instead of 5 | Standard tuning has one C on each string from the nut to fret 12 |
 
 ---
 
