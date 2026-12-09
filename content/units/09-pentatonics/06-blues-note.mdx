@@ -1,0 +1,69 @@
+---
+id: u9-l6-blues-note
+unit: u9
+order: 6
+title: The blues note
+goals:
+  - Add the b5 to the minor pentatonic to get the blues scale
+  - Play the blues scale in one position
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [blues], roots: [A, E, D, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [blues], roots: [A, E, D, G, C], degrees: [4], ask: both }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [blues],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 13],
+        gaps: [3, 4],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which degree is the blues note?
+      options: [b5, b3, b7]
+      answer: 0
+---
+
+<Card title="One extra note">
+<DegreeRow root="A" scale="blues" />
+
+The blues scale is the minor pentatonic plus one note, the b5. In A it is A C D Eb E G.
+
+<PlayButton notes={['A2', 'C3', 'D3', 'Eb3', 'E3', 'G3', 'A3']} label="Play A blues" />
+
+</Card>
+
+<Card title="The blue note">
+<DegreeRow root="A" scale="blues" highlight={['4', 'b5', '5']} />
+
+The b5 sits between the 4 and the 5, a half step from each. It sounds tense, so players usually pass through it.
+
+</Card>
+
+<Card title="Box 1 plus one">
+<ScaleShape root="A" scale="blues" rootString={6} />
+
+This is box 1 with the b5 added, in seafoam. It shows up on three strings, always one fret from the 4 or the 5.
+
+</Card>
+
+<Card title="In G">
+<ScaleShape root="G" scale="blues" rootString={6} />
+
+The shape moves with the root. G is at fret 3 on the low E string, so G blues sits at frets 2 to 6.
+
+</Card>

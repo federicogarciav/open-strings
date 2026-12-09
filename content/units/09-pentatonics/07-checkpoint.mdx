@@ -1,0 +1,73 @@
+---
+id: u9-l7-checkpoint
+unit: u9
+order: 7
+title: Checkpoint
+goals:
+  - Show you can spell, play and find the pentatonics and the blues scale
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [minorPent, majorPent], roots: [A, E, D, G, C], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [minorPent, blues], roots: [A, E, D, G], degrees: [1, 2, 3, 4, 5], ask: both }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which major pentatonic has the same notes as A minor pentatonic?
+      options: [C major pentatonic, A major pentatonic, E major pentatonic]
+      answer: 0
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [1, 2, 3, 4, 5],
+        frets: [0, 17],
+        gaps: [3, 4],
+      }
+    count: 4
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [majorPent],
+        roots: [C, G, D, A, E],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [blues],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 13],
+        gaps: [3, 4],
+      }
+    count: 2
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5, 4], frets: [0, 12], naturalsOnly: true }
+    count: 2
+---
+
+<Card title="Unit 9 checkpoint">
+<DegreeRow root="A" scale="blues" highlight={['1', 'b3', '4', '5', 'b7']} />
+
+Twelve questions on the whole unit: the minor pentatonic and its five boxes, the major pentatonic, and the blues note. No new ideas, so take your time.
+
+</Card>

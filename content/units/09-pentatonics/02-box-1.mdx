@@ -1,0 +1,68 @@
+---
+id: u9-l2-box-1
+unit: u9
+order: 2
+title: Box 1
+goals:
+  - Play the minor pentatonic in box 1
+  - Find the roots inside the box and move it to any key
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: findNote
+    params: { strings: [6], frets: [0, 12], naturalsOnly: true }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [1],
+        frets: [0, 12],
+        gaps: [3, 4],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which strings carry the root in box 1?
+      options: ['Strings 6, 4 and 1', 'Strings 5, 3 and 2', 'Strings 6, 5 and 4']
+      answer: 0
+---
+
+<Card title="The classic shape">
+<ScaleShape root="A" scale="minorPent" position={1} />
+
+Box 1 puts two notes on every string. For A it sits at frets 5 to 8. It is the first shape most guitarists learn.
+
+</Card>
+
+<Card title="Where the roots sit">
+<Fretboard notes={['A']} root="A" fretRange={[4, 9]} label="The A notes in box 1" />
+
+The root A shows up three times in box 1: on the low E string, the D string and the high e string.
+
+</Card>
+
+<Card title="Slide it to G">
+<ScaleShape root="G" scale="minorPent" position={1} />
+
+The low E root is at fret 3 for G, so box 1 moves to frets 3 to 6. The shape stays the same and the root moves.
+
+</Card>
+
+<Card title="Play it">
+<ScaleShape root="A" scale="minorPent" position={1} />
+
+Play it from the low A up to the high C, one note at a time.
+
+<PlayButton
+  notes={['A2', 'C3', 'D3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5']}
+  label="Play box 1"
+/>
+
+</Card>

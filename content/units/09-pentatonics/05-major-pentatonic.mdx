@@ -1,0 +1,80 @@
+---
+id: u9-l5-major-pentatonic
+unit: u9
+order: 5
+title: Major pentatonic
+goals:
+  - Spell the major pentatonic as 1 2 3 5 6
+  - See that it shares its notes and shapes with the relative minor pentatonic
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5, 4], frets: [0, 12], naturalsOnly: true }
+    count: 4
+  - type: generated
+    generator: spellScale
+    params: { scales: [majorPent], roots: [C, G, D, A], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [majorPent],
+        roots: [C, G, D, A],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [majorPent], roots: [C, G], degrees: [1, 2, 3, 4, 5], ask: both }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which major pentatonic has the same notes as A minor pentatonic?
+      options: [C major pentatonic, A major pentatonic, E major pentatonic]
+      answer: 0
+---
+
+<Card title="A brighter five">
+<DegreeRow root="C" scale="majorPent" />
+
+The major pentatonic is 1 2 3 5 6. In C it is C D E G A. The major 3rd gives it a bright sound.
+
+<PlayButton notes={['C3', 'D3', 'E3', 'G3', 'A3', 'C4']} label="Play C major pentatonic" />
+
+</Card>
+
+<Card title="The same five notes">
+<DegreeRow root="A" scale="minorPent" />
+
+A minor pentatonic is A C D E G, the same notes as C major pentatonic with a different home note.
+
+</Card>
+
+<Card title="One shape, two homes">
+<ScaleShape root="A" scale="minorPent" position={1} />
+
+Box 1 of A minor pentatonic sits at frets 5 to 8. The cherry squares are the A roots.
+
+</Card>
+
+<Card title="Same frets, new root">
+<ScaleShape root="C" scale="majorPent" position={5} label="C major pentatonic, on the frets of A minor box 1" />
+
+These are the same twelve dots. Only the roots changed: the squares are now C, so the box sounds major.
+
+</Card>
+
+<Card title="Find the new root">
+<Fretboard notes={['C']} root="C" fretRange={[4, 9]} label="The C notes in box 1" />
+
+To use box 1 in C major, aim for C: fret 8 on the low E string, fret 5 on the G string and fret 8 on the high e.
+
+</Card>

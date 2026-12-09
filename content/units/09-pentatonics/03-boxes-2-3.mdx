@@ -1,0 +1,59 @@
+---
+id: u9-l3-boxes-2-and-3
+unit: u9
+order: 3
+title: Boxes 2 and 3
+goals:
+  - Play boxes 2 and 3 and see how they connect to box 1
+  - Know that each box starts one note later in the scale
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [2, 3],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 6
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which note of the scale does box 2 start on?
+      options: [The b3, The root, The 4]
+      answer: 0
+---
+
+<Card title="Box 2">
+<ScaleShape root="A" scale="minorPent" position={2} />
+
+Box 2 sits just above box 1, at frets 7 to 10. The first note on each string is the last note of box 1.
+
+</Card>
+
+<Card title="Box 3">
+<ScaleShape root="A" scale="minorPent" position={3} />
+
+Box 3 starts one note higher again, at frets 9 to 13.
+
+</Card>
+
+<Card title="One note later">
+<DegreeRow root="A" scale="minorPent" highlight={['b3', '4']} />
+
+Box 1 starts on the root. Box 2 starts on the b3 and box 3 on the 4. Each box begins on the next note of the scale.
+
+</Card>
+
+<Card title="Another key">
+<ScaleShape root="E" scale="minorPent" position={2} />
+
+Every key has the same five boxes. In E minor pentatonic, box 2 sits at frets 2 to 5.
+
+</Card>

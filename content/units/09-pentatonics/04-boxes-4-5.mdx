@@ -1,0 +1,65 @@
+---
+id: u9-l4-boxes-4-and-5
+unit: u9
+order: 4
+title: Boxes 4 and 5
+goals:
+  - Play boxes 4 and 5 and see how all five boxes cover the neck
+  - Know that box 1 comes round again 12 frets up
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [4, 5],
+        frets: [0, 17],
+        gaps: [3, 4],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: After box 5, which box comes next?
+      options: ['Box 1 again, 12 frets higher', Box 6, Box 3]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which note of the scale does box 5 start on?
+      options: [The b7, The 5, The b3]
+      answer: 0
+---
+
+<Card title="Box 4">
+<ScaleShape root="A" scale="minorPent" position={4} minFret={12} />
+
+Box 4 starts on the 5 and sits at frets 12 to 15 in A.
+
+</Card>
+
+<Card title="Box 5">
+<ScaleShape root="A" scale="minorPent" position={5} minFret={12} />
+
+Box 5 starts on the b7 and sits at frets 14 to 17.
+
+</Card>
+
+<Card title="Back to box 1">
+<ScaleShape root="A" scale="minorPent" position={1} minFret={12} />
+
+After box 5 the pattern starts over. Box 1 comes round again 12 frets higher, at frets 17 to 20.
+
+</Card>
+
+<Card title="The whole neck">
+<DegreeRow root="A" scale="minorPent" highlight={['5', 'b7']} />
+
+Box 4 starts on the 5 and box 5 on the b7. Five boxes, one for each note of the scale, cover the whole neck.
+
+</Card>

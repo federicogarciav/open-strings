@@ -1,0 +1,69 @@
+---
+id: u9-l1-minor-pentatonic
+unit: u9
+order: 1
+title: Minor pentatonic
+goals:
+  - Name the five notes of a minor pentatonic scale as 1 b3 4 5 b7
+  - Spell it in any key and find its notes on one string
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [minorPent], roots: [A, E, D, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [minorPent], roots: [A, E], degrees: [1, 2, 3, 4, 5], ask: both }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, E, D, G, C],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many notes does a pentatonic scale have?
+      options: [Five, Six, Seven]
+      answer: 0
+---
+
+<Card title="Five notes">
+<DegreeRow root="A" scale="minorPent" />
+
+Penta means five. The minor pentatonic keeps five notes: 1 b3 4 5 b7. In A they are A C D E G.
+
+<PlayButton notes={['A2', 'C3', 'D3', 'E3', 'G3', 'A3']} label="Play A minor pentatonic" />
+
+</Card>
+
+<Card title="Root, b3 and 5">
+<DegreeRow root="A" scale="minorPent" highlight={['1', 'b3', '5']} />
+
+The root, the b3 and the 5 are the notes of an A minor chord: A C E.
+
+</Card>
+
+<Card title="Same formula, new root">
+<DegreeRow root="E" scale="minorPent" />
+
+E minor pentatonic is E G A B D. The degrees stay the same in every key and only the note names change.
+
+</Card>
+
+<Card title="Near the nut">
+<Fretboard notes={['A', 'C', 'D', 'E', 'G']} strings={[6, 5]} root="A" fretRange={[0, 5]} label="A minor pentatonic notes on the low E and A strings" />
+
+All five notes sit on the low E and A strings near the nut. The root A is at fret 5 on the low E string.
+
+</Card>
