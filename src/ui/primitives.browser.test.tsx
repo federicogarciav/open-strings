@@ -125,6 +125,17 @@ describe('ProgressBar', () => {
     expect(fill.width).toBeCloseTo(50, 0);
   });
 
+  it('on wood, the string is ivory (F16.2)', async () => {
+    const screen = await render(<ProgressBar value={0.5} label="Lesson" onWood />);
+    const fill = getComputedStyle(screen.getByTestId('progress-fill').element());
+    const ivory = getComputedStyle(document.documentElement).getPropertyValue('--on-primary');
+    const probe = document.createElement('div');
+    probe.style.color = ivory;
+    document.body.append(probe);
+    expect(fill.backgroundColor).toBe(getComputedStyle(probe).color);
+    probe.remove();
+  });
+
   it('clamps values outside 0 to 1', async () => {
     const screen = await render(
       <>

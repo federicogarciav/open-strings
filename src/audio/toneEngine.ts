@@ -17,7 +17,8 @@ type ReverbLike = { toDestination(): unknown; ready: Promise<void> };
 
 /** The parts of Tone the engine uses, so tests can hand in a fake. */
 export type ToneLike = {
-  setContext(context: AudioContext): void;
+  setContext(context: AudioContext, disposeOld?: boolean): void;
+  getContext(): { rawContext: unknown };
   Sampler: new (options: {
     urls: Record<string, string>;
     baseUrl: string;
@@ -94,7 +95,9 @@ export class ToneSamplerEngine extends LazyEngine {
 
   protected async load(context: AudioContext): Promise<void> {
     const Tone = await this.loadTone();
-    Tone.setContext(context);
+    // Close the context Tone opened on import, so the app keeps its one AudioContext. On a retry
+    // Tone already wraps the app's context, and closing "the old one" would silence the app.
+    Tone.setContext(context, Tone.getContext().rawContext !== context);
     const reverb = new Tone.Reverb(REVERB);
     reverb.toDestination();
     let sampler: SamplerLike | undefined;

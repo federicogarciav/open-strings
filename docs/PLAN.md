@@ -346,13 +346,13 @@ quiz:
 ---
 
 <Card title="Same note, higher">
-<Fretboard fretRange={[0,7]} markers={[{string:6,fret:3,degree:1},{string:4,fret:5,degree:1}]} />
+<Fretboard fretRange={[0,7]} root="G" markers={[{string:6,fret:3},{string:4,fret:5}]} />
 Two strings up, two frets right. Same note, one octave higher.
 <PlayButton notes={["G2","G3"]} />
 </Card>
 
 <Card title="The B-string shift">
-<Fretboard fretRange={[0,9]} markers={[{string:4,fret:5,degree:1},{string:2,fret:8,degree:1}]} />
+<Fretboard fretRange={[0,9]} root="G" markers={[{string:4,fret:5},{string:2,fret:8}]} />
 Crossing onto the B string? Shift **one more** fret.
 </Card>
 ```
@@ -1841,6 +1841,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-07 | C4, F6.2 | `nameInterval` names the root as `buildInterval` does (G# up to A, not Ab up to A), and its test checks the spelling rule instead of the neck's default name | The theory review of unit 4 found prompts whose right answer was wrong on paper |
 | 2026-12-08 | F15.3 | "Mutation workflow green; all suites green on `main`" is now two boxes: all suites green on `main`, and a **You:** box for the mutation workflow, checked after shipping | The workflow only tests pushed code, and `/ship-commit` won't push while a box is open |
 | 2026-12-09 | Section 7, F16 | Added F16 Frontend refresh: direction A (Songbook) from the UI audit, plus the wood lesson header with an edge-to-edge board on phones and round note chips; section 7 gains motion tokens, a second shape (round) for note chips, wood behind the lesson header, and a desktop rail | Federico picked direction A plus those two pieces of B from the audit mockups |
+| 2026-12-09 | Section 8, C7 | Lesson boards no longer take a hand-typed `degree` on a marker. A board with `root` works out the degrees from src/theory, and the section 8 example uses `root="G"` | The audit found lesson degrees typed by hand, which src/theory should decide |
 
 ---
 

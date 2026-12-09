@@ -66,7 +66,7 @@ function LessonNode({
         data-state={lesson.state}
         aria-label={`${lesson.number} ${lesson.title}, ${lesson.state}`}
         onClick={(e) => onOpen(lesson, e.currentTarget)}
-        className={`relative flex min-h-16 w-full scroll-my-2 items-center gap-4 rounded-ui px-2 py-2 text-left transition-colors duration-(--dur-fast) ease-out hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
+        className={`relative flex min-h-16 w-full scroll-my-2 items-center gap-4 rounded-ui px-2 py-2 text-left hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
       >
         <span
           aria-hidden="true"
@@ -112,10 +112,15 @@ function UnitSection({
         {/* The body binding is the one ornament (section 7). */}
         <div className="binding" aria-hidden="true" />
         <div className="flex gap-3">
+          {/* A songbook chapter: a large Caslon unit number heads it (section 7). */}
+          <p
+            data-testid="unit-number"
+            className="shrink-0 font-display text-title leading-none font-bold text-gold-text tabular-nums"
+          >
+            <span className="sr-only">Unit </span>
+            {unit.number}
+          </p>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
-              {`Unit ${unit.number}`}
-            </p>
             <h2 className="text-heading leading-tight">{unit.title}</h2>
             <p className="text-caption text-muted">{unit.summary}</p>
             <div className="mt-1 flex items-center gap-3">

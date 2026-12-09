@@ -137,7 +137,9 @@ function QuestionRun({
         data-testid="question-body"
         data-result={result ?? undefined}
         data-motion={motion}
-        className={result === 'wrong' && animate ? 'animate-[shake_250ms_ease-out]' : ''}
+        className={
+          result === 'wrong' && animate ? 'animate-[shake_var(--dur-slow)_var(--ease-out)]' : ''
+        }
       >
         <Body
           question={q}
@@ -155,7 +157,7 @@ function QuestionRun({
             data-testid="feedback"
             data-result={result}
             data-motion={motion}
-            className={`rounded-ui border px-4 py-3 ${animate ? 'animate-[verdict-rise_180ms_var(--ease-out)]' : ''} ${
+            className={`rounded-ui border px-4 py-3 ${animate ? 'animate-[verdict-rise_var(--dur-base)_var(--ease-out)]' : ''} ${
               result === 'correct'
                 ? 'border-success bg-success-bg text-success'
                 : 'border-error bg-surface text-error'

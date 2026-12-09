@@ -44,7 +44,7 @@ export function TabBar({ rail = false }: { rail?: boolean }) {
               aria-label={to === '/practice' && due > 0 ? `${label}, ${due} due` : undefined}
               // Active = ink with a short ink bar under the label; inactive = muted. Both pass AA.
               className={({ isActive }) =>
-                `flex transition-colors duration-(--dur-fast) ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-text ${
+                `flex focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-text ${
                   rail
                     ? `min-h-11 items-center gap-3 rounded-ui px-3 text-body ${isActive ? 'bg-surface-2' : 'hover:bg-surface-2'}`
                     : 'min-h-14 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-caption'

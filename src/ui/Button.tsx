@@ -38,7 +38,7 @@ export function Button({
     <button
       type={type}
       data-variant={variant}
-      className={`inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-ui px-5 text-body font-semibold transition-colors duration-(--dur-fast) ease-out ${FOCUS_RING} ${VARIANTS[variant]} ${DISABLED} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-ui px-5 text-body font-semibold ${FOCUS_RING} ${VARIANTS[variant]} ${DISABLED} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     />
   );

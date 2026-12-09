@@ -64,7 +64,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
         data-testid="sheet-panel"
         data-motion={motion}
         className={`absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-ui border-t border-text bg-surface pt-2 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-[max(1rem,env(safe-area-inset-bottom))] ${
-          motion === 'full' ? 'animate-[rise-in_250ms_ease-out]' : ''
+          motion === 'full' ? 'animate-[rise-in_var(--dur-slow)_var(--ease-out)]' : ''
         }`}
       >
         <div className="flex items-center justify-between gap-2">

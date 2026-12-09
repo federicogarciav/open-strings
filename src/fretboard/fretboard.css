@@ -110,5 +110,5 @@
 }
 
 .mk-pulse {
-  animation: pulse-once 250ms ease-out;
+  animation: pulse-once var(--dur-slow) var(--ease-out);
 }

@@ -70,7 +70,7 @@ function DrillCard({ lock, onOpen }: { lock: DrillLock; onOpen: () => void }) {
       <button
         type="button"
         onClick={onOpen}
-        className={`flex min-h-16 w-full items-center gap-3 rounded-ui border border-border bg-surface p-4 text-left transition-colors duration-(--dur-fast) ease-out hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
+        className={`flex min-h-16 w-full items-center gap-3 rounded-ui border border-border bg-surface p-4 text-left hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="font-display text-heading leading-snug">{drill.title}</span>

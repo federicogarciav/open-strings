@@ -46,7 +46,10 @@ describe('GoalRing', () => {
     });
     const moving = arc(full.getByRole('progressbar').element());
     expect(moving.getAttribute('data-motion')).toBe('full');
-    expect(getComputedStyle(moving).transitionDuration).not.toBe('0s');
+    // Section 7: it fades in (opacity), never by animating the stroke.
+    expect(getComputedStyle(moving).animationName).toBe('fade-in');
+    expect(getComputedStyle(moving).animationDuration).not.toBe('0s');
+    expect(getComputedStyle(moving).transitionProperty).not.toContain('stroke');
     await full.unmount();
 
     const reduced = await render(<GoalRing xp={5} goal={10} />, {
@@ -54,6 +57,7 @@ describe('GoalRing', () => {
     });
     const still = arc(reduced.getByRole('progressbar').element());
     expect(still.getAttribute('data-motion')).toBe('reduced');
+    expect(getComputedStyle(still).animationName).toBe('none');
     expect(getComputedStyle(still).transitionDuration).toBe('0s');
   });
 

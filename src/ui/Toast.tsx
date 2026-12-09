@@ -15,7 +15,8 @@ type ToastProps = {
   action?: { label: string; onClick: () => void };
 };
 
-const EXIT_MS = 150;
+/** --dur-base: how long a timed-out toast takes to fade. */
+const EXIT_MS = 180;
 
 const BORDER: Record<ToastTone, string> = {
   info: 'border-text',
@@ -34,7 +35,7 @@ export function Toast({ message, tone = 'info', onDismiss, duration, action }: T
   });
   const canDismiss = onDismiss !== undefined;
 
-  // F16.7: a toast that times out fades for its last 150 ms; a tap on Dismiss is instant.
+  // F16.7: a toast that times out fades for its last EXIT_MS; a tap on Dismiss is instant.
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     if (duration === undefined || !canDismiss) return;
@@ -56,8 +57,8 @@ export function Toast({ message, tone = 'info', onDismiss, duration, action }: T
         motion !== 'full'
           ? ''
           : leaving
-            ? 'animate-[sink-out_150ms_var(--ease-out)_forwards]'
-            : 'animate-[rise-in_200ms_ease-out]'
+            ? 'animate-[sink-out_var(--dur-base)_var(--ease-out)_forwards]'
+            : 'animate-[rise-in_var(--dur-base)_var(--ease-out)]'
       }`}
     >
       <span className="flex-1">{message}</span>

@@ -122,6 +122,14 @@ it('unit headers show the unit and how much of it is done', async () => {
 
   // F16.7: the unit number in the header names the unit; there is no color swatch.
   expect(unitB.getByTestId('unit-swatch').query()).toBeNull();
+
+  // Section 7: a songbook chapter, headed by a large Caslon unit number.
+  const number = unitB.getByTestId('unit-number').element();
+  expect(number.textContent).toBe('Unit 2');
+  const style = getComputedStyle(number);
+  expect(style.fontFamily).toContain('Libre Caslon');
+  const title = unitB.getByRole('heading', { level: 2 }).element();
+  expect(parseFloat(style.fontSize)).toBeGreaterThan(parseFloat(getComputedStyle(title).fontSize));
 });
 
 it('Start opens the current lesson', async () => {

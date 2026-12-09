@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { z } from 'zod';
 import { Fretboard, type FretMarker } from '../../fretboard';
-import { TUNINGS, type TuningId } from '../../theory';
+import {
+  TUNINGS,
+  degreeLabel,
+  intervalBetween,
+  noteAt,
+  samePitchClass,
+  type PitchClass,
+  type TuningId,
+} from '../../theory';
 import { Chip } from '../../ui';
 import { defineDiagram, useDiagramTuning } from './diagram';
 import { fretboardSpots } from './positions';
@@ -16,6 +24,16 @@ const SHORT_NAMES: Record<TuningId, string> = {
   facgce: 'FACGCE',
 };
 
+/**
+ * A note's degree from the root, by src/theory, so content never types one by hand. Every note
+ * gets one when the board shows degrees; otherwise only the root is marked, as the square.
+ */
+function degreeFrom({ root, labels }: Props, note: PitchClass): string | undefined {
+  if (!root) return undefined;
+  if (samePitchClass(note, root)) return '1';
+  return labels === 'degrees' ? degreeLabel(intervalBetween(root, note)) : undefined;
+}
+
 function LessonFretboardView(props: Props) {
   const lessonTuning = useDiagramTuning();
   const toggle = props.tunings;
@@ -25,17 +43,19 @@ function LessonFretboardView(props: Props) {
   const tuning = picked ? TUNINGS[picked] : lessonTuning;
   const notes = props.notes ?? [];
   const { range, found } = fretboardSpots(props, tuning);
+  const spelling = props.root ? { key: { tonic: props.root, mode: 'major' as const } } : undefined;
   const markers: FretMarker[] = [
     ...found.flatMap((spotsOfNote, i) =>
       spotsOfNote.map((p) => ({
         ...p,
         name: notes[i],
-        degree: notes[i] === props.root ? '1' : undefined,
+        degree: degreeFrom(props, notes[i]!),
       })),
     ),
-    ...(props.markers ?? []).map(({ degree, ...m }) => ({
+    ...(props.markers ?? []).map((m) => ({
       ...m,
-      degree: degree === undefined ? undefined : String(degree),
+      // Spelled from the root, so G# in E is a 3rd and not an Ab (a b4).
+      degree: degreeFrom(props, noteAt(tuning, m, spelling).pc),
     })),
   ];
   const board = (

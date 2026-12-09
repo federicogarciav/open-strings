@@ -22,7 +22,7 @@ export function HeartBar({ hearts, max = 5 }: HeartBarProps) {
           data-heart={i < full ? 'full' : 'empty'}
           data-heart-lost={i === lost ? '' : undefined}
           className={`${i < full ? 'text-error in-[.on-wood]:stroke-on-primary' : 'text-fret'} ${
-            i === lost ? 'animate-[heart-lose_250ms_var(--ease-out)]' : ''
+            i === lost ? 'animate-[heart-lose_var(--dur-slow)_var(--ease-out)]' : ''
           }`}
         />
       ))}

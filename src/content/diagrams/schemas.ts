@@ -65,7 +65,7 @@ export const fretboardSchema = z.strictObject({
       z.strictObject({
         string: stringNumber,
         fret: fretNumber,
-        degree: z.union([z.string(), z.number()]).optional(),
+        // No degree: a marked note's degree comes from `notes` and `root`, worked out by theory.
         label: z.string().optional(),
       }),
     )

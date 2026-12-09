@@ -16,6 +16,7 @@ import { TUNINGS, formatNote, type FretPos } from '../theory';
 import { MotionProvider } from '../ui';
 import { countTapTargets, smallTapTargets } from '../ui/testing/tapTargets';
 import { QUESTION_COMPONENTS, QuestionView } from '.';
+import { useBoardView } from './boardView';
 
 // Audio is mocked at our own AudioEngine interface (docs/PLAN.md section 10), never at Tone.
 const engine = vi.hoisted(() => ({
@@ -460,6 +461,7 @@ describe('nameNote never shows its answer', () => {
 
 describe('the board in view', () => {
   afterEach(async () => {
+    useBoardView.setState({ view: 'horizontal' });
     await page.viewport(390, 844);
   });
 
@@ -514,6 +516,22 @@ describe('the board in view', () => {
     ]) {
       expect(markerAt(p), `shape note at ${p.string}:${p.fret}`).not.toBeNull();
     }
+  });
+
+  it('keeps the vertical view through Check and on to the next question (F3.5)', async () => {
+    const q1 = questionOf('findNote');
+    const q2 = generateQuestion('findNote', CASES.findNote[1], TUNINGS.standard, createRng(8), 2);
+    const toggle = (screen: RenderResult) => screen.getByRole('button', { name: 'Vertical view' });
+    const { screen } = await renderQuestion(q1);
+    await toggle(screen).click();
+    await expect.element(toggle(screen)).toHaveAttribute('aria-pressed', 'true');
+    await answer(screen, q1, true);
+    await expect.element(toggle(screen)).toHaveAttribute('aria-pressed', 'true');
+    // A lesson draws each question afresh (its own key): the view the player chose stays.
+    screen.rerender(<QuestionView key="next" question={q2} />);
+    await expect.element(toggle(screen)).toHaveAttribute('aria-pressed', 'true');
+    await toggle(screen).click();
+    await expect.element(toggle(screen)).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('in portrait, shows the whole moved chord after Check', async () => {

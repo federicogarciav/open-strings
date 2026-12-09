@@ -72,7 +72,8 @@ describe('primitives respect reduceMotion', () => {
     fakeReducedMotion(false);
     const screen = await render(<ProgressBar value={0.5} label="P" />);
     const fill = screen.getByTestId('progress-fill').element();
-    expect(getComputedStyle(fill).transitionDuration).toMatch(/^0\.2s|^200ms/);
+    // The --dur-base token (section 7).
+    expect(getComputedStyle(fill).transitionDuration).toBe('0.18s');
     const moving = durations(fill).filter((d) => d > 0);
     expect(moving.length).toBeGreaterThan(0);
     for (const seconds of moving) {
@@ -188,6 +189,26 @@ describe('F16.7 exits', () => {
       }
     },
   );
+
+  it('a toast starts fading a whole --dur-base before it goes, so the fade ends on screen', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const screen = await render(
+        <MotionProvider reduceMotion={false}>
+          <Toast message="Hi" duration={1000} onDismiss={() => {}} />
+        </MotionProvider>,
+      );
+      vi.advanceTimersByTime(1000 - 180);
+      // Two frames for React to render the timer's state. Not expect.poll: it would advance the
+      // fake timers itself and hide a fade that starts late.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const toast = () => getComputedStyle(screen.getByTestId('toast').element());
+      expect(toast().animationName).toBe('sink-out');
+      expect(toast().animationDuration).toBe('0.18s');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('MotionProvider', () => {

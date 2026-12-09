@@ -90,9 +90,79 @@ describe('Fretboard', () => {
     expect(all(screen, '[data-marker]')[0]?.dataset.degree).toBe('1');
   });
 
+  it('labels each note with its degree from the root, worked out by src/theory', async () => {
+    const screen = await render(
+      <LessonTuning value="standard">
+        <C.Fretboard
+          notes={['E', 'A', 'D', 'G', 'B', 'F']}
+          strings={[3, 6]}
+          fretRange={[0, 1]}
+          root="G"
+          labels="degrees"
+        />
+      </LessonTuning>,
+    );
+    // G is the root; E is its 6th, F its b7.
+    await expect
+      .poll(() =>
+        all(screen, '[data-marker]')
+          .map((m) => `s${m.dataset.stringPos}f${m.dataset.fretPos}:${m.dataset.degree}`)
+          .sort(),
+      )
+      .toEqual(['s3f0:1', 's6f0:6', 's6f1:b7']);
+  });
+
+  it('labels hand-placed spots with their degree too, in the lesson tuning', async () => {
+    const open = [6, 3, 2].map((string) => ({ string, fret: 0 }));
+    const degrees = async (tuning: 'standard' | 'facgce') => {
+      const screen = await render(
+        <LessonTuning value={tuning}>
+          <C.Fretboard markers={open} root="G" labels="degrees" fretRange={[0, 4]} />
+        </LessonTuning>,
+      );
+      await expect.poll(() => all(screen, '[data-marker]').length).toBe(3);
+      const found = all(screen, '[data-marker]')
+        .map((m) => `s${m.dataset.stringPos}:${m.dataset.degree}`)
+        .sort();
+      await screen.unmount();
+      return found;
+    };
+    // Standard: E, G, B are the 6th, root and 3rd of G. FACGCE: F, G, C are the b7, root and 4th.
+    expect(await degrees('standard')).toEqual(['s2:3', 's3:1', 's6:6']);
+    expect(await degrees('facgce')).toEqual(['s2:4', 's3:1', 's6:b7']);
+  });
+
+  it('spells hand-placed spots from the root, so sharp keys get the right degree', async () => {
+    // String 3 fret 1 is G# (the 3rd of E), string 2 fret 4 is D# (the 7th of E). Spelled with no
+    // key they would read Ab and Eb, a b4 and a b8.
+    const screen = await render(
+      <C.Fretboard
+        markers={[
+          { string: 3, fret: 1 },
+          { string: 2, fret: 4 },
+        ]}
+        root="E"
+        labels="degrees"
+        fretRange={[0, 4]}
+      />,
+    );
+    await expect.poll(() => all(screen, '[data-marker]').length).toBe(2);
+    const found = all(screen, '[data-marker]')
+      .map((m) => `s${m.dataset.stringPos}:${m.dataset.degree}`)
+      .sort();
+    expect(found).toEqual(['s2:7', 's3:3']);
+  });
+
   it('shows an error box for bad props', async () => {
     await expectError('Fretboard', { fretRange: [5, 2] });
     await expectError('Fretboard', { fretRange: [0, 5], notes: ['H'] });
+  });
+
+  it('takes no hand-typed degree: the board works it out (section 8)', async () => {
+    await expectError('Fretboard', {
+      fretRange: [0, 4],
+      markers: [{ string: 6, fret: 0, degree: 6 }],
+    });
   });
 
   describe('tuning toggle', () => {

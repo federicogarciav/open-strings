@@ -9,6 +9,7 @@ import type {
   TapQuestion,
 } from '../engine';
 import { Fretboard, type FretMarker } from '../fretboard';
+import { useBoardView } from './boardView';
 import {
   TUNINGS,
   noteAt,
@@ -41,7 +42,7 @@ export type BodyProps<Q extends Question> = {
 const Stage = ({ on, children }: { on?: boolean; children: ReactNode }) =>
   on ? <div className="on-wood -mx-4 px-2 pb-3">{children}</div> : children;
 
-const PULSE = 'animate-[pulse-answer_250ms_var(--ease-out)]';
+const PULSE = 'animate-[pulse-answer_var(--dur-slow)_var(--ease-out)]';
 
 const key = (p: FretPos) => `${p.string}:${p.fret}`;
 
@@ -81,6 +82,7 @@ export function TapBody({
   result,
   stage,
 }: BodyProps<TapQuestion>) {
+  const { view: boardView, setView: setBoardView } = useBoardView();
   const { board, mode, reveal, shapes } = q.payload;
   const tapped = response.kind === 'tap' ? response.positions : [];
   const shown = board.shown.map((m) => asMarker(m));
@@ -129,6 +131,8 @@ export function TapBody({
       <Fretboard
         // A fresh board once checked: the selection gives way to the answer markers.
         key={open ? 'open' : 'checked'}
+        orientation={boardView}
+        onOrientationChange={setBoardView}
         tuning={TUNINGS[board.tuning]}
         fretRange={fretRange}
         highlightRange={highlightRange}
@@ -181,6 +185,7 @@ export function ChoiceBody({
   stage,
 }: BodyProps<ChoiceQuestion> & { labelledBy: string }) {
   const name = useId();
+  const { view: boardView, setView: setBoardView } = useBoardView();
   const chosen = response.kind === 'choice' ? response.index : null;
   const { board, notes, options } = q.payload;
   // Note names are short: round chips in a row, like the notes on a fret marker.
@@ -190,6 +195,8 @@ export function ChoiceBody({
       {board && (
         <Stage on={stage}>
           <Fretboard
+            orientation={boardView}
+            onOrientationChange={setBoardView}
             tuning={TUNINGS[board.tuning]}
             {...view(widen(board.fretRange), board.shown)}
             markers={board.shown.map((m) => asMarker(m))}
@@ -234,7 +241,7 @@ export function ChoiceBody({
             <label
               key={option}
               data-option={i}
-              className={`relative flex items-center transition-transform duration-(--dur-fast) ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-text has-[:enabled]:active:scale-[0.97] ${shape} ${tone} ${isAnswer && result === 'correct' ? PULSE : ''}`}
+              className={`relative flex items-center transition-transform duration-(--dur-fast) ease-(--ease-out) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-text has-[:enabled]:active:scale-[0.97] ${shape} ${tone} ${isAnswer && result === 'correct' ? PULSE : ''}`}
             >
               <input
                 type="radio"
@@ -282,7 +289,7 @@ function NoteButton(props: {
       aria-label={props.label}
       onClick={props.onClick}
       disabled={props.disabled}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-ui border border-border bg-surface px-3.5 text-body font-medium text-text transition-colors duration-150 ease-out disabled:cursor-default ${FOCUS_RING}`}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-ui border border-border bg-surface px-3.5 text-body font-medium text-text disabled:cursor-default ${FOCUS_RING}`}
     >
       {props.children}
     </button>

@@ -22,7 +22,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       aria-pressed={pressed}
-      className={`inline-flex size-11 items-center justify-center rounded-ui text-text transition-colors duration-(--dur-fast) ease-out enabled:hover:bg-surface-2 enabled:active:bg-surface-2 aria-pressed:bg-surface-2 disabled:text-muted ${FOCUS_RING} ${className}`}
+      className={`inline-flex size-11 items-center justify-center rounded-ui text-text enabled:hover:bg-surface-2 enabled:active:bg-surface-2 aria-pressed:bg-surface-2 disabled:text-muted ${FOCUS_RING} ${className}`}
       {...rest}
     >
       {children}

@@ -42,7 +42,7 @@ export function Chip({ children, degree, selected = false, onClick }: ChipProps)
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`${BASE} min-h-11 min-w-11 transition-colors duration-150 ease-out ${FOCUS_RING} ${
+      className={`${BASE} min-h-11 min-w-11 ${FOCUS_RING} ${
         selected
           ? 'border-text bg-text text-on-primary'
           : 'border-border bg-surface text-text hover:bg-surface-2'

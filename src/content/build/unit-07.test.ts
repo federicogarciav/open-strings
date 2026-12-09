@@ -248,25 +248,22 @@ describe('unit 7: keys', () => {
     for (const riff of riffs) for (const pc of tabNotes(riff)) expect(g).toContain(pc);
   });
 
-  // The open-string boards of 7.4 mark each open string with its degree in the key they name.
-  it('marks the open strings with their degree in the key the label names', () => {
+  // The open-string boards of 7.4 mark each open string that is in the key the label names, with
+  // that key as the root, so src/theory labels each one with its degree.
+  it('marks the open strings in the key the label names, rooted on that key', () => {
     let boards = 0;
     for (const card of cardsOf(lessons()[3]!.text)) {
       const key = /label="Open strings in ([A-G][#b]?) major"/.exec(card)?.[1] as
         PitchClass | undefined;
       if (!key) continue;
       boards++;
+      expect(/root="([A-G][#b]?)"/.exec(card)?.[1], `root of ${key} major`).toBe(key);
       const scale = keyScale({ tonic: key, mode: 'major' });
-      const marks = [...card.matchAll(/\{ string: (\d), fret: 0, degree: (\d) \}/g)].map((m) => ({
-        string: Number(m[1]),
-        degree: Number(m[2]),
-      }));
+      const marks = [...card.matchAll(/\{ string: (\d), fret: 0 \}/g)].map((m) => Number(m[1]));
       // Every open string that is a note of the key, and no other.
-      const expected = [6, 5, 4, 3, 2, 1].flatMap((string) => {
-        const pc = noteAt(TUNINGS.standard, { string, fret: 0 }).pc;
-        const at = scale.findIndex((n) => n === pc);
-        return at < 0 ? [] : [{ string, degree: at + 1 }];
-      });
+      const expected = [6, 5, 4, 3, 2, 1].filter((string) =>
+        scale.includes(noteAt(TUNINGS.standard, { string, fret: 0 }).pc),
+      );
       expect(marks, `open strings in ${key} major`).toEqual(expected);
     }
     expect(boards).toBeGreaterThanOrEqual(3);

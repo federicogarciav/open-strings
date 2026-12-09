@@ -22,7 +22,7 @@ export function Switch({ label, checked, onChange }: SwitchProps) {
       {label}
       <span
         aria-hidden="true"
-        className={`relative h-7 w-12 shrink-0 rounded-full border ${animate && `transition-colors ${animate}`} ${
+        className={`relative h-7 w-12 shrink-0 rounded-full border ${
           checked ? 'border-text bg-text' : 'border-border bg-surface-2'
         }`}
       >

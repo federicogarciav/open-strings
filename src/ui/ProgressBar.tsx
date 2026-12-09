@@ -23,8 +23,8 @@ export function ProgressBar({ value, label, onWood = false }: ProgressBarProps) 
       <div
         data-testid="progress-fill"
         data-motion={motion}
-        className={`h-full origin-left rounded-[3px] ${onWood ? 'bg-inlay' : 'bg-gold'} ${
-          motion === 'full' ? 'transition-transform duration-200 ease-(--ease-out)' : ''
+        className={`h-full origin-left rounded-[3px] ${onWood ? 'bg-on-primary' : 'bg-gold'} ${
+          motion === 'full' ? 'transition-transform duration-(--dur-base) ease-(--ease-out)' : ''
         }`}
         style={{ transform: `scaleX(${percent / 100})` }}
       />

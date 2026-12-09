@@ -40,8 +40,11 @@ export function GoalRing({ xp, goal }: GoalRingProps) {
           strokeWidth={STROKE}
         />
         <circle
+          // New XP draws the arc afresh, fading in: section 7 animates only transform and opacity.
+          key={earned}
           data-testid="goal-arc"
           data-motion={motion}
+          className={motion === 'full' ? 'animate-[fade-in_var(--dur-base)_var(--ease-out)]' : ''}
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={RADIUS}
@@ -51,9 +54,6 @@ export function GoalRing({ xp, goal }: GoalRingProps) {
           strokeLinecap={share > 0 && share < 1 ? 'round' : 'butt'}
           strokeDasharray={LENGTH}
           strokeDashoffset={offset}
-          className={
-            motion === 'full' ? 'transition-[stroke-dashoffset] duration-250 ease-out' : ''
-          }
         />
       </svg>
       <span aria-hidden="true" className="text-caption font-semibold text-text tabular-nums">

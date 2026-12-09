@@ -83,7 +83,7 @@ body {
   outline-color: var(--on-primary);
 }
 
-/* Section 7: motion is 150 to 250 ms ease-out, and off when the OS asks for less motion. */
+/* Section 7: motion uses the --dur-* and --ease-* tokens, and stops when the OS asks for less motion. */
 @keyframes shake {
   0%,
   100% {

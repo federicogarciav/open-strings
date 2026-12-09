@@ -112,10 +112,11 @@ function fakeTone() {
   // Tone's own clock runs 0.1 s ahead of the context (its default lookAhead).
   let context: { currentTime: number } = { currentTime: 0 };
   const tone = {
-    setContext: (c: { currentTime: number }) => {
-      calls.setContext(c);
+    setContext: (c: { currentTime: number }, disposeOld?: boolean) => {
+      calls.setContext(c, disposeOld);
       context = c;
     },
+    getContext: () => ({ rawContext: context }),
     now: () => context.currentTime + 0.1,
     Sampler,
     Reverb,
@@ -176,7 +177,8 @@ describe('ToneSamplerEngine state', () => {
     expect(unlock).toHaveBeenCalledTimes(1);
     expect(engine.state).toBe('loading');
     await samplerCreated(fake);
-    expect(fake.calls.setContext).toHaveBeenCalledWith(context);
+    // The context Tone opened on import is closed, so the app keeps its one AudioContext.
+    expect(fake.calls.setContext).toHaveBeenCalledWith(context, true);
     expect(engine.ready).toBe(false);
     fake.loaded();
     await done;
@@ -229,6 +231,11 @@ describe('ToneSamplerEngine state', () => {
     expect(engine.state).toBe('ready');
     expect(loadTone).toHaveBeenCalledTimes(2);
     expect(states).toEqual(['loading', 'error', 'loading', 'ready']);
+    // Tone already wraps the app's context by then: closing "the old one" would close the app's.
+    expect(fake.calls.setContext.mock.calls.map(([, disposeOld]) => disposeOld)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it('ends in error when Tone itself fails to load', async () => {
