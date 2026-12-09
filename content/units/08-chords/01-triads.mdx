@@ -1,0 +1,53 @@
+---
+id: u8-l1-triads
+unit: u8
+order: 1
+title: Triads
+goals:
+  - Build a triad from a root, a 3rd and a 5th
+  - Know that a chord is stacked notes of the scale
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [C, D, E, F, G, A], qualities: [maj], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params: { intervals: [M3, P5], strings: [6, 5], frets: [0, 7] }
+    count: 4
+---
+
+<Card title="Three notes, every other one">
+<DegreeRow root="C" scale="major" highlight={['1', '3', '5']} />
+
+A triad is three notes. Take a scale note, skip one, take the next, skip one, take the next. In C major that gives C, E and G: the 1st, 3rd and 5th degrees.
+
+<PlayButton notes={['C3', 'E3', 'G3']} label="Play C, E, G one by one" />
+
+</Card>
+
+<Card title="Same recipe in G">
+<DegreeRow root="G" scale="major" highlight={['1', '3', '5']} />
+
+Start on G and use the same recipe: G, B and D. The root names the chord, so this is G major. The recipe works from any root, with the notes of that root's major scale.
+
+</Card>
+
+<Card title="On the neck">
+<ChordBox root="C" quality="maj" rootString={5} />
+
+Play the three notes together and you have a chord. This is C major as a barre chord, root on string 5 at fret 3. The low string is muted and the other five spell C, G, C, E and G: only the triad's three letters.
+
+<PlayButton notes={['C3', 'G3', 'C4', 'E4', 'G4']} mode="chord" label="Play C major" />
+
+</Card>
+
+<Card title="A power chord has two of the three">
+<PowerChord root="C" string={5} />
+
+A power chord keeps the root and the 5th and drops the 3rd. The 3rd is the note that tells you if a chord is major or minor, so the next lesson is about it.
+
+</Card>

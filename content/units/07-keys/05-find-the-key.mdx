@@ -1,0 +1,78 @@
+---
+id: u7-l5-find-the-key
+unit: u7
+order: 5
+title: Find the key of a riff
+goals:
+  - Work out the key from the notes of a riff
+  - Use the last note as a clue to the tonic
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyFromNotes
+    params: { modes: [major], tonics: [C, G, D, A, E, F], notes: [5, 5] }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [G, D, A, E, F],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="Collect the notes">
+<Tab text={`
+e|--------------------|
+B|--------------------|
+G|--------------------|
+D|--------------------|
+A|-----------0--2-----|
+E|--0--2--3-----------|
+`} label="Tab: E, F#, G, A, B" />
+
+Write down the notes the riff uses: E, F#, G, A and B. That short list is your clue to the key.
+
+</Card>
+
+<Card title="More than one key fits">
+<DegreeRow root="G" scale="major" />
+
+G major has all five of those notes. So does D major. Five notes fit two keys, so this riff could be in either one.
+
+</Card>
+
+<Card title="One more note decides">
+<Tab text={`
+e|-----------------------|
+B|-----------------------|
+G|-----------------------|
+D|-----------------------|
+A|-----------0--2--3-----|
+E|--0--2--3--------------|
+`} label="Tab: E, F#, G, A, B, C" />
+
+Add a C and D major is out, because D major has C#. Only G major has all six notes. E minor has them too, but minor keys come in unit 10.
+
+</Card>
+
+<Card title="Where it rests">
+<Tab text={`
+e|----------------------|
+B|----------------------|
+G|----------------------|
+D|----------------------|
+A|--2--0----------------|
+E|--------3--0--3-------|
+`} label="Tab: B, A, G, E, G" />
+
+A riff often lands on the tonic. This one ends on G, and its notes fit G major. They fit C and D major too, so the last note makes G the best guess for home.
+
+</Card>

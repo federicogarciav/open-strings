@@ -1,0 +1,52 @@
+---
+id: u6-l7-shape-root-6
+unit: u6
+order: 7
+title: 'Shape: root on 6'
+goals:
+  - Play a major scale in one position with the root on the low E string
+  - Move the shape to any key
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 12],
+        gaps: [3, 4],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: In this shape, where is the root of the key?
+      options: [On the low E string, On the A string, On the high e string]
+      answer: 0
+---
+
+<Card title="One position">
+<ScaleShape root="G" scale="major" rootString={6} />
+
+Every note of G major sits within five frets, two or three on each string. Your first finger starts one fret below the root on the low E string.
+
+</Card>
+
+<Card title="Same shape, new key">
+<ScaleShape root="A" scale="major" rootString={6} />
+
+Slide the whole shape up two frets and it is A major. The notes keep their places inside the shape.
+
+</Card>
+
+<Card title="Find the key">
+<ScaleShape root="C" scale="major" rootString={6} />
+
+Find the root on the low E string to place the shape. C is at fret 8, so the shape starts at fret 7.
+
+</Card>

@@ -1,0 +1,64 @@
+---
+id: u6-l8-shape-root-5
+unit: u6
+order: 8
+title: 'Shape: root on 5'
+goals:
+  - Play a major scale in one position with the root on the A string
+  - Name the key from a root on the A string
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [5],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 4
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [6, 5],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Your root is on the A string at fret 5. Which key is it?
+      options: [D major, A major, G major]
+      answer: 0
+---
+
+<Card title="Root on string 5">
+<ScaleShape root="C" scale="major" rootString={5} />
+
+The second shape puts the root on the A string. C is at fret 3 there, and the shape reaches from fret 2 up to fret 6.
+
+</Card>
+
+<Card title="Slide it">
+<ScaleShape root="D" scale="major" rootString={5} />
+
+Two frets higher is D major. As with the first shape, the notes keep their places and the whole shape moves up.
+
+</Card>
+
+<Card title="Higher up the neck">
+<ScaleShape root="G" scale="major" rootString={5} />
+
+G is at fret 10 on the A string, so this shape sits higher than the one with the root on string 6. Pick whichever is closer to your hand.
+
+</Card>

@@ -1,0 +1,82 @@
+---
+id: u8-l6-i-iv-v
+unit: u8
+order: 6
+title: I-IV-V and punk
+goals:
+  - Play I, IV and V as power chords and move between them
+  - Know I, IV and V in A and the moves between them
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: power,
+        roots: [A, B, C, D, E],
+        rootStrings: [6, 5],
+        frets: [0, 9],
+        moves: [{ interval: P4, direction: up }],
+      }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: power,
+        roots: [A, B, C, D, E],
+        rootStrings: [6, 5],
+        frets: [0, 9],
+        moves: [{ interval: M2, direction: up }],
+      }
+    count: 2
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which three power chords make I, IV and V in A?
+      options: ['A5, D5, E5', 'A5, C5, E5', 'A5, D5, F5']
+      answer: 0
+---
+
+<Card title="I, IV and V in A">
+<PowerChord root="A" string={6} />
+
+Punk songs lean on three chords: the 1st, 4th and 5th degrees. In A major those are A, D and E. This is A5, root on string 6 at fret 5.
+
+<PlayButton notes={['A2', 'E3', 'A3']} mode="chord" label="Play A5" />
+
+</Card>
+
+<Card title="IV is a 4th up">
+<PowerChord root="D" string={5} />
+
+Go from I to IV by moving up a perfect 4th. From the A on string 6, the D is on string 5 at fret 5. The shape stays the same and the whole chord slides across.
+
+<PlayButton notes={['D3', 'A3', 'D4']} mode="chord" label="Play D5" />
+
+</Card>
+
+<Card title="V is a step above IV">
+<PowerChord root="E" string={5} />
+
+Go from IV to V by moving up a whole step. D at fret 5 becomes E at fret 7, still on string 5. That is E5.
+
+<PlayButton notes={['E3', 'B3', 'E4']} mode="chord" label="Play E5" />
+
+</Card>
+
+<Card title="A punk riff">
+<Tab text={`
+e|-------------|
+B|-------------|
+G|------7---9--|
+D|--7---7---9--|
+A|--7---5---7--|
+E|--5----------|
+`} label="Tab: A5, D5, E5" />
+
+Play the three chords one after another: A5, D5, E5. Many fast songs are built on just these.
+
+</Card>

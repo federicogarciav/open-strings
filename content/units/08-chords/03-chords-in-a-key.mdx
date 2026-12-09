@@ -1,0 +1,51 @@
+---
+id: u8-l3-chords-in-a-key
+unit: u8
+order: 3
+title: Chords in a key
+goals:
+  - Build a triad on every note of a major scale
+  - Know which chords are major, minor and diminished in a key
+xp: 10
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf], modes: [major], tonics: [C, G, D, A, F] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G, A, B], rootStrings: [6, 5], frets: [0, 7] }
+    count: 4
+---
+
+<Card title="A chord on every degree">
+<DegreeRow root="C" scale="major" />
+
+Build a triad on each note of the scale, using only notes from the scale. In C major that gives C, Dm, Em, F, G, Am, Bdim. Seven notes, seven chords.
+
+</Card>
+
+<Card title="The pattern never changes">
+<DegreeRow root="C" scale="major" highlight={['1', '4', '5']} />
+
+Three of the seven are major: the chords built on the 1st, 4th and 5th degrees. The ones on the 2nd, 3rd and 6th are minor, and the one on the 7th is diminished. In C, the major chords are C, F and G.
+
+</Card>
+
+<Card title="Same shape in G">
+<DegreeRow root="G" scale="major" />
+
+Start on G and the pattern holds: G, Am, Bm, C, D, Em, F#dim. G, C and D are major, Am, Bm and Em are minor, and F# diminished sits on the 7th.
+
+</Card>
+
+<Card title="C is IV in G">
+<ChordBox root="C" quality="maj" rootString={5} />
+
+The same chord has a different job in a different key. C is the 1st chord in the key of C, and the 4th chord in the key of G.
+
+<PlayButton notes={['C3', 'G3', 'C4', 'E4', 'G4']} mode="chord" label="Play C major" />
+
+</Card>

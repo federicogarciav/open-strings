@@ -1,0 +1,60 @@
+---
+id: u8-l7-triads-up-top
+unit: u8
+order: 7
+title: Triad shapes up top
+goals:
+  - Play a major or minor triad on the top three strings
+  - Find the root of a small triad
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: triad,
+        roots: [C, D, E, F, A, Bb],
+        qualities: [maj, min],
+        rootStrings: [3],
+        frets: [0, 12],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which strings does a small triad use?
+      options: ['Strings 3, 2 and 1', 'Strings 6, 5 and 4', 'Strings 4, 3 and 2']
+      answer: 0
+---
+
+<Card title="Three strings, three notes">
+<ChordBox root="D" quality="maj" triad />
+
+A triad does not need six strings. Take the top three: the G, B and high e. D major is 7, 7, 5 on strings 3, 2 and 1. The root is on string 3.
+
+<PlayButton notes={['D4', 'F#4', 'A4']} mode="chord" label="Play D major" />
+
+</Card>
+
+<Card title="Lower the 3rd for minor">
+<ChordBox root="D" quality="min" triad />
+
+D minor is 7, 6, 5. Only the middle string moves, down one fret, because the 3rd drops by a half step.
+
+</Card>
+
+<Card title="Open strings help">
+<ChordBox root="A" quality="min" triad />
+
+Chords near the nut can use open strings. A minor is 2, 1, 0 on strings 3, 2 and 1.
+
+</Card>
+
+<Card title="Find the root first">
+<ChordBox root="C" quality="maj" triad />
+
+To place a small triad, find its root on string 3. C is at fret 5, so C major is 5, 5, 3, and the root is the lowest of the three notes.
+
+</Card>

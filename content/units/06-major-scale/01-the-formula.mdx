@@ -1,0 +1,57 @@
+---
+id: u6-l1-the-formula
+unit: u6
+order: 1
+title: The formula
+goals:
+  - Know the major scale as whole, whole, half, whole, whole, whole, half
+  - Build a major scale by counting steps
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [C, G], distractors: 0 }
+    count: 1
+  - type: generated
+    generator: buildInterval
+    params: { intervals: [m2, M2], strings: [6, 5], frets: [0, 7] }
+    count: 4
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: How many frets is a whole step on one string?
+      options: [Two, One, Three]
+      answer: 0
+---
+
+<Card title="Seven steps">
+<StepPattern scale="major" />
+
+The major scale is seven notes in a row, and the gaps between them always follow this pattern: whole, whole, half, whole, whole, whole, half.
+
+</Card>
+
+<Card title="Steps are frets">
+<Fretboard notes={['E', 'F#', 'G#', 'A']} strings={[6]} root="E" fretRange={[0, 6]} label="E, F#, G# and A on the low E string" />
+
+On one string a whole step is two frets and a half step is one. From E: two frets to F#, two to G#, one to A. That is whole, whole, half.
+
+</Card>
+
+<Card title="Build C major">
+<StepPattern scale="major" root="C" />
+
+Start on C and follow the pattern. The notes land on C D E F G A B, one letter each, and then C again.
+
+<PlayButton notes={['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4']} label="Play C major" />
+
+</Card>
+
+<Card title="Any starting note">
+<StepPattern scale="major" root="G" />
+
+The same pattern from G gives G A B C D E F#. The last step must be a half step up to G, and F is a whole step below it, so the note is F#.
+
+</Card>

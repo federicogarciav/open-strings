@@ -1,0 +1,57 @@
+---
+id: u7-l4-guitar-keys
+unit: u7
+order: 4
+title: Guitar keys
+goals:
+  - Know why E, A, D and G are the common rock keys
+  - See which open strings belong to each key
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [signature], modes: [major], tonics: [E, A, D, G] }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [E, A, D, G],
+        shape: string,
+        strings: [6, 5, 4],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="G: all six open strings">
+<Fretboard markers={[{ string: 6, fret: 0, degree: 6 }, { string: 5, fret: 0, degree: 2 }, { string: 4, fret: 0, degree: 5 }, { string: 3, fret: 0, degree: 1 }, { string: 2, fret: 0, degree: 3 }, { string: 1, fret: 0, degree: 6 }]} labels="degrees" fretRange={[0, 4]} label="Open strings in G major" />
+
+Every open string is a note of G major: E is the 6th, A the 2nd, D the 5th, G the root, B the 3rd. Strum them open and nothing clashes with the key.
+
+</Card>
+
+<Card title="D: all six too">
+<Fretboard markers={[{ string: 6, fret: 0, degree: 2 }, { string: 5, fret: 0, degree: 5 }, { string: 4, fret: 0, degree: 1 }, { string: 3, fret: 0, degree: 4 }, { string: 2, fret: 0, degree: 6 }, { string: 1, fret: 0, degree: 2 }]} labels="degrees" fretRange={[0, 4]} label="Open strings in D major" />
+
+D major also has all six: E is the 2nd, A the 5th, D the root, G the 4th and B the 6th.
+
+</Card>
+
+<Card title="A: five of six">
+<Fretboard markers={[{ string: 6, fret: 0, degree: 5 }, { string: 5, fret: 0, degree: 1 }, { string: 4, fret: 0, degree: 4 }, { string: 2, fret: 0, degree: 2 }, { string: 1, fret: 0, degree: 5 }]} labels="degrees" fretRange={[0, 4]} label="Open strings in A major" />
+
+A major has five. The open G string is out, because the key has G#. E major keeps four open strings: E, A, B and the high e.
+
+</Card>
+
+<Card title="The root is free">
+<Fretboard markers={[{ string: 6, fret: 0, degree: 1 }, { string: 5, fret: 0, degree: 1 }, { string: 4, fret: 0, degree: 1 }, { string: 3, fret: 0, degree: 1 }]} labels="degrees" fretRange={[0, 4]} label="Open E, A, D and G strings" />
+
+The low E, A, D and G strings are the roots of E, A, D and G major. Riffs and power chords in those keys start on an open string, which is why so much rock lives there.
+
+</Card>

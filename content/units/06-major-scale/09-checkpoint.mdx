@@ -1,0 +1,73 @@
+---
+id: u6-l9-checkpoint
+unit: u6
+order: 9
+title: Checkpoint
+goals:
+  - Show you can spell, number and find the major scale
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [G, D, A], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [F, Bb], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [major], roots: [C, G, D, F], degrees: [1, 2, 3, 4, 5, 6, 7], ask: both }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which step ends the major scale?
+      options: [A half step, A whole step, Three half steps]
+      answer: 0
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 8],
+        gaps: [3, 3],
+      }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 12],
+        gaps: [3, 4],
+      }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [5],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 2
+---
+
+<Card title="Unit 6 checkpoint">
+<StepPattern scale="major" root="C" />
+
+Twelve questions on the whole unit: the step pattern, scale degrees, sharp and flat keys, one string and both shapes. No new ideas, so take your time.
+
+</Card>

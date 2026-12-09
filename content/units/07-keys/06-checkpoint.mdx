@@ -1,0 +1,73 @@
+---
+id: u7-l6-checkpoint
+unit: u7
+order: 6
+title: Checkpoint
+goals:
+  - Show you can read the circle of fifths and find a key
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [signature], modes: [major], tonics: [G, D, A, E, B] }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [signature], modes: [major], tonics: [F, Bb, Eb, Ab] }
+    count: 1
+  - type: generated
+    generator: keyFromNotes
+    params: { modes: [major], tonics: [C, G, D, A, F, Bb], notes: [5, 5] }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Going clockwise round the circle of fifths, each key is a step up of a
+      options: [5th, 4th, 3rd]
+      answer: 0
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 12],
+        gaps: [3, 4],
+      }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: pattern,
+        rootStrings: [5],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 2
+---
+
+<Card title="Unit 7 checkpoint">
+<CircleOfFifths highlight={['C']} />
+
+Twelve questions on the whole unit: what a key is, the circle of fifths, guitar keys and finding the key of a riff. No new ideas, so take your time.
+
+</Card>

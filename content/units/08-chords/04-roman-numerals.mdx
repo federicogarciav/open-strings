@@ -1,0 +1,55 @@
+---
+id: u8-l4-roman-numerals
+unit: u8
+order: 4
+title: Roman numerals
+goals:
+  - Name chords by their degree with roman numerals
+  - Read a progression in one key and play it in another
+xp: 10
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf], modes: [major], tonics: [C, G, D, A, E, F] }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [numeralOf], modes: [major], tonics: [C, G, D, A, E, F] }
+    count: 1
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G, A, B], rootStrings: [6, 5], frets: [0, 7] }
+    count: 4
+---
+
+<Card title="Numbers for degrees">
+<DegreeRow root="C" scale="major" />
+
+Roman numerals name a chord by its degree. Capitals are major and lowercase is minor, so a key reads I, ii, iii, IV, V, vi, vii°. The little circle marks the diminished chord.
+
+</Card>
+
+<Card title="Chords in C">
+<DegreeRow root="C" scale="major" highlight={['1', '5', '6', '4']} />
+
+Take I, V, vi, IV in C. That is C, G, Am, F. The numerals describe the pattern, and the key decides which chords fill it.
+
+<PlayButton notes={['C3', 'G3', 'A3', 'F3']} label="Play C, G, A, F one by one" />
+
+</Card>
+
+<Card title="Chords in G">
+<DegreeRow root="G" scale="major" highlight={['1', '5', '6', '4']} />
+
+Now the same I, V, vi, IV in G: G, D, Em, C. The progression has the same shape and sounds the same to the ear, only higher or lower.
+
+</Card>
+
+<Card title="Why bother">
+<DegreeRow root="D" scale="major" highlight={['1', '5', '6', '4']} />
+
+Players share songs as numerals so that anyone can play them in their own key. Say a song is I, V, vi, IV and you can find it in D (D, A, Bm, G) in seconds, with no chart.
+
+</Card>

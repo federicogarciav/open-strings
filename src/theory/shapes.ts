@@ -244,6 +244,26 @@ export const octaveShape = (
     { stringsUp: 2, interval: P8, label: '1' },
   ]);
 
+export type TriadQuality = 'maj' | 'min';
+
+/**
+ * A small triad on the top three strings, root position: the root on string 3, the 3rd on string
+ * 2 and the 5th on string 1 (D major is 7 7 5).
+ */
+export const triadShape = (
+  root: PitchClass,
+  quality: TriadQuality,
+  t: Tuning,
+  minFret = 0,
+): ShapeNote[] =>
+  stackedShape(root, 3, t, minFret, [
+    { stringsUp: 0, interval: P1, label: '1' },
+    quality === 'maj'
+      ? { stringsUp: 1, interval: interval('M3'), label: '3' }
+      : { stringsUp: 1, interval: interval('m3'), label: 'b3' },
+    { stringsUp: 2, interval: P5, label: '5' },
+  ]);
+
 /**
  * The movable barre shapes, by the interval each string sounds above the root, string by string
  * from the root string up ('-' = muted). Written as intervals, not frets, so a shape keeps its sound

@@ -1,0 +1,57 @@
+---
+id: u7-l3-flat-side
+unit: u7
+order: 3
+title: Flat side
+goals:
+  - Read the flat keys off the circle of fifths
+  - Know that each step counterclockwise adds one flat
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [signature], modes: [major], tonics: [F, Bb, Eb, Ab, Db] }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [F, Bb, Eb, Ab],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="Counterclockwise">
+<CircleOfFifths highlight={['C', 'F', 'Bb']} />
+
+Go counterclockwise from C and each key is a 4th higher: F, Bb, Eb, Ab. Each step adds a flat. F has one and Bb has two.
+
+</Card>
+
+<Card title="The new flat">
+<DegreeRow root="Bb" scale="major" highlight={['4']} />
+
+Each key adds a flat on its own 4th note. F adds Bb, Bb adds Eb, Eb adds Ab. So Bb major has Bb and Eb.
+
+</Card>
+
+<Card title="Bb major on the neck">
+<Fretboard notes={['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A']} strings={[5]} root="Bb" fretRange={[1, 6]} label="Bb major on the A string" />
+
+Bb major on the A string: Bb, C, D, Eb. The Eb is one of the key's two flats.
+
+</Card>
+
+<Card title="Count to find the flats">
+<CircleOfFifths highlight={['Eb']} />
+
+Count steps counterclockwise from C: F, Bb, Eb. That is three, so Eb major has three flats: Bb, Eb and Ab.
+
+</Card>

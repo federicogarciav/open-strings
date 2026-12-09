@@ -1,0 +1,57 @@
+---
+id: u7-l2-circle-of-fifths
+unit: u7
+order: 2
+title: Circle of fifths (sharps)
+goals:
+  - Read the sharp keys off the circle of fifths
+  - Know that each step clockwise adds one sharp
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [signature], modes: [major], tonics: [G, D, A, E, B] }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [G, D, A, E],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="Twelve keys, a 5th apart">
+<CircleOfFifths highlight={['C']} />
+
+C sits at the top. Go clockwise and each key is a 5th higher than the last. The small numbers say how many sharps the key has.
+
+</Card>
+
+<Card title="One more sharp each step">
+<CircleOfFifths highlight={['C', 'G', 'D']} />
+
+C has none. G, a 5th up, has one sharp, and D has two. Every step clockwise adds one more.
+
+</Card>
+
+<Card title="The new sharp">
+<DegreeRow root="A" scale="major" highlight={['7']} />
+
+Each key adds a sharp on its own 7th note. G adds F#, D adds C#, A adds G#. So A major has three: F#, C# and G#.
+
+</Card>
+
+<Card title="A major on the neck">
+<Fretboard notes={['A', 'B', 'C#', 'D', 'E', 'F#', 'G#']} strings={[5]} root="A" fretRange={[0, 5]} label="A major on the A string" />
+
+Here is A major on the A string: A, B, C#, D. The C# is one of the key's three sharps.
+
+</Card>

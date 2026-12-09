@@ -19,7 +19,7 @@ const MIN_ROWS = 4;
  */
 export const ChordBox = defineDiagram('ChordBox', schema, function ChordBoxView(p) {
   const tuning = useDiagramTuning();
-  const rootString = p.rootString ?? defaultChordString(p.quality);
+  const rootString = p.triad ? 3 : (p.rootString ?? defaultChordString(p.quality));
   const shape = chordBoxNotes(p, tuning);
   const fretted = shape.filter((n) => n.fret > 0).map((n) => n.fret);
   const highest = Math.max(0, ...fretted);

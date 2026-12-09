@@ -1,0 +1,48 @@
+---
+id: u8-l2-major-minor-dim
+unit: u8
+order: 2
+title: Major, minor, diminished
+goals:
+  - Tell major, minor and diminished triads apart by their 3rd and 5th
+  - Spell a triad from its name
+xp: 10
+srsTags: [interval]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [C, D, E, F, G, A, B], qualities: [maj, min, dim], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: buildInterval
+    params: { intervals: [m3, M3, d5, P5], strings: [6, 5], frets: [0, 7] }
+    count: 4
+---
+
+<Card title="Major: a bright 3rd">
+<ChordBox root="C" quality="maj" rootString={5} />
+
+A major triad is a root, a major 3rd and a perfect 5th: C, E, G. Four half steps from the root to the 3rd, then three more to the 5th.
+
+<PlayButton notes={['C3', 'E3', 'G3']} mode="chord" label="Play C major" />
+
+</Card>
+
+<Card title="Minor: lower the 3rd">
+<ChordBox root="C" quality="min" rootString={5} />
+
+Drop the 3rd by a half step and the chord turns minor: C, E flat, G. The root and the 5th stay put. Only that one note moves, and the chord goes from bright to sad.
+
+<PlayButton notes={['C3', 'Eb3', 'G3']} mode="chord" label="Play C minor" />
+
+</Card>
+
+<Card title="Diminished: lower the 5th too">
+<ChordBox root="C" quality="dim" rootString={5} />
+
+Lower the 5th by a half step as well and you get a diminished triad: C, E flat, G flat. It is tense and wants to move somewhere. It only turns up once in each major key, on the 7th degree.
+
+<PlayButton notes={['C3', 'Eb3', 'Gb3']} mode="chord" label="Play C diminished" />
+
+</Card>

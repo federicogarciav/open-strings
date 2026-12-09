@@ -429,6 +429,23 @@ describe('ChordBox', () => {
     expect(screen.container.textContent).not.toContain('fr');
   });
 
+  // docs/PLAN.md C8: a small triad on the top three strings, drawn as a chord chart.
+  it('draws a triad on the top three strings with the low strings muted', async () => {
+    const screen = await draw('ChordBox', { root: 'D', quality: 'min', triad: true });
+    await expectNoError(screen);
+    await expect
+      .element(screen.getByRole('img', { name: 'D minor, root on string 3: x x x 7 6 5' }))
+      .toBeVisible();
+    expect(all(screen, '[data-chord-dot]')).toHaveLength(3);
+    expect(all(screen, '[data-chord-muted]')).toHaveLength(3);
+    expect(screen.container.textContent).toContain('5fr');
+  });
+
+  it('shows an error box for a triad that is not major or minor, or has a root string', async () => {
+    await expectError('ChordBox', { root: 'D', quality: 'dim', triad: true });
+    await expectError('ChordBox', { root: 'D', quality: 'maj', triad: true, rootString: 6 });
+  });
+
   it('shows an error box for bad props, or a shape src/theory does not have', async () => {
     await expectError('ChordBox', { root: 'C', quality: 'maj13' });
     await expectError('ChordBox', { root: 'C', quality: 'maj', rootString: 4 });

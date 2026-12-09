@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatNote, parseNote } from './notes';
+import { chordNotes } from './chords';
+import { formatNote, midi, parseNote } from './notes';
 import {
   CHORD_SHAPE_QUALITIES,
   chordShape,
@@ -11,6 +12,7 @@ import {
   powerChordShape,
   scaleShape,
   threeNotesPerString,
+  triadShape,
   type ShapeNote,
 } from './shapes';
 import { TUNINGS } from './tunings';
@@ -445,5 +447,67 @@ describe('chord shapes (E and A barre families)', () => {
     expect(CHORD_SHAPE_QUALITIES[5]).toHaveLength(12);
     expect(CHORD_SHAPE_QUALITIES[6]).not.toContain('sus2');
     expect(CHORD_SHAPE_QUALITIES[6]).toHaveLength(11);
+  });
+});
+
+describe('triads on the top three strings', () => {
+  it('puts the root on string 3, the 3rd on string 2 and the 5th on string 1', () => {
+    expect(frets(triadShape('D', 'maj', standard))).toEqual(['s3f7', 's2f7', 's1f5']);
+    expect(frets(triadShape('D', 'min', standard))).toEqual(['s3f7', 's2f6', 's1f5']);
+    expect(frets(triadShape('C', 'maj', standard))).toEqual(['s3f5', 's2f5', 's1f3']);
+    expect(frets(triadShape('A', 'min', standard))).toEqual(['s3f2', 's2f1', 's1f0']);
+    expect(frets(triadShape('E', 'min', standard))).toEqual(['s3f9', 's2f8', 's1f7']);
+  });
+
+  it('labels the notes by chord tone and spells them from the root', () => {
+    expect(triadShape('D', 'maj', standard).map((n) => n.label)).toEqual(['1', '3', '5']);
+    expect(triadShape('D', 'min', standard).map((n) => n.label)).toEqual(['1', 'b3', '5']);
+    expect(triadShape('D', 'maj', standard).map((n) => formatNote(n.note))).toEqual([
+      'D4',
+      'F#4',
+      'A4',
+    ]);
+    expect(triadShape('Eb', 'min', standard).map((n) => formatNote(n.note))).toEqual([
+      'Eb4',
+      'Gb4',
+      'Bb4',
+    ]);
+  });
+
+  it('moves the whole shape up an octave when a note would fall below the nut', () => {
+    // G major would need its 5th at fret -2 of the high e string.
+    expect(frets(triadShape('G', 'maj', standard))).toEqual(['s3f12', 's2f12', 's1f10']);
+  });
+
+  it('starts at the lowest root fret at or above minFret', () => {
+    expect(frets(triadShape('C', 'maj', standard, 6))).toEqual(['s3f17', 's2f17', 's1f15']);
+  });
+
+  it('keeps the intervals in every tuning, so a tuning with other top strings changes the frets', () => {
+    expect(frets(triadShape('D', 'maj', dropD))).toEqual(['s3f7', 's2f7', 's1f5']);
+    expect(frets(triadShape('D', 'maj', facgce))).toEqual(['s3f7', 's2f6', 's1f5']);
+  });
+
+  it('is the chord it names: root, 3rd and 5th above the root, in every key and tuning', () => {
+    for (const t of [standard, dropD, facgce]) {
+      for (const root of ROOTS) {
+        for (const quality of ['maj', 'min'] as const) {
+          const shape = triadShape(root, quality, t);
+          const name = `${root} ${quality} in ${t.id}`;
+          expect(
+            shape.map((n) => n.string),
+            name,
+          ).toEqual([3, 2, 1]);
+          expect(
+            shape.map((n) => midi(n.note) - midi(shape[0]!.note)),
+            name,
+          ).toEqual([0, quality === 'maj' ? 4 : 3, 7]);
+          expect(
+            shape.map((n) => n.note.pc),
+            name,
+          ).toEqual(chordNotes(root, quality));
+        }
+      }
+    }
   });
 });

@@ -1,0 +1,69 @@
+---
+id: u7-l1-what-is-a-key
+unit: u7
+order: 1
+title: What a key is
+goals:
+  - Know that a key is a home note plus its scale
+  - Say which notes belong to a key
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What is the home note of a key called?
+      options: [The tonic, The key signature, The 5th]
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which notes belong to the key of G major?
+      options: [G A B C D E F#, G A B C D E F, G A B# C D E F#]
+      answer: 0
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, G, D, A, F],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="Home and its scale">
+<DegreeRow root="C" scale="major" />
+
+A key is a home note plus the scale built on it. In the key of C the notes are C D E F G A B, and C is home. The home note is called the tonic.
+
+<PlayButton notes={['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4']} label="Play the key of C" />
+
+</Card>
+
+<Card title="A new home">
+<DegreeRow root="G" scale="major" />
+
+The key of G follows the same pattern from a new home note: G A B C D E F#. Change the tonic and the set of notes changes with it.
+
+<PlayButton notes={['G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F#4', 'G4']} label="Play the key of G" />
+
+</Card>
+
+<Card title="Home feels finished">
+<Fretboard notes={['A', 'B', 'C', 'D', 'E', 'F', 'G']} strings={[5]} root="C" fretRange={[0, 5]} label="The notes of C major on the A string, with C as the root" />
+
+Play up the scale and stop on D, and the ear wants more. Stop on C and it rests. That pull toward the tonic is what makes C home.
+
+</Card>
+
+<Card title="Flats belong to keys too">
+<DegreeRow root="F" scale="major" />
+
+F major has one flat, Bb: F G A Bb C D E. The sharps or flats of a key are written at the start of the music as its key signature.
+
+</Card>

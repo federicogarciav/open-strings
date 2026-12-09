@@ -1,0 +1,52 @@
+---
+id: u8-l5-pop-punk
+unit: u8
+order: 5
+title: The pop punk progression
+goals:
+  - Know the I-V-vi-IV progression and where it shows up
+  - Play it in a few keys
+xp: 10
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params:
+      { kinds: [chordOf], modes: [major], tonics: [C, G, D, A, E, F], numerals: [I, V, vi, IV] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G, A, B], rootStrings: [6, 5], frets: [0, 7] }
+    count: 4
+---
+
+<Card title="I, V, vi, IV">
+<DegreeRow root="G" scale="major" highlight={['1', '5', '6', '4']} />
+
+I, V, vi, IV is the most common chord loop in pop and pop punk. In G it is G, D, Em, C. Four chords, one bar each, round and round.
+
+</Card>
+
+<Card title="Start from the vi">
+<DegreeRow root="C" scale="major" highlight={['6', '4', '1', '5']} />
+
+Begin on the vi and the same four chords give a darker loop: vi, IV, I, V. In C that is Am, F, C, G. Same chords, different starting point.
+
+</Card>
+
+<Card title="G is the easy start">
+<ChordBox root="G" quality="maj" rootString={6} />
+
+In G, the loop is G, D, Em and C. Here is G major as a barre chord, root on string 6 at fret 3.
+
+<PlayButton notes={['G2', 'D3', 'G3', 'B3', 'D4', 'G4']} mode="chord" label="Play G major" />
+
+</Card>
+
+<Card title="Try it in D">
+<DegreeRow root="D" scale="major" highlight={['1', '5', '6', '4']} />
+
+In D the loop is D, A, Bm, G. Swap in power chords for the minor chord if the shape is hard at first, because a power chord has no 3rd to get wrong.
+
+</Card>

@@ -79,8 +79,14 @@ export async function respond(page: Page, q: Question, right: boolean) {
     for (const pc of right ? q.answer : q.answer.slice(0, -1)) {
       await page.getByRole('button', { name: pc, exact: true }).click();
     }
+  } else if (q.type === 'spellScale') {
+    // Wrong = the right notes with the first one put last.
+    for (const pc of right ? q.answer : [...q.answer.slice(1), q.answer[0]!]) {
+      await page.getByRole('button', { name: `Add ${pc}`, exact: true }).click();
+    }
   } else {
-    throw new Error(`No e2e answer for ${q.type} questions yet`);
+    // Every type is answered above today, so q is never here; the cast keeps the message for a new type.
+    throw new Error(`No e2e answer for ${(q as Question).type} questions yet`);
   }
 }
 

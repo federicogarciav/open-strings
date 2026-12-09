@@ -1,0 +1,62 @@
+---
+id: u6-l2-c-major
+unit: u6
+order: 2
+title: C major
+goals:
+  - Spell C major and know why it has no sharps or flats
+  - Find its notes on the low strings
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [C], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5], frets: [0, 7], naturalsOnly: true }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      { scales: [major], roots: [C], shape: string, strings: [5], frets: [0, 7], gaps: [2, 2] }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which of these major scales has no sharps and no flats?
+      options: [C major, G major, F major]
+      answer: 0
+---
+
+<Card title="All naturals">
+<NoteRing naturalsOnly highlight={['C', 'D', 'E', 'F', 'G', 'A', 'B']} roots={['C']} />
+
+C major uses only the seven natural notes: C D E F G A B. No sharps and no flats.
+
+</Card>
+
+<Card title="Where the half steps fall">
+<PianoStrip highlight={['E', 'F', 'B', 'C']} />
+
+The pattern puts its two half steps at E to F and B to C. Those are the two gaps with no black key between them, so nothing needs a sharp.
+
+</Card>
+
+<Card title="On the neck">
+<Fretboard notes={['C', 'D', 'E', 'F', 'G', 'A', 'B']} strings={[6, 5]} root="C" fretRange={[0, 5]} label="The natural notes on the low E and A strings" />
+
+These are the natural notes you already know from the low strings. Find C on the A string at fret 3 and the rest of the scale is around it.
+
+</Card>
+
+<Card title="Play it">
+<StepPattern scale="major" root="C" />
+
+Whole, whole, half, whole, whole, whole, half. Play it and listen for the way the last note pulls up to the C.
+
+<PlayButton notes={['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4']} label="Play C major" />
+
+</Card>

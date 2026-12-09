@@ -1,0 +1,59 @@
+---
+id: u6-l4-sharp-keys
+unit: u6
+order: 4
+title: 'Sharp keys: G and D'
+goals:
+  - Spell G, D and A major with their sharps
+  - See why the formula forces a sharp
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [G, D, A], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [G, D, A],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="G major">
+<StepPattern scale="major" root="G" />
+
+Follow the pattern from G. The notes are all natural until the 7th, where a whole step above E has to be F#. G major has one sharp.
+
+<PlayButton notes={['G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F#4', 'G4']} label="Play G major" />
+
+</Card>
+
+<Card title="D major">
+<StepPattern scale="major" root="D" />
+
+D major has two sharps, F# and C#. Without them the 3rd and the 7th would sit a half step too low.
+
+</Card>
+
+<Card title="A major">
+<StepPattern scale="major" root="A" />
+
+A major has three sharps: F#, C# and G#. Each key a 5th higher adds one more.
+
+</Card>
+
+<Card title="G major on the neck">
+<Fretboard notes={['G', 'A', 'B', 'C', 'D', 'E', 'F#']} strings={[6]} root="G" fretRange={[0, 6]} label="G major notes on the low E string" />
+
+On the low E string you can see the first sharp: E, F#, G, A. F# is one fret below the root, which is the half step the pattern ends on.
+
+</Card>

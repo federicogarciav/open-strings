@@ -1,0 +1,59 @@
+---
+id: u6-l6-one-string
+unit: u6
+order: 6
+title: On one string
+goals:
+  - Play a major scale along a single string
+  - Know the fret gaps 2 2 1 2 2 2 1
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [C, D, E, F, G, A, B],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 8],
+        gaps: [3, 3],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which fret gaps make a major scale on one string?
+      options: [2 2 1 2 2 2 1, 2 1 2 2 2 1 2, 1 2 2 2 1 2 2]
+      answer: 0
+---
+
+<Card title="Steps as fret gaps">
+<StepPattern steps={['W', 'W', 'H', 'W', 'W', 'W', 'H']} />
+
+On one string the formula is fret gaps: 2 2 1 2 2 2 1. They add up to 12, so the last note lands an octave above the root.
+
+</Card>
+
+<Card title="The first four notes">
+<Fretboard notes={['G', 'A', 'B', 'C']} strings={[6]} root="G" fretRange={[3, 8]} label="G, A, B and C on the low E string" />
+
+Start on G at fret 3: A is two frets up, B two more, then C one more. That is whole, whole, half.
+
+</Card>
+
+<Card title="The last four notes">
+<Fretboard notes={['D', 'E', 'F#', 'G']} strings={[6]} root="G" fretRange={[10, 15]} label="D, E, F# and G on the low E string" />
+
+The second half repeats the first: D to E, E to F#, F# to G is whole, whole, half. One whole step, C up to D, joins the two halves.
+
+</Card>
+
+<Card title="Any string works">
+<Fretboard notes={['C', 'D', 'E', 'F']} strings={[5]} root="C" fretRange={[3, 8]} label="C, D, E and F on the A string" />
+
+Start on C on the A string and the gaps are the same: frets 3, 5, 7 and 8. Only the starting fret changes.
+
+</Card>

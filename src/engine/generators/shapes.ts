@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import {
   INTERVAL_NAMES,
+  chordName,
   formatNote,
   interval,
   invert,
@@ -10,10 +11,12 @@ import {
   positionsOf,
   powerChordShape,
   transposeBy,
+  triadShape,
   type FretPos,
   type FretRange,
   type PitchClass,
   type ShapeNote,
+  type TriadQuality,
   type Tuning,
 } from '../../theory';
 import { pick, shuffle } from '../rng';
@@ -40,7 +43,7 @@ type Move = z.infer<typeof moveSchema>;
 
 const shapeParams = z
   .strictObject({
-    shape: z.enum(['power', 'octave']),
+    shape: z.enum(['power', 'octave', 'triad']),
     roots: z.array(pitchClassSchema).min(1),
     /** Strings the root may sit on. */
     rootStrings: stringsSchema,
@@ -53,8 +56,14 @@ const shapeParams = z
     moves: z.array(moveSchema).min(1).optional(),
     /** Strings the chord to move may sit on. `rootStrings` if left out. */
     fromStrings: stringsSchema.optional(),
+    /** Triads only: the qualities to ask about, both if left out (lesson 8.7). */
+    qualities: z
+      .array(z.enum(['maj', 'min']))
+      .min(1)
+      .optional(),
   })
-  .refine((p) => p.moves === undefined || p.shape === 'power', 'moves are for power chords');
+  .refine((p) => p.moves === undefined || p.shape === 'power', 'moves are for power chords')
+  .refine((p) => p.qualities === undefined || p.shape === 'triad', 'qualities are for triads');
 type ShapeParams = z.infer<typeof shapeParams>;
 
 /**
@@ -90,16 +99,21 @@ function placements(
   root: PitchClass,
   strings: readonly number[],
   [from, to]: FretRange,
+  quality: TriadQuality = 'maj',
 ): Placement[] {
   return positionsOf(root, t, [from, to])
     .filter((pos) => strings.includes(pos.string))
     .flatMap((pos) => {
+      // A triad always stands on strings 3, 2 and 1, so only a root on string 3 can start one.
+      if (shape === 'triad' && pos.string !== 3) return [];
       let notes: ShapeNote[];
       try {
         notes =
           shape === 'power'
             ? powerChordShape(root, pos.string, t, { minFret: pos.fret })
-            : octaveShape(root, pos.string, t, pos.fret);
+            : shape === 'octave'
+              ? octaveShape(root, pos.string, t, pos.fret)
+              : triadShape(root, quality, t, pos.fret);
       } catch {
         return []; // no strings above for the shape (a root on string 1 or 2)
       }
@@ -111,7 +125,7 @@ function placements(
 
 /** The chord a move question shows. */
 type Start = Placement & { name: PitchClass; move: Move };
-type Option = { root: PitchClass; spots: Placement[]; from?: Start };
+type Option = { root: PitchClass; spots: Placement[]; from?: Start; quality?: TriadQuality };
 
 /** Names nobody looks for on a neck. */
 const AWKWARD: readonly string[] = ['E#', 'B#', 'Fb', 'Cb'];
@@ -158,18 +172,33 @@ export const placeShape: Generator<ShapeParams> = {
   generate(p, t, rng, difficulty) {
     const strings = sortStrings(p.rootStrings);
     // One list per move, so each move is asked as often as the others.
+    // The same for a triad's qualities.
     const groups: Option[][] = p.moves
       ? p.moves.map((move) => moveOptions(t, p, strings, move))
-      : [
-          [...new Set(p.roots)]
-            .map((root) => ({ root, spots: placements(t, p.shape, root, strings, p.frets) }))
-            .filter((o) => o.spots.length > 0),
-        ];
+      : p.shape === 'triad'
+        ? [...new Set<TriadQuality>(p.qualities ?? ['maj', 'min'])].map((quality) =>
+            [...new Set(p.roots)]
+              .map((root) => ({
+                root,
+                quality,
+                spots: placements(t, 'triad', root, strings, p.frets, quality),
+              }))
+              .filter((o) => o.spots.length > 0),
+          )
+        : [
+            [...new Set(p.roots)]
+              .map((root) => ({ root, spots: placements(t, p.shape, root, strings, p.frets) }))
+              .filter((o) => o.spots.length > 0),
+          ];
     const usable = groups.filter((g) => g.length > 0);
     if (usable.length === 0) throw new Error('No shape fits these frets');
-    const { root, spots, from } = pick(rng, p.moves ? pick(rng, usable) : usable[0]!);
+    const { root, spots, from, quality } = pick(
+      rng,
+      p.moves || p.shape === 'triad' ? pick(rng, usable) : usable[0]!,
+    );
     const where = stringsText(strings);
-    const asked = `placeShape:${t.id}:${p.shape}:${root}:s${strings.join('')}:f${p.frets.join('-')}`;
+    const kind = quality ? `${p.shape}-${quality}` : p.shape;
+    const asked = `placeShape:${t.id}:${kind}:${root}:s${strings.join('')}:f${p.frets.join('-')}`;
     return {
       id: from
         ? `${asked}:${from.move.direction}${from.move.interval}:from-${posKey(from.root)}`
@@ -177,9 +206,11 @@ export const placeShape: Generator<ShapeParams> = {
       type: 'placeShape',
       prompt: from
         ? `This is ${from.name}5. Move it ${from.move.direction} ${spoken(from.move.interval)}: tap the new root on ${where}.`
-        : p.shape === 'power'
-          ? `Tap the root of ${root}5 on ${where}.`
-          : `Tap a low ${root} on ${where} for an octave shape.`,
+        : quality
+          ? `Tap the root of ${chordName(root, quality)} on ${where}.`
+          : p.shape === 'power'
+            ? `Tap the root of ${root}5 on ${where}.`
+            : `Tap a low ${root} on ${where} for an octave shape.`,
       payload: {
         board: {
           tuning: t.id,
@@ -195,7 +226,8 @@ export const placeShape: Generator<ShapeParams> = {
       answer: spots.map((s) => s.root),
       // Shapes move with the tuning (drop D's one-finger power chord), so the item names it.
       // A move is not this fact: getting it wrong says nothing about where the new chord is.
-      ...(from ? {} : { srsItemId: `shape:${t.id}:${p.shape}:${root}` }),
+      // No item id names a triad's quality yet, so a triad creates no review item either.
+      ...(from || quality ? {} : { srsItemId: `shape:${t.id}:${p.shape}:${root}` }),
       difficulty,
       sound: { notes: spots[0]!.notes.map((n) => formatNote(n.note)), mode: 'chord' },
     };

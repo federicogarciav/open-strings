@@ -146,12 +146,22 @@ export const chordBoxSchema = z
     quality: chordQuality,
     /** E shape (6) or A shape (5). Defaults to 6, or 5 for sus2, which has no E shape. */
     rootString: z.union([z.literal(5), z.literal(6)]).optional(),
+    /** A small major or minor triad on the top three strings, root on string 3, instead. */
+    triad: z.boolean().optional(),
     minFret: fretNumber.optional(),
     label,
   })
   .refine(
-    (p) => CHORD_SHAPE_QUALITIES[p.rootString ?? defaultChordString(p.quality)].includes(p.quality),
+    (p) =>
+      p.triad === true ||
+      CHORD_SHAPE_QUALITIES[p.rootString ?? defaultChordString(p.quality)].includes(p.quality),
     { message: 'no shape for this chord with its root on that string', path: ['rootString'] },
+  )
+  .refine(
+    (p) =>
+      p.triad !== true ||
+      ((p.quality === 'maj' || p.quality === 'min') && p.rootString === undefined),
+    { message: 'a triad is major or minor, with no root string', path: ['triad'] },
   );
 
 /** <NoteRing> */

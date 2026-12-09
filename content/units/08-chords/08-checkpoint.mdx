@@ -1,0 +1,78 @@
+---
+id: u8-l8-checkpoint
+unit: u8
+order: 8
+title: Checkpoint
+goals:
+  - Show you can build triads, name the chords of a key and find them on the neck
+xp: 10
+srsTags: [keyChord, interval, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [C, D, E, F, G, A, B], qualities: [maj, min, dim], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf], modes: [major], tonics: [C, G, D, A, E, F] }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [numeralOf], modes: [major], tonics: [C, G, D, A, E, F] }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which chord is built on the 4th degree of the key of C?
+      options: [F, G, Am]
+      answer: 0
+  - type: generated
+    generator: buildInterval
+    params: { intervals: [m3, M3, P5], strings: [6, 5], frets: [0, 7] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G, A, B], rootStrings: [6, 5], frets: [0, 7] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: power,
+        roots: [A, B, C, D, E],
+        rootStrings: [6, 5],
+        frets: [0, 9],
+        moves: [{ interval: P4, direction: up }],
+      }
+    count: 1
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: power,
+        roots: [A, B, C, D, E],
+        rootStrings: [6, 5],
+        frets: [0, 9],
+        moves: [{ interval: M2, direction: up }],
+      }
+    count: 1
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: triad,
+        roots: [C, D, E, F, A, Bb],
+        qualities: [maj, min],
+        rootStrings: [3],
+        frets: [0, 12],
+      }
+    count: 2
+---
+
+<Card title="Unit 8 checkpoint">
+<DegreeRow root="C" scale="major" highlight={['1', '3', '5']} />
+
+Twelve questions on the whole unit: triads, the chords of a key, roman numerals, power chords on the neck and small triads up top. No new ideas, so take your time.
+
+</Card>

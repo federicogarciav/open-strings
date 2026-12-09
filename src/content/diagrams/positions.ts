@@ -9,10 +9,12 @@ import {
   positionsOf,
   powerChordShape,
   scaleShape,
+  triadShape,
   type FretPos,
   type FretRange,
   type PitchClass,
   type ShapeNote,
+  type TriadQuality,
   type Tuning,
 } from '../../theory';
 import {
@@ -66,6 +68,8 @@ export function powerChordNotes(p: z.infer<typeof powerChordSchema>, t: Tuning):
 }
 
 export function chordBoxNotes(p: z.infer<typeof chordBoxSchema>, t: Tuning): ShapeNote[] {
+  // The schema has already limited a triad to major and minor.
+  if (p.triad) return onNeck(triadShape(p.root, p.quality as TriadQuality, t, p.minFret ?? 0));
   const rootString = p.rootString ?? defaultChordString(p.quality);
   return onNeck(chordShape(p.root, p.quality, rootString, t, p.minFret ?? 0));
 }

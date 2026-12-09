@@ -1,0 +1,59 @@
+---
+id: u6-l5-flat-keys
+unit: u6
+order: 5
+title: 'Flat keys: F and Bb'
+goals:
+  - Spell F and Bb major with their flats
+  - Know why a scale says Bb and never A#
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [major], roots: [F, Bb], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [major],
+        roots: [F, Bb],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 6],
+        gaps: [2, 2],
+      }
+    count: 4
+---
+
+<Card title="F major">
+<StepPattern scale="major" root="F" />
+
+From F the notes go F G A, and then a half step up from A. That note is Bb, so F major has one flat.
+
+<PlayButton notes={['F3', 'G3', 'A3', 'Bb3', 'C4', 'D4', 'E4', 'F4']} label="Play F major" />
+
+</Card>
+
+<Card title="Bb major">
+<StepPattern scale="major" root="Bb" />
+
+Bb major has two flats, Bb and Eb. The notes are Bb C D Eb F G A.
+
+</Card>
+
+<Card title="Why not A#?">
+<DegreeRow root="F" scale="major" highlight={['4']} />
+
+A# is the same pitch as Bb, but a scale uses each letter once. F G A A# would repeat A and skip B, so the 4th is written Bb.
+
+</Card>
+
+<Card title="F major on the neck">
+<Fretboard notes={['F', 'G', 'A', 'Bb', 'C', 'D', 'E']} strings={[6]} root="F" fretRange={[1, 6]} label="F major notes on the low E string" />
+
+On the low E string: F, G, A, Bb. F is at fret 1, and the Bb is the fret just above the A.
+
+</Card>

@@ -1556,6 +1556,51 @@ Status: shipped · Read: sections 7, 8, 9 (Unit 5)
 **Done when**
 - [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
 
+#### C6 Unit 6: The major scale
+Status: shipped · Read: sections 7, 8, 9 (Unit 6)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
+#### C7 Unit 7: Keys
+Status: shipped · Read: sections 7, 8, 9 (Unit 7)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
+#### C8 Unit 8: Chords and progressions
+Status: shipped · Read: sections 7, 8, 9 (Unit 8)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
 ---
 
 ## 14. Future
