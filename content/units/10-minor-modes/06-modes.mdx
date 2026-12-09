@@ -1,0 +1,82 @@
+---
+id: u10-l6-modes
+unit: u10
+order: 6
+title: Modes as colors
+goals:
+  - Name Dorian, Phrygian, Mixolydian and Lydian by the one note each changes
+  - Spell each mode from any root
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params:
+      { scales: [dorian, phrygian, mixolydian, lydian], roots: [A, E, D, G, C], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params:
+      {
+        scales: [dorian, phrygian, mixolydian, lydian],
+        roots: [A, E, D],
+        degrees: [2, 4, 6, 7],
+        ask: both,
+      }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [dorian, phrygian, mixolydian, lydian],
+        roots: [A, E, D, G],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which mode is a major scale with a lowered 7th?
+      options: [Mixolydian, Dorian, Lydian]
+      answer: 0
+---
+
+<Card title="Dorian: minor with a bright 6th">
+<DegreeRow root="A" scale="dorian" highlight={['6']} />
+
+Each mode is a major or minor scale with one note changed. A Dorian is A B C D E F# G: natural minor with the F raised to F#.
+
+<PlayButton notes={['A2', 'B2', 'C3', 'D3', 'E3', 'F#3', 'G3', 'A3']} label="Play A Dorian" />
+
+</Card>
+
+<Card title="Phrygian: minor with a dark 2nd">
+<DegreeRow root="A" scale="phrygian" highlight={['b2']} />
+
+A Phrygian is A Bb C D E F G: natural minor with the B lowered to Bb. The note right above the root is a half step away.
+
+<PlayButton notes={['A2', 'Bb2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3']} label="Play A Phrygian" />
+
+</Card>
+
+<Card title="Mixolydian: major with a flat 7th">
+<DegreeRow root="A" scale="mixolydian" highlight={['b7']} />
+
+A Mixolydian is A B C# D E F# G: a major scale with the G# lowered to G. It sounds major with a bluesy edge.
+
+<PlayButton notes={['A2', 'B2', 'C#3', 'D3', 'E3', 'F#3', 'G3', 'A3']} label="Play A Mixolydian" />
+
+</Card>
+
+<Card title="Lydian: major with a raised 4th">
+<DegreeRow root="A" scale="lydian" highlight={['#4']} />
+
+A Lydian is A B C# D# E F# G#: a major scale with the D raised to D#. It sounds major and a little dreamy.
+
+<PlayButton notes={['A2', 'B2', 'C#3', 'D#3', 'E3', 'F#3', 'G#3', 'A3']} label="Play A Lydian" />
+
+</Card>

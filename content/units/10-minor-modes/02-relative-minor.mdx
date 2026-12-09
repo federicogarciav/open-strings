@@ -1,0 +1,71 @@
+---
+id: u10-l2-relative-minor
+unit: u10
+order: 2
+title: Relative minor
+goals:
+  - Know that a major key and its relative minor share the same seven notes
+  - Find the relative minor from the 6th degree, and the relative major from the b3
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [relative], modes: [major, minor], tonics: [C, G, D, A, E, F, B, 'F#'] }
+    count: 2
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5], frets: [0, 12], naturalsOnly: true, oneString: false, note: A }
+    count: 1
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5, 4], frets: [0, 12], naturalsOnly: true, oneString: false, note: E }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [A, E, D, B],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which degree of a major scale is the root of its relative minor?
+      options: [The 6th, The 3rd, The 5th]
+      answer: 0
+---
+
+<Card title="Same notes, new home">
+<NoteRing roots={['C', 'A']} highlight={['C', 'D', 'E', 'F', 'G', 'A', 'B']} />
+
+C major is C D E F G A B. A minor is A B C D E F G. They are the same seven notes, and only the home note changes.
+
+</Card>
+
+<Card title="Count to the 6th">
+<DegreeRow root="C" scale="major" highlight={['6']} />
+
+A is the 6th note of C major. Start on the 6th note of any major scale and you are playing its relative minor.
+
+</Card>
+
+<Card title="Going back up">
+<DegreeRow root="A" scale="naturalMinor" highlight={['b3']} />
+
+From A minor, the b3 is C. The relative major sits three half steps above the minor root.
+
+</Card>
+
+<Card title="One signature for both">
+<CircleOfFifths highlight={['G']} minor />
+
+On the circle, the inner ring pairs each minor key with its relative major. G major and E minor share one sharp, F#.
+
+</Card>

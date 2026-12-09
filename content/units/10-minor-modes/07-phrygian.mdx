@@ -1,0 +1,86 @@
+---
+id: u10-l7-phrygian
+unit: u10
+order: 7
+title: Phrygian for metal
+goals:
+  - Play the b2 of E Phrygian one fret above the open low E
+  - Write a short riff with a low pedal note and the b2
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [phrygian],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [2, 3],
+      }
+    count: 4
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [phrygian],
+        roots: [E, A, B],
+        shape: string,
+        strings: [6],
+        frets: [0, 12],
+        gaps: [2, 2],
+      }
+    count: 2
+  - type: generated
+    generator: spellScale
+    params: { scales: [phrygian], roots: [E, A, B, D, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [phrygian], roots: [E, A, B], degrees: [2], ask: both }
+    count: 1
+---
+
+<Card title="The b2">
+<DegreeRow root="E" scale="phrygian" highlight={['b2']} />
+
+E Phrygian is E F G A B C D: natural minor with a lowered 2nd. The F sits a half step above the root and makes it sound heavy.
+
+<PlayButton notes={['E2', 'F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3']} label="Play E Phrygian" />
+
+</Card>
+
+<Card title="An open-string pedal">
+<Fretboard notes={['E', 'F']} strings={[6]} root="E" fretRange={[0, 5]} label="E and F on the low E string" />
+
+Keep the open low E ringing as a pedal. One fret up is the F, the b2. Bounce between the two.
+
+<PlayButton notes={['E2', 'F2']} label="Play E, then F" />
+
+</Card>
+
+<Card title="Riff in E Phrygian">
+<Tab text={`
+e|-----------------|
+B|-----------------|
+G|-----------------|
+D|-----------------|
+A|-----------------|
+E|-0-0-1-0-0-3-1-0-|
+`} label="Tab: a low E pedal with F and G" />
+
+Chug the open E, dip to F at fret 1 and to G at fret 3. All three notes belong to E Phrygian.
+
+<PlayButton notes={['E2', 'E2', 'F2', 'E2', 'E2', 'G2', 'F2', 'E2']} label="Play the riff" />
+
+</Card>
+
+<Card title="Move the shape">
+<ScaleShape root="A" scale="phrygian" rootString={6} />
+
+Slide to A and the shape comes with you. It fills frets 5 to 8, and the Bb is the b2.
+
+</Card>

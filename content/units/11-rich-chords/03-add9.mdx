@@ -1,0 +1,72 @@
+---
+id: u11-l3-add9
+unit: u11
+order: 3
+title: add9 and ringing open strings
+goals:
+  - Build an add9 chord by adding the 2nd an octave up to a major triad
+  - Play Aadd9 and Eadd9 and let the open strings ring
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, C, D, E, G], qualities: [add9], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [6, 5, 4, 3, 2, 1], frets: [0, 2], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [5, 4, 3, 2, 1], frets: [0, 4], naturalsOnly: true, oneString: false, note: B }
+    count: 1
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [6, 5, 4, 3, 2, 1], frets: [0, 2], naturalsOnly: true, oneString: false, note: E }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does an add9 chord add to a major triad?
+      options:
+        - The 2nd, an octave higher
+        - The 4th, an octave higher
+        - The 6th
+      answer: 0
+---
+
+<Card title="Add the 9th">
+<DegreeRow root="A" scale="major" highlight={['1', '2', '3', '5']} />
+
+An add9 chord keeps the 3rd and adds the 2nd an octave up, called the 9th. Aadd9 is A C# E B.
+
+</Card>
+
+<Card title="Aadd9">
+<ChordBox root="A" quality="add9" rootString={5} />
+
+Aadd9 is A C# E B. The open A and the open high E keep ringing next to the fretted notes. That ring is the emo sparkle.
+
+<PlayButton notes={['A2', 'E3', 'B3', 'C#4', 'E4']} mode="chord" label="Play Aadd9" />
+
+</Card>
+
+<Card title="Eadd9">
+<ChordBox root="E" quality="add9" rootString={6} />
+
+Eadd9 is E G# B F#. The open low E and open B strings ring, and the F# on the high string is the added 9th.
+
+<PlayButton notes={['E2', 'B2', 'E3', 'G#3', 'B3', 'F#4']} mode="chord" label="Play Eadd9" />
+
+</Card>
+
+<Card title="add9 or sus2?">
+<ChordBox root="A" quality="sus2" rootString={5} />
+
+Asus2 is A B E. It drops the 3rd where Aadd9 keeps it. Both let the open A and high E ring, but only Asus2 rings the open B, so they sound close but not alike.
+
+</Card>

@@ -1,0 +1,70 @@
+---
+id: u11-l2-sevenths
+unit: u11
+order: 2
+title: Seventh chords
+goals:
+  - Build maj7, m7 and dominant 7 chords from a triad plus a 7th
+  - Play A7, Amaj7 and Am7 from the open A shape
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, C, D, E, G], qualities: [maj7, min7, '7'], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [5, 4, 3, 2, 1], frets: [0, 3], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [4, 3, 2, 1], frets: [0, 3], naturalsOnly: true, oneString: false, note: G }
+    count: 1
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [5, 4, 3, 2, 1], frets: [0, 3], naturalsOnly: true, oneString: false, note: C }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which 7th does a dominant 7 chord use on top of a major triad?
+      options: [The minor 7th, The major 7th, The 6th]
+      answer: 0
+---
+
+<Card title="One more third">
+<DegreeRow root="C" scale="major" highlight={['1', '3', '5', '7']} />
+
+Stack one more 3rd on a triad and you get a seventh chord. Cmaj7 is C E G B: the 1, 3, 5 and 7 of C major.
+
+</Card>
+
+<Card title="Major 7th">
+<ChordBox root="A" quality="maj7" rootString={5} />
+
+Amaj7 is A C# E G#: a major triad plus the major 7th, one half step below the root. It sounds soft and dreamy.
+
+<PlayButton notes={['A2', 'E3', 'G#3', 'C#4', 'E4']} mode="chord" label="Play Amaj7" />
+
+</Card>
+
+<Card title="Minor 7th">
+<ChordBox root="A" quality="min7" rootString={5} />
+
+Am7 is A C E G: a minor triad plus the b7. It sounds mellow. It is the Amaj7 shape with the G# and the C# each lowered a half step.
+
+<PlayButton notes={['A2', 'E3', 'G3', 'C4', 'E4']} mode="chord" label="Play Am7" />
+
+</Card>
+
+<Card title="Dominant 7th">
+<ChordBox root="A" quality="7" rootString={5} />
+
+A7 is A C# E G: a major triad plus the b7. It is the V chord of D, and its tension pulls toward D.
+
+<PlayButton notes={['A2', 'E3', 'G3', 'C#4', 'E4']} mode="chord" label="Play A7" />
+
+</Card>

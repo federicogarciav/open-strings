@@ -1,0 +1,74 @@
+---
+id: u10-l3-minor-shapes
+unit: u10
+order: 3
+title: Minor scale shapes
+goals:
+  - Play natural minor in one position with the root on string 6 or on string 5
+  - Slide a shape to any key by moving its root
+xp: 10
+srsTags: []
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [F, G, A, B, C, D],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [2, 3],
+      }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [C, D, E, F, G],
+        shape: pattern,
+        rootStrings: [5],
+        frets: [0, 15],
+        gaps: [2, 3],
+      }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: To play natural minor in a new key with the same shape, what do you move?
+      options:
+        - The root, and the whole shape follows
+        - Only the 3rd
+        - Every string by one fret in turn
+      answer: 0
+---
+
+<Card title="Root on the 6th string">
+<ScaleShape root="A" scale="naturalMinor" rootString={6} />
+
+Put the root A on the low E string. The squares are roots. The whole shape sits in frets 4 to 8.
+
+</Card>
+
+<Card title="Root on the 5th string">
+<ScaleShape root="D" scale="naturalMinor" rootString={5} />
+
+Start the same scale from the A string and you get a second shape. With D as the root it sits in frets 5 to 8.
+
+</Card>
+
+<Card title="Slide it to G">
+<ScaleShape root="G" scale="naturalMinor" rootString={6} />
+
+Move the root-6 shape to G and every note moves with it. G minor fills frets 2 to 6.
+
+</Card>
+
+<Card title="The pentatonic inside">
+<DegreeRow root="A" scale="naturalMinor" highlight={['1', 'b3', '4', '5', 'b7']} />
+
+Drop the 2nd and the b6 and you are left with the minor pentatonic from unit 9. Natural minor is that scale plus two more notes.
+
+</Card>

@@ -1,0 +1,80 @@
+---
+id: u10-l5-harmonic-minor
+unit: u10
+order: 5
+title: Harmonic minor
+goals:
+  - Build harmonic minor by raising the 7th of natural minor
+  - Hear and play the three-half-step gap that gives it the metal sound
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [harmonicMinor], roots: [A, E, D, B, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [harmonicMinor], roots: [A, E, D], degrees: [7], ask: both }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [harmonicMinor],
+        roots: [F, G, A, B, C, D],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [2, 3],
+      }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [harmonicMinor],
+        roots: [C, D, E, F, G],
+        shape: pattern,
+        rootStrings: [5],
+        frets: [0, 15],
+        gaps: [2, 3],
+      }
+    count: 2
+---
+
+<Card title="Raise the 7th">
+<DegreeRow root="A" scale="harmonicMinor" highlight={['7']} />
+
+Harmonic minor is natural minor with the 7th raised a half step. In A, the G becomes G#: A B C D E F G#.
+
+<PlayButton
+  notes={['A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G#3', 'A3']}
+  label="Play A harmonic minor"
+/>
+
+</Card>
+
+<Card title="The big gap">
+<StepPattern scale="harmonicMinor" root="A" />
+
+The raised 7th leaves a gap of three half steps between F and G#. That jump is what sounds exotic and, with distortion, metal.
+
+</Card>
+
+<Card title="On the neck">
+<ScaleShape root="A" scale="harmonicMinor" rootString={6} />
+
+It is the natural minor shape with every G pushed up to G#. The shape fills frets 4 to 8.
+
+</Card>
+
+<Card title="A major V chord">
+<ChordBox root="E" quality="maj" rootString={6} />
+
+In natural minor the v chord is Em. Raise the 7th and it becomes E major: E G# B. It pulls strongly back to Am.
+
+<PlayButton notes={['E3', 'G#3', 'B3']} mode="chord" label="Play E major" />
+
+</Card>

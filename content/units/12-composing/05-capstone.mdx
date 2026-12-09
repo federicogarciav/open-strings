@@ -1,0 +1,137 @@
+---
+id: u12-l5-capstone
+unit: u12
+order: 5
+title: Capstone
+goals:
+  - Plan a song sketch with a key, a progression and a scale for the solo
+  - Show you can use everything from the course
+xp: 20
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [naturalMinor, minorPent, blues], roots: [A, E, D, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: spellChord
+    params:
+      { roots: [A, C, D, E, G], qualities: [sus2, sus4, add9, maj7, min7, '7'], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf, numeralOf], modes: [minor], tonics: [A, E, D, B, G] }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params:
+      {
+        kinds: [chordOf, numeralOf],
+        modes: [major],
+        tonics: [C, G, D, A, E],
+        borrowed: true,
+        numerals: [bVI, bVII],
+      }
+    count: 1
+  - type: generated
+    generator: keyFromNotes
+    params: { modes: [minor], tonics: [A, E, D, B, G], notes: [5, 6] }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [1, 2, 3, 4, 5],
+        frets: [0, 17],
+        gaps: [3, 4],
+      }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [blues],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 13],
+        gaps: [3, 4],
+      }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [F, G, A, B, C, D],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 1
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [6, 5, 4, 3, 2, 1], frets: [0, 5], naturalsOnly: true, oneString: false, note: C }
+    count: 1
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [6, 5, 4, 3, 2, 1], frets: [0, 5], naturalsOnly: true, oneString: false, note: E }
+    count: 1
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [A, C, D, E, F, G], rootStrings: [6, 5], frets: [0, 12] }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: triad,
+        qualities: [min],
+        roots: [A, B, C, D, E, F, G],
+        rootStrings: [3],
+        frets: [0, 12],
+      }
+    count: 2
+---
+
+<Card title="Pick the key">
+<DegreeRow root="A" scale="naturalMinor" />
+
+Sketch a song in A minor: A B C D E F G. Every chord and every solo note will come from this key.
+
+</Card>
+
+<Card title="Pick the chords">
+<DegreeRow root="A" scale="naturalMinor" highlight={['1', 'b6', 'b3', 'b7']} />
+
+Use i-VI-III-VII. In A minor the chords are Am F C G, rooted on the highlighted notes.
+
+</Card>
+
+<Card title="Pick a solo scale">
+<ScaleShape root="A" scale="minorPent" position={1} />
+
+Solo with A minor pentatonic: A C D E G. Box 1 is the place to start, in frets 5 to 8.
+
+</Card>
+
+<Card title="Aim at chord tones">
+<Fretboard notes={['A', 'C', 'E']} root="A" fretRange={[0, 5]} label="Am chord tones in the first five frets" />
+
+When the chord is Am, land on A C E. When it changes to F, land on F A C. Phrases that end on chord tones sound planned.
+
+</Card>
+
+<Card title="Add a color">
+<DegreeRow root="A" scale="blues" highlight={['b5']} />
+
+For the blues note, add the b5, an Eb in A. Pass through it on the way to the 4th or the 5th, and don't rest on it.
+
+</Card>

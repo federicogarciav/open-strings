@@ -1,0 +1,96 @@
+---
+id: u10-l8-checkpoint
+unit: u10
+order: 8
+title: Checkpoint
+goals:
+  - Show you can spell, play and name the minor scales, minor chords and modes
+xp: 10
+srsTags: [scaleDegree, keyChord]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [naturalMinor, harmonicMinor], roots: [A, E, D, B, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params:
+      { scales: [harmonicMinor, dorian, phrygian], roots: [A, E, D], degrees: [2, 6, 7], ask: both }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [relative], modes: [major, minor], tonics: [C, G, D, A, E, F, B] }
+    count: 1
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf, numeralOf], modes: [minor], tonics: [A, E, B, D, G, C] }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [A, E, D, G],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [F, G, A, B, C, D],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 2
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [harmonicMinor],
+        roots: [F, G, A, B, C, D],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [dorian, mixolydian, lydian],
+        roots: [A, E, D, G],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [phrygian],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 15],
+        gaps: [3, 4],
+      }
+    count: 2
+---
+
+<Card title="Unit 10 checkpoint">
+<DegreeRow root="A" scale="naturalMinor" highlight={['1', 'b3', '5']} />
+
+Twelve questions on the whole unit: natural and harmonic minor, relative keys, minor chords and the modes. No new ideas, so take your time.
+
+</Card>

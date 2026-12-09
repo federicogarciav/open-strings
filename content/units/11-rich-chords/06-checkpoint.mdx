@@ -1,0 +1,52 @@
+---
+id: u11-l6-checkpoint
+unit: u11
+order: 6
+title: Checkpoint
+goals:
+  - Show you can spell the richer chords and find your way around FACGCE
+xp: 10
+srsTags: [note, shape]
+tuning: facgce
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, D, E, G, C], qualities: [sus2, sus4], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, C, D, E, G], qualities: [maj7, min7, '7'], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, C, D, E, G], qualities: [add9], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: nameNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 5], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5, 4, 3, 2, 1], frets: [0, 7], naturalsOnly: true, oneString: false }
+    count: 2
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G], rootStrings: [4], frets: [0, 7] }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which chord do the open strings of FACGCE spell?
+      options:
+        - Fmaj7(add9)
+        - F minor 7
+        - F5
+      answer: 0
+---
+
+<Card title="Unit 11 checkpoint">
+<DegreeRow root="F" scale="major" highlight={['1', '3', '5', '7']} />
+
+Twelve questions on the whole unit: sus, seventh and add9 chords, and the FACGCE neck. No new ideas, so take your time.
+
+</Card>

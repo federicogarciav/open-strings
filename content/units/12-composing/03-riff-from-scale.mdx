@@ -1,0 +1,97 @@
+---
+id: u12-l3-riff-from-scale
+unit: u12
+order: 3
+title: Riff from a scale
+goals:
+  - Pick a root and a scale and write a short riff that stays inside it
+  - End a riff on the root so it sounds finished
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [minorPent],
+        roots: [A, B, C, D, E, F, G],
+        shape: pattern,
+        boxes: [1, 2, 3, 4, 5],
+        frets: [0, 17],
+        gaps: [2, 3],
+      }
+    count: 3
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [blues],
+        roots: [A, B, C, D, G],
+        shape: pattern,
+        rootStrings: [6],
+        frets: [0, 13],
+        gaps: [3, 4],
+      }
+    count: 2
+  - type: generated
+    generator: spellScale
+    params: { scales: [minorPent, blues], roots: [A, E, D, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [blues], roots: [A, E, D, G], degrees: [4], ask: both }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which note makes a riff sound finished?
+      options: [The root, The b5, The 4th]
+      answer: 0
+---
+
+<Card title="Pick a root and a scale">
+<ScaleShape root="A" scale="minorPent" position={1} />
+
+Every riff starts with two choices. A minor pentatonic, box 1, gives you twelve notes to build from, all in frets 5 to 8.
+
+</Card>
+
+<Card title="Riff in A minor pentatonic">
+<Tab text={`
+e|-----------------|
+B|-----------------|
+G|-----------------|
+D|-----------------|
+A|-------7-5-------|
+E|-5-8-5-------8-5-|
+`} label="Tab: a riff in A minor pentatonic" />
+
+This riff plays A C A E D C A. Every note is in A minor pentatonic (A C D E G), and it ends on the root.
+
+<PlayButton notes={['A2', 'C3', 'A2', 'E3', 'D3', 'C3', 'A2']} label="Play the riff" />
+
+</Card>
+
+<Card title="Riff in E blues">
+<Tab text={`
+e|---------------|
+B|---------------|
+G|---------------|
+D|---------------|
+A|---------------|
+E|-0-3-5-6-5-3-0-|
+`} label="Tab: a riff in E blues" />
+
+Walk up the low E string to the blue note, the Bb at fret 6, and come back down. The riff ends on the root, E.
+
+<PlayButton notes={['E2', 'G2', 'A2', 'Bb2', 'A2', 'G2', 'E2']} label="Play the riff" />
+
+</Card>
+
+<Card title="End on the root">
+<DegreeRow root="A" scale="minorPent" highlight={['1']} />
+
+Landing on the root sounds finished. End on any other note and the idea stays open, which is useful when the riff should keep going.
+
+</Card>

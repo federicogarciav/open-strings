@@ -1,0 +1,67 @@
+---
+id: u12-l2-borrowed-chords
+unit: u12
+order: 2
+title: Borrowed chords
+goals:
+  - Build bVI and bVII in a major key from the parallel minor
+  - Place them and hear how they fit I
+xp: 10
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params:
+      {
+        kinds: [chordOf, numeralOf],
+        modes: [major],
+        tonics: [C, G, D, A, E],
+        borrowed: true,
+        numerals: [bVI, bVII],
+      }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [Ab, Bb, Eb, F, C, D, G], rootStrings: [6, 5], frets: [0, 12] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: triad,
+        qualities: [maj],
+        roots: [Ab, Bb, Eb, F, C, D],
+        rootStrings: [3],
+        frets: [0, 12],
+      }
+    count: 2
+---
+
+<Card title="Borrow from the minor">
+<DegreeRow root="C" scale="naturalMinor" highlight={['b6', 'b7']} />
+
+C minor has an Ab and a Bb that C major lacks. Chords built on them can be borrowed: bVI is Ab (Ab C Eb) and bVII is Bb (Bb D F).
+
+</Card>
+
+<Card title="From the flat side">
+<CircleOfFifths highlight={['C', 'Bb', 'Ab']} />
+
+Both chords come from the flat side of the circle. Bb is two steps counterclockwise from C, and Ab is four.
+
+</Card>
+
+<Card title="bVII leads to I">
+<ChordBox root="Bb" quality="maj" rootString={5} />
+
+Bb is Bb D F. In C, going from Bb up a whole step to C is a rock move, and Bb is not one of C major's usual seven chords.
+
+</Card>
+
+<Card title="bVI, bVII, I">
+<PowerChord root="Ab" string={6} />
+
+Ab5, Bb5 then C5 climbs by whole steps. With power chords the shape just slides: fret 4, fret 6, fret 8 on the low E string.
+
+</Card>

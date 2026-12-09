@@ -1,0 +1,54 @@
+---
+id: u12-l1-build-progression
+unit: u12
+order: 1
+title: Build a progression
+goals:
+  - Pick a key and choose chords by roman numeral
+  - Place each chord on the neck and rotate the order to change the mood
+xp: 10
+srsTags: [keyChord, shape]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf, numeralOf], modes: [major], tonics: [G, D, A, E, C, F] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [G, D, E, C, A, F], rootStrings: [6, 5], frets: [0, 10] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params:
+      { shape: triad, qualities: [maj], roots: [G, C, D, A, E], rootStrings: [3], frets: [0, 12] }
+    count: 2
+---
+
+<Card title="Pick a key">
+<DegreeRow root="G" scale="major" />
+
+Start with a key. G major is G A B C D E F#, and its chords are G, Am, Bm, C, D, Em, F#dim.
+
+</Card>
+
+<Card title="Pick the numerals">
+<DegreeRow root="G" scale="major" highlight={['1', '5', '6', '4']} />
+
+Choose I-V-vi-IV and the numerals pick the roots for you: the 1, 5, 6 and 4. In G that is G D Em C.
+
+</Card>
+
+<Card title="Voice the chords">
+<ChordBox root="E" quality="min" rootString={6} />
+
+Voicing means choosing where each chord sits on the neck. Em sits right at the nut, so keep the next chord close to it.
+
+</Card>
+
+<Card title="Rotate it">
+<DegreeRow root="G" scale="major" highlight={['6', '4', '1', '5']} />
+
+Start on the vi instead and the same four chords become vi-IV-I-V: Em C G D. Beginning on the minor chord sounds darker.
+
+</Card>

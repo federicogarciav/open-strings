@@ -1,0 +1,65 @@
+---
+id: u10-l4-chords-in-minor
+unit: u10
+order: 4
+title: Chords in minor
+goals:
+  - Name the seven chords of a minor key with roman numerals
+  - Know the minor progression i-VI-III-VII
+xp: 10
+srsTags: [keyChord]
+tuning: standard
+quiz:
+  - type: generated
+    generator: keyQuestion
+    params: { kinds: [chordOf, numeralOf], modes: [minor], tonics: [A, E, B, D, G, C] }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params:
+      {
+        shape: triad,
+        qualities: [min],
+        roots: [A, B, C, D, E, F, G],
+        rootStrings: [3],
+        frets: [0, 12],
+      }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params:
+      { shape: triad, qualities: [maj], roots: [C, D, E, F, G], rootStrings: [3], frets: [0, 12] }
+    count: 2
+---
+
+<Card title="A chord on every degree">
+<DegreeRow root="A" scale="naturalMinor" />
+
+Stack thirds on each note of A natural minor: Am, Bdim, C, Dm, Em, F, G. As numerals that is i ii° III iv v VI VII.
+
+</Card>
+
+<Card title="i, iv and v are minor">
+<ChordBox root="A" quality="min" rootString={5} />
+
+The chords on the 1st, 4th and 5th notes are minor: Am, Dm and Em. A lowercase numeral means minor. Am is A C E.
+
+<PlayButton notes={['A2', 'E3', 'A3', 'C4', 'E4']} mode="chord" label="Play A minor" />
+
+</Card>
+
+<Card title="III, VI and VII are major">
+<ChordBox root="F" quality="maj" rootString={6} />
+
+The chords on the b3, b6 and b7 are major: C, F and G. A capital numeral means major. F major is F A C.
+
+<PlayButton notes={['F2', 'C3', 'F3', 'A3', 'C4', 'F4']} mode="chord" label="Play F major" />
+
+</Card>
+
+<Card title="i-VI-III-VII">
+<DegreeRow root="A" scale="naturalMinor" highlight={['1', 'b6', 'b3', 'b7']} />
+
+A favorite minor progression: i-VI-III-VII. In A minor it is Am F C G. The highlighted notes are the roots of the four chords.
+
+</Card>

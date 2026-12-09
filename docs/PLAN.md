@@ -1616,6 +1616,51 @@ Status: shipped · Read: sections 7, 8, 9 (Unit 9)
 **Done when**
 - [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
 
+#### C10 Unit 10: Minor keys and modes
+Status: shipped · Read: sections 7, 8, 9 (Unit 10)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
+#### C11 Unit 11: Richer chords and alternate tunings
+Status: shipped · Read: sections 7, 8, 9 (Unit 11)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
+#### C12 Unit 12: Composing toolkit
+Status: shipped · Read: sections 7, 8, 9 (Unit 12)
+
+**Tasks**
+- [x] `unit.yaml` + one MDX per lesson in the syllabus table, cards and quiz per the style guide
+- [x] Any missing generator or diagram added with its own tests (or flagged to you)
+- [x] theory-reviewer subagent pass, confirmed findings fixed
+
+**Tests**
+- [x] content: `content:check` passes
+- [x] e2e: play the unit's first lesson and checkpoint end to end
+
+**Done when**
+- [ ] **You:** played 2 lessons on your phone and they felt quick (note any changes)
+
 ---
 
 ## 14. Future

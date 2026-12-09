@@ -1,0 +1,69 @@
+---
+id: u11-l1-sus-chords
+unit: u11
+order: 1
+title: Sus2 and sus4
+goals:
+  - Build sus2 and sus4 chords by replacing the 3rd
+  - Play Asus2 and Asus4 and slide the sus4 shape to any root
+xp: 10
+srsTags: [note]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellChord
+    params: { roots: [A, D, E, G, C], qualities: [sus2, sus4], distractors: 1 }
+    count: 2
+  - type: generated
+    generator: nameNote
+    params: { strings: [5, 4, 3, 2, 1], frets: [0, 3], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [5, 4, 3, 2, 1], frets: [0, 3], naturalsOnly: true, oneString: false, note: B }
+    count: 1
+  - type: generated
+    generator: findNote
+    params:
+      { strings: [5, 4, 3, 2, 1], frets: [0, 3], naturalsOnly: true, oneString: false, note: D }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What does a sus chord replace?
+      options: [The 3rd, The 5th, The root]
+      answer: 0
+---
+
+<Card title="Swap the 3rd">
+<DegreeRow root="A" scale="major" highlight={['2', '4']} />
+
+The 3rd makes a chord major or minor. Sus chords replace it: sus2 uses the 2nd (B in A) and sus4 uses the 4th (D in A).
+
+</Card>
+
+<Card title="Asus2">
+<ChordBox root="A" quality="sus2" rootString={5} />
+
+Asus2 is A B E. Three strings ring open and two fingers sit on fret 2. It is neither major nor minor, so it sounds open.
+
+<PlayButton notes={['A2', 'E3', 'A3', 'B3', 'E4']} mode="chord" label="Play Asus2" />
+
+</Card>
+
+<Card title="Asus4">
+<ChordBox root="A" quality="sus4" rootString={5} />
+
+Asus4 is A D E. It is the same shape with one finger added at fret 3 of the B string, turning the open B into D. The 4th wants to fall back to the 3rd.
+
+<PlayButton notes={['A2', 'E3', 'A3', 'D4', 'E4']} mode="chord" label="Play Asus4" />
+
+</Card>
+
+<Card title="Move it to G">
+<ChordBox root="G" quality="sus4" rootString={6} />
+
+The root-6 shape slides anywhere. Here it makes Gsus4: G C D. When the C falls a half step to B, the chord settles into G.
+
+</Card>

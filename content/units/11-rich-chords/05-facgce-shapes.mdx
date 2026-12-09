@@ -1,0 +1,66 @@
+---
+id: u11-l5-facgce-shapes
+unit: u11
+order: 5
+title: Shapes in FACGCE
+goals:
+  - Play a one-finger power chord on strings 4, 3 and 2
+  - Find notes on the FACGCE neck and use the open low F as a drone
+xp: 10
+srsTags: [note, shape]
+tuning: facgce
+quiz:
+  - type: generated
+    generator: findNote
+    params: { strings: [6, 5, 4, 3, 2, 1], frets: [0, 7], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: placeShape
+    params: { shape: power, roots: [C, D, E, F, G], rootStrings: [4], frets: [0, 7] }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params: { strings: [4, 3, 2], frets: [0, 7], naturalsOnly: true, oneString: false }
+    count: 1
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which strings make a one-finger power chord in FACGCE?
+      options:
+        - Strings 4, 3 and 2
+        - Strings 6, 5 and 4
+        - Strings 3, 2 and 1
+      answer: 0
+---
+
+<Card title="One finger, any fret">
+<PowerChord root="D" string={4} />
+
+Strings 4, 3 and 2 are C, G and C: a root, a 5th and the octave. Lay one finger across them. At fret 2 that is D5.
+
+<PlayButton notes={['D3', 'A3', 'D4']} mode="chord" label="Play D5" />
+
+</Card>
+
+<Card title="Slide it up">
+<PowerChord root="G" string={4} />
+
+The shape keeps its form up the neck. At fret 7 the same finger plays G5.
+
+<PlayButton notes={['G3', 'D4', 'G4']} mode="chord" label="Play G5" />
+
+</Card>
+
+<Card title="A low F drone">
+<Fretboard notes={['F', 'G', 'A', 'Bb', 'C', 'D', 'E']} strings={[3, 2, 1]} root="F" fretRange={[0, 5]} label="F major notes on the top three strings" />
+
+Leave the open low F ringing and play on the top strings. Notes of F major sound at home over it: F G A Bb C D E.
+
+</Card>
+
+<Card title="Find F on this neck">
+<Fretboard notes={['F']} root="F" fretRange={[0, 5]} label="Every F in the first five frets" />
+
+F is open on the low string, at fret 5 on strings 4 and 2, and at fret 1 on the high string. Learn this map, not the standard one.
+
+</Card>

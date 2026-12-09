@@ -1,0 +1,77 @@
+---
+id: u10-l1-natural-minor
+unit: u10
+order: 1
+title: Natural minor
+goals:
+  - Name the natural minor scale as 1 2 b3 4 5 b6 b7
+  - Spell it in any key and find its notes on one string
+xp: 10
+srsTags: [scaleDegree]
+tuning: standard
+quiz:
+  - type: generated
+    generator: spellScale
+    params: { scales: [naturalMinor], roots: [A, E, D, B, G], distractors: 1 }
+    count: 1
+  - type: generated
+    generator: scaleDegree
+    params: { scales: [naturalMinor], roots: [A, E, D], degrees: [1, 2, 3, 4, 5, 6, 7], ask: both }
+    count: 1
+  - type: generated
+    generator: completeScale
+    params:
+      {
+        scales: [naturalMinor],
+        roots: [A, E, D, G, B, C],
+        shape: string,
+        strings: [6, 5],
+        frets: [0, 10],
+        gaps: [2, 2],
+      }
+    count: 5
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Compared with the major scale, which degrees does natural minor lower?
+      options:
+        - The 3rd, 6th and 7th
+        - The 2nd, 5th and 6th
+        - The 4th, 5th and 7th
+      answer: 0
+---
+
+<Card title="The minor formula">
+<StepPattern scale="naturalMinor" root="A" />
+
+Natural minor follows W H W W H W W. Starting on A, that gives A B C D E F G.
+
+</Card>
+
+<Card title="Three lower notes">
+<DegreeRow root="A" scale="naturalMinor" />
+
+Number the notes: 1 2 b3 4 5 b6 b7. Compared with a major scale, the 3rd, 6th and 7th are each a half step lower.
+
+<PlayButton notes={['A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3']} label="Play A natural minor" />
+
+</Card>
+
+<Card title="Same formula, new root">
+<DegreeRow root="E" scale="naturalMinor" />
+
+E natural minor is E F# G A B C D. The degrees stay the same in every key and only the note names change.
+
+<PlayButton
+  notes={['E2', 'F#2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3']}
+  label="Play E natural minor"
+/>
+
+</Card>
+
+<Card title="Near the nut">
+<Fretboard notes={['A', 'B', 'C', 'D', 'E', 'F', 'G']} strings={[6, 5]} root="A" fretRange={[0, 5]} label="A natural minor notes on the low E and A strings" />
+
+The low E and A strings hold all seven notes in the first five frets: E F G A on the low E, A B C D on the A string.
+
+</Card>

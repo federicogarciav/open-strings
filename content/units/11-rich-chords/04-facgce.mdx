@@ -1,0 +1,70 @@
+---
+id: u11-l4-facgce
+unit: u11
+order: 4
+title: 'FACGCE: why it rings'
+goals:
+  - Name the open strings of FACGCE
+  - Hear why the open strings already sound like a rich chord
+xp: 10
+srsTags: [note]
+tuning: facgce
+quiz:
+  - type: generated
+    generator: nameNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 0], naturalsOnly: true, oneString: false }
+    count: 3
+  - type: generated
+    generator: nameNote
+    params: { strings: [1, 2, 3, 4, 5, 6], frets: [0, 5], naturalsOnly: false, oneString: false }
+    count: 3
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: Which chord do the open strings of FACGCE spell?
+      options:
+        - Fmaj7(add9)
+        - F minor 7
+        - F5
+      answer: 0
+  - type: static
+    question:
+      kind: multipleChoice
+      prompt: What is the interval between the two lowest open strings, F and A?
+      options: [A major 3rd, A perfect 4th, A minor 3rd]
+      answer: 0
+---
+
+<Card title="Six new open strings">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 5, fret: 0 }, { string: 4, fret: 0 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} labels="names" tunings={['standard', 'facgce']} label="The open strings in each tuning" />
+
+FACGCE tunes the strings to F A C G C E, from low to high. Switch between the two tunings and watch every open string change.
+
+</Card>
+
+<Card title="Stack the notes">
+<DegreeRow root="F" scale="major" highlight={['1', '2', '3', '5', '7']} />
+
+Read the open strings as degrees of F major: F is the 1, A the 3, C the 5, E the 7 and G the 2nd. Together they spell Fmaj7(add9).
+
+</Card>
+
+<Card title="Strum with no fingers">
+<Fretboard markers={[{ string: 6, fret: 0 }, { string: 5, fret: 0 }, { string: 4, fret: 0 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }]} fretRange={[0, 4]} labels="names" label="All six open strings" />
+
+Strum the open strings: F A C G C E. No fingers, and it already sounds like a lush chord. That is why this tuning rings.
+
+<PlayButton
+  notes={['F2', 'A2', 'C3', 'G3', 'C4', 'E4']}
+  mode="chord"
+  label="Strum the open strings"
+/>
+
+</Card>
+
+<Card title="One finger, a new chord">
+<Fretboard markers={[{ string: 6, fret: 2 }, { string: 5, fret: 2 }, { string: 4, fret: 2 }, { string: 3, fret: 2 }, { string: 2, fret: 2 }, { string: 1, fret: 2 }]} fretRange={[0, 4]} labels="names" label="A barre at fret 2" />
+
+Barre all six strings at fret 2 and every note rises a whole step: G B D A D F#. That is Gmaj7(add9), with one finger.
+
+</Card>
