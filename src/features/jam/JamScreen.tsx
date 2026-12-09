@@ -12,7 +12,7 @@ import {
   spellRoot,
   type DiatonicChord,
 } from '../../theory';
-import { Button, Chip, Sheet } from '../../ui';
+import { Button, Chip, Sheet, useTitle } from '../../ui';
 import { Choice } from '../profile/SettingsPanel';
 import { JAM_RANGE, JAM_ROOTS, PRESETS, positionsFor, scaleMarkers } from './jam';
 
@@ -95,6 +95,7 @@ function ChordStrip(props: {
 
 /** Jam mode (docs/PLAN.md section 9): the scale on the whole neck, its chords, and the controls. */
 export function JamScreen() {
+  useTitle('Jam');
   const jam = useJamStore((s) => s.jam);
   const update = useJamStore((s) => s.update);
   const audio = useAudio();
@@ -111,12 +112,14 @@ export function JamScreen() {
     [jam, root, tuning, chord],
   );
 
-  // A quick down-strum of the E-shape barre chord.
+  // A quick down-strum of the E-shape barre chord, after the load: a late strum still sounds.
   const strum = (c: DiatonicChord) =>
-    audio.playNotes(
-      chordShape(c.root, c.quality, 6, tuning).map((n) => n.note),
-      'arp',
-      30,
+    void audio.init().then(() =>
+      audio.playNotes(
+        chordShape(c.root, c.quality, 6, tuning).map((n) => n.note),
+        'arp',
+        30,
+      ),
     );
   const setScale = (scale: Jam['scale']) =>
     update({ scale, position: positionsFor(scale).includes(jam.position) ? jam.position : 'all' });
@@ -130,11 +133,11 @@ export function JamScreen() {
 
   return (
     // No tab bar on Jam in landscape, so the bottom inset (the home indicator) is kept here.
-    <main className="flex flex-col gap-1 px-3 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+    <main className="flex flex-col gap-1 px-3 pt-6 pb-[max(0.25rem,env(safe-area-inset-bottom))] phone-landscape:pt-0">
       <div className="flex items-baseline gap-3">
-        <h1 className="text-heading leading-tight">Jam</h1>
+        <h1 className="text-title leading-tight phone-landscape:text-heading">Jam</h1>
         <p className="min-w-0 flex-1 truncate text-body text-muted">
-          {root} {scaleName(jam.scale)} · {tuningName(jam.tuning)}
+          {root} {scaleName(jam.scale)} in {tuningName(jam.tuning)}
         </p>
       </div>
       <Fretboard

@@ -90,6 +90,20 @@ describe('chord strip', () => {
     await expect.element(c).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('a strum waits for a slow first load, so it is never dropped', async () => {
+    let loaded!: () => void;
+    engine.init.mockImplementationOnce(() => new Promise<void>((resolve) => (loaded = resolve)));
+    const screen = await render(<JamScreen />);
+    const c = screen.getByRole('button', { name: 'C' });
+    await expect.element(c).toBeVisible();
+    c.element().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    c.element().dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    expect(engine.playNotes).not.toHaveBeenCalled();
+    loaded();
+    await expect.poll(() => engine.playNotes.mock.calls.length).toBe(1);
+  });
+
   it('a short tap picks the chord and does not strum, even after the long-press time', async () => {
     const screen = await render(<JamScreen />);
     const g = screen.getByRole('button', { name: 'G' });
@@ -154,7 +168,8 @@ describe('chord strip', () => {
     const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
     em.element().dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
-    expect(engine.playNotes).toHaveBeenCalledTimes(1);
+    // The strum waits for init to resolve (a microtask with the mock).
+    await expect.poll(() => engine.playNotes.mock.calls.length).toBe(1);
   });
 });
 

@@ -6,12 +6,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { contentChunk, contentPlugins } from './scripts/vite-content';
 import { drillsCheckPlugin } from './scripts/vite-drills';
+import { headTags, siteUrl } from './src/app/headTags';
 import { parseTokens } from './src/ui/tokens';
 
 // GitHub Pages serves the app from https://<user>.github.io/open-strings/
 const BASE = '/open-strings/';
 // The browser bar and the splash screen take the page background from the tokens.
 const { bg } = parseTokens(readFileSync('src/ui/tokens.css', 'utf8'));
+// F16.6: absolute links for the share card and the canonical URL.
+const SITE = siteUrl(process.env, BASE);
 
 const PERF_TESTS = 'src/**/*.perf.browser.test.{ts,tsx}';
 
@@ -38,6 +41,7 @@ export default defineConfig({
       name: 'theme-color',
       transformIndexHtml: () => [
         { tag: 'meta', attrs: { name: 'theme-color', content: bg! }, injectTo: 'head' },
+        ...headTags(SITE),
       ],
     },
     // docs/PLAN.md F15.1: installable, and everything cached for offline use. main.tsx registers
@@ -48,6 +52,7 @@ export default defineConfig({
       // The icons are already in globPatterns.
       includeManifestIcons: false,
       manifest: {
+        id: BASE,
         name: 'Open Strings',
         short_name: 'Open Strings',
         description: 'Learn guitar theory and the fretboard.',

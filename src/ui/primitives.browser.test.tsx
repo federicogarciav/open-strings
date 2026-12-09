@@ -6,6 +6,7 @@ import { Card } from './Card';
 import { Chip } from './Chip';
 import { HeartBar } from './HeartBar';
 import { ProgressBar } from './ProgressBar';
+import { MotionProvider } from './motion';
 import { StreakFlame } from './StreakFlame';
 import { Toast } from './Toast';
 import { XpBadge } from './XpBadge';
@@ -261,4 +262,30 @@ describe('Toast', () => {
       vi.useRealTimers();
     }
   });
+});
+
+// F16.1: the fill grows on the compositor, never by animating its width.
+it('fills the progress bar with transform, not width', async () => {
+  const screen = await render(
+    <MotionProvider reduceMotion={false}>
+      <ProgressBar value={0.5} label="Progress" />
+    </MotionProvider>,
+  );
+  const style = getComputedStyle(screen.getByTestId('progress-fill').element());
+  const props = style.transitionProperty.split(', ');
+  expect(props).toContain('transform');
+  expect(props).not.toContain('width');
+  expect(style.transform).not.toBe('none');
+});
+
+// F16.1: a chip in a scrolling row keeps its width.
+it('does not shrink a chip in a narrow row', async () => {
+  const screen = await render(
+    <div style={{ display: 'flex', width: 60, overflowX: 'auto' }}>
+      <Chip onClick={() => {}}>F#dim</Chip>
+      <Chip onClick={() => {}}>Bdim</Chip>
+    </div>,
+  );
+  const chip = screen.getByRole('button', { name: 'F#dim' }).element();
+  expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth);
 });

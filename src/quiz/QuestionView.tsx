@@ -1,8 +1,8 @@
-import { useId, useState, type ComponentType } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType } from 'react';
 import { useAudio, type AudioEngine } from '../audio';
 import { isChoiceQuestion, isTapQuestion, type Question, type Sound } from '../engine';
 import { parseNote } from '../theory';
-import { Button } from '../ui';
+import { Button, useShortcuts } from '../ui';
 import { useMotionAttr } from '../ui/motion';
 import type { BodyProps, Result } from './bodies';
 import { canCheck, checkAnswer, emptyResponse, type Response } from './check';
@@ -19,6 +19,10 @@ export type QuestionViewProps = {
    * screen of its own, so the header and the question together never overflow the screen.
    */
   fill?: boolean;
+  /** The lesson's rosewood stage: the prompt on wood, and a board question's neck edge to edge. */
+  stage?: boolean;
+  /** One more line for the verdict, like a lost heart. */
+  note?: string | null;
 };
 
 function play(audio: AudioEngine, sound: Sound) {
@@ -58,7 +62,17 @@ export function QuestionView(props: QuestionViewProps) {
   return <QuestionRun key={runKey(props.question)} {...props} />;
 }
 
-function QuestionRun({ question: q, onAnswered, onContinue, fill = false }: QuestionViewProps) {
+/** Questions that draw a neck, so the stage can run it edge to edge. */
+const hasBoard = (q: Question) => isTapQuestion(q) || (isChoiceQuestion(q) && !!q.payload.board);
+
+function QuestionRun({
+  question: q,
+  onAnswered,
+  onContinue,
+  fill = false,
+  stage = false,
+  note,
+}: QuestionViewProps) {
   const [response, setResponse] = useState<Response>(() => emptyResponse(q));
   const [result, setResult] = useState<Result>(null);
   const audio = useAudio();
@@ -75,15 +89,48 @@ function QuestionRun({ question: q, onAnswered, onContinue, fill = false }: Ques
     if (correct && q.sound) play(audio, q.sound);
     onAnswered?.({ correct, response });
   };
+  // F16.4: 1 to 9 pick an option; Enter checks, then continues.
+  useShortcuts((e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (result !== null) onContinue?.();
+      else if (canCheck(response)) check();
+      return;
+    }
+    const n = Number(e.key);
+    if (result === null && isChoiceQuestion(q) && n >= 1 && n <= q.payload.options.length) {
+      setResponse({ kind: 'choice', index: n - 1 });
+    }
+  });
   const animate = motion === 'full';
+  const onWood = stage && hasBoard(q);
+
+  // Bring the verdict and the button into view: the verdict sits above the pinned bar, and in
+  // phone landscape the bar follows the content.
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!result) return;
+    verdictRef.current?.scrollIntoView({ block: 'nearest' });
+    barRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [result]);
+
+  // F16.3: a sound still ringing belongs to this question; the next one starts quiet.
+  useEffect(() => () => audio.stopAll(), [audio]);
 
   return (
     <section
       aria-labelledby={promptId}
+      // F16.3: the first tap or key starts loading the sound, so it is ready by Check.
+      onPointerDownCapture={() => void audio.init()}
+      onKeyDownCapture={() => void audio.init()}
       // Landscape: the neck gets the full width (frets 0 to 12 at once) and the bar follows it.
-      className={`mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-4 landscape:max-w-5xl ${fill ? 'flex-1' : 'min-h-dvh'}`}
+      className={`mx-auto flex w-full max-w-xl flex-col gap-4 px-4 landscape:max-w-5xl ${onWood ? '' : 'pt-4'} ${fill ? 'flex-1' : 'min-h-dvh'}`}
     >
-      <h2 id={promptId} className="text-heading leading-snug">
+      <h2
+        id={promptId}
+        className={`text-heading leading-snug ${onWood ? 'on-wood -mx-4 -mb-4 px-4 pt-3 pb-4' : ''} ${animate ? 'animate-[fade-in_var(--dur-base)_var(--ease-out)]' : ''}`}
+      >
         {q.prompt}
       </h2>
       <div
@@ -98,28 +145,34 @@ function QuestionRun({ question: q, onAnswered, onContinue, fill = false }: Ques
           onChange={setResponse}
           result={result}
           labelledBy={promptId}
+          stage={onWood}
         />
       </div>
-      <div className="sticky bottom-0 -mx-4 mt-auto phone-landscape:static flex flex-col gap-3 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div role="status" aria-live="polite">
-          {result && (
-            <div
-              data-testid="feedback"
-              data-result={result}
-              data-motion={motion}
-              className={`rounded-ui border px-4 py-3 ${
-                result === 'correct'
-                  ? `border-success bg-success-bg text-success ${animate ? 'animate-[pulse-once_250ms_ease-out]' : ''}`
-                  : 'border-error bg-surface text-error'
-              }`}
-            >
-              <p className="font-display text-heading">
-                {result === 'correct' ? 'Correct' : 'Not quite.'}
-              </p>
-              {result === 'wrong' && <p className="text-body text-text">{answerText(q)}</p>}
-            </div>
-          )}
-        </div>
+      {/* The verdict sits in the page above the bar, so it never covers the answer it explains. */}
+      <div role="status" aria-live="polite" ref={verdictRef} className="mt-auto scroll-mb-24">
+        {result && (
+          <div
+            data-testid="feedback"
+            data-result={result}
+            data-motion={motion}
+            className={`rounded-ui border px-4 py-3 ${animate ? 'animate-[verdict-rise_180ms_var(--ease-out)]' : ''} ${
+              result === 'correct'
+                ? 'border-success bg-success-bg text-success'
+                : 'border-error bg-surface text-error'
+            }`}
+          >
+            <p className="font-display text-heading">
+              {result === 'correct' ? 'Correct' : 'Not quite'}
+            </p>
+            {result === 'wrong' && <p className="text-body text-text">{answerText(q)}</p>}
+            {note && <p className="text-body text-text">{note}</p>}
+          </div>
+        )}
+      </div>
+      <div
+        ref={barRef}
+        className="sticky bottom-0 -mx-4 phone-landscape:static flex flex-col border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
         {result === null ? (
           <Button block disabled={!canCheck(response)} onClick={check}>
             Check

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useMotionAttr } from './motion';
@@ -14,6 +14,8 @@ type ToastProps = {
   /** A button the message offers, such as Reload. */
   action?: { label: string; onClick: () => void };
 };
+
+const EXIT_MS = 150;
 
 const BORDER: Record<ToastTone, string> = {
   info: 'border-text',
@@ -32,10 +34,16 @@ export function Toast({ message, tone = 'info', onDismiss, duration, action }: T
   });
   const canDismiss = onDismiss !== undefined;
 
+  // F16.7: a toast that times out fades for its last 150 ms; a tap on Dismiss is instant.
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     if (duration === undefined || !canDismiss) return;
+    const fade = setTimeout(() => setLeaving(true), Math.max(0, duration - EXIT_MS));
     const timer = setTimeout(() => dismissRef.current?.(), duration);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(timer);
+    };
   }, [duration, canDismiss]);
 
   return (
@@ -45,7 +53,11 @@ export function Toast({ message, tone = 'info', onDismiss, duration, action }: T
       // Errors interrupt; everything else waits for a pause.
       role={tone === 'error' ? 'alert' : 'status'}
       className={`flex min-h-12 items-center gap-2 rounded-ui border bg-surface py-1 pr-1 pl-4 text-body text-text ${BORDER[tone]} ${
-        motion === 'full' ? 'animate-[rise-in_200ms_ease-out]' : ''
+        motion !== 'full'
+          ? ''
+          : leaving
+            ? 'animate-[sink-out_150ms_var(--ease-out)_forwards]'
+            : 'animate-[rise-in_200ms_ease-out]'
       }`}
     >
       <span className="flex-1">{message}</span>

@@ -9,12 +9,15 @@ import {
   Docked,
   GoalRing,
   LockIcon,
+  PAGE,
   ProgressBar,
   StreakFlame,
   Toast,
   useDock,
+  useTitle,
 } from '../../ui';
 import { FOCUS_RING } from '../../ui/Button';
+import { useDueCount } from '../practice/useSrsItems';
 import { learnPath, nextUpMessage, type PathNode, type PathUnit } from './path';
 
 type Content = Pick<ContentRegistry, 'units' | 'lessonSummary'>;
@@ -63,7 +66,7 @@ function LessonNode({
         data-state={lesson.state}
         aria-label={`${lesson.number} ${lesson.title}, ${lesson.state}`}
         onClick={(e) => onOpen(lesson, e.currentTarget)}
-        className={`relative flex min-h-16 w-full scroll-my-2 items-center gap-4 rounded-ui px-2 py-2 text-left transition-colors duration-150 ease-out active:bg-surface-2 ${FOCUS_RING}`}
+        className={`relative flex min-h-16 w-full scroll-my-2 items-center gap-4 rounded-ui px-2 py-2 text-left transition-colors duration-(--dur-fast) ease-out hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
       >
         <span
           aria-hidden="true"
@@ -86,7 +89,7 @@ function LessonNode({
               lesson.state === 'current' ? 'font-semibold text-gold-text' : 'text-muted'
             }`}
           >
-            {`${lesson.number} · ${STATE_TEXT[lesson.state]}`}
+            {`${lesson.number} ${STATE_TEXT[lesson.state]}`}
           </span>
         </span>
       </button>
@@ -109,12 +112,6 @@ function UnitSection({
         {/* The body binding is the one ornament (section 7). */}
         <div className="binding" aria-hidden="true" />
         <div className="flex gap-3">
-          <span
-            data-testid="unit-swatch"
-            aria-hidden="true"
-            className="w-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: unit.color }}
-          />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
               {`Unit ${unit.number}`}
@@ -150,6 +147,7 @@ function UnitSection({
 
 /** The Learn tab (docs/PLAN.md F9.2): every unit and lesson in order, and Start for the next one. */
 export function LearnScreen({ content = contentRegistry }: { content?: Content }) {
+  useTitle('Learn');
   const progress = useProgressStore((s) => s.progress);
   const path = useMemo(() => learnPath(progress, content), [progress, content]);
   // Read at each render: the header follows the day without saving anything (F10.2).
@@ -165,6 +163,7 @@ export function LearnScreen({ content = contentRegistry }: { content?: Content }
   const dock = useDock();
   const next = path.current;
   const currentId = next?.id;
+  const due = useDueCount();
 
   // Bring the lesson to do next into view, above the pinned Start button, when the path opens.
   useEffect(() => {
@@ -190,24 +189,52 @@ export function LearnScreen({ content = contentRegistry }: { content?: Content }
     setMessage(null);
   };
 
+  const start = next && (
+    <Button
+      block
+      aria-label={`Start ${next.number} ${next.title}`}
+      onClick={() => navigate(`/lesson/${next.id}`)}
+    >
+      <span>Start</span>
+      <span className="truncate font-normal opacity-80">{`${next.number} ${next.title}`}</span>
+    </Button>
+  );
+  const goal = (
+    <>
+      <StreakFlame days={streak.current} active={streak.activeToday} />
+      <GoalRing xp={todayXp(progress, now)} goal={progress.dailyGoalXp} />
+    </>
+  );
+
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-4 pt-8 pb-6">
-      <div data-testid="learn-header" className="flex items-end gap-3 px-1">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
-            Open Strings
-          </p>
-          <h1 className="text-title leading-tight">Learn</h1>
+    // F16.5: from 1024 px the path keeps its column and an Up next column sits beside it.
+    <main className={`${PAGE} gap-8 lg:max-w-5xl lg:flex-row lg:items-start lg:gap-12`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-8 lg:max-w-xl">
+        <div data-testid="learn-header" className="flex items-end gap-3 px-1">
+          <h1 className="min-w-0 flex-1 text-title leading-tight">Learn</h1>
+          <div className="flex items-end gap-3 lg:hidden">{goal}</div>
         </div>
-        <StreakFlame days={streak.current} active={streak.activeToday} />
-        <GoalRing xp={todayXp(progress, now)} goal={progress.dailyGoalXp} />
+        {path.units.map((unit) => (
+          <UnitSection key={unit.id} unit={unit} onOpen={open} currentRef={currentRef} />
+        ))}
       </div>
-      {path.units.map((unit) => (
-        <UnitSection key={unit.id} unit={unit} onOpen={open} currentRef={currentRef} />
-      ))}
+      <aside
+        aria-label="Up next"
+        className="sticky top-8 hidden w-72 shrink-0 flex-col gap-4 rounded-ui border border-border bg-surface p-4 lg:flex"
+      >
+        <h2 className="text-heading">Up next</h2>
+        <div className="flex items-end gap-3">{goal}</div>
+        {start}
+        {due > 0 && (
+          <Button variant="secondary" block onClick={() => navigate('/review')}>
+            {`Review ${due} due`}
+          </Button>
+        )}
+      </aside>
       {(message || next) && (
         <Docked>
-          <div className="bg-bg px-4 pt-2 pb-2">
+          {/* From 1024 px Start lives in Up next: the dock is only for the locked message. */}
+          <div className={`bg-bg px-4 pt-2 pb-2 ${message ? '' : 'lg:hidden'}`}>
             <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
               {message && (
                 <div ref={toastBox}>
@@ -219,18 +246,7 @@ export function LearnScreen({ content = contentRegistry }: { content?: Content }
                   />
                 </div>
               )}
-              {next && (
-                <Button
-                  block
-                  aria-label={`Start ${next.number} ${next.title}`}
-                  onClick={() => navigate(`/lesson/${next.id}`)}
-                >
-                  <span>Start</span>
-                  <span className="truncate font-normal opacity-80">
-                    {`${next.number} ${next.title}`}
-                  </span>
-                </Button>
-              )}
+              {next && <div className="lg:hidden">{start}</div>}
             </div>
           </div>
         </Docked>

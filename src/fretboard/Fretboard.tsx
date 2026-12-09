@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type RefObject,
   type SyntheticEvent,
 } from 'react';
 import { useAudio } from '../audio';
@@ -45,6 +46,8 @@ export type FretMarker = FretPos & {
   label?: string;
   variant?: MarkerVariant;
   pulse?: boolean;
+  /** Said to screen readers after the position, like "your answer, wrong". */
+  note?: string;
 };
 
 /** What markers show inside them: the same values as `Settings.labels` (docs/PLAN.md section 4). */
@@ -168,9 +171,22 @@ function neckMarkup(layout: FretLayout, strings: number, vertical: boolean): str
   return parts.join('');
 }
 
+/** The thumb is the window's share of the track, so moving it by scroll / window widths of itself
+ * lines it up with the board. A percentage of its own width needs no measuring. */
+const thumbAt = (scrollLeft: number, viewportWidth: number) =>
+  `translateX(${(scrollLeft / Math.max(1, viewportWidth)) * 100}%)`;
+
+/** How long a pan must rest before the board re-renders for where it ended up. */
+const SETTLE_MS = 120;
+
 /** Where the window sits on the whole neck, under the board in portrait. */
-function MiniMap(props: { layout: FretLayout; scrollLeft: number; viewportWidth: number }) {
-  const { layout, scrollLeft, viewportWidth } = props;
+function MiniMap(props: {
+  layout: FretLayout;
+  scrollLeft: number;
+  viewportWidth: number;
+  thumbRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { layout, scrollLeft, viewportWidth, thumbRef } = props;
   const [from, to] = layout.range;
   const first = fretAtX(layout, scrollLeft + 0.5);
   const last = fretAtX(layout, scrollLeft + viewportWidth - 0.5);
@@ -181,11 +197,12 @@ function MiniMap(props: { layout: FretLayout; scrollLeft: number; viewportWidth:
       className="relative mt-2 h-1.5 w-full rounded-[3px] bg-border"
     >
       <div
+        ref={thumbRef}
         data-minimap-thumb=""
-        className="absolute inset-y-0 rounded-[3px] bg-muted"
+        className="absolute inset-y-0 left-0 rounded-[3px] bg-muted"
         style={{
-          left: `${(scrollLeft / layout.width) * 100}%`,
           width: `${(Math.min(viewportWidth, layout.width) / layout.width) * 100}%`,
+          transform: thumbAt(scrollLeft, viewportWidth),
         }}
       />
     </div>
@@ -224,6 +241,10 @@ export function Fretboard({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
+  // F16.4: during a pan only the mini-map thumb moves; the board re-renders once it settles.
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(settle.current), []);
 
   const fit = useMemo(
     () =>
@@ -325,7 +346,9 @@ export function Fretboard({
         el.scrollLeft = left;
       }
     }
-    setScrollLeft(el.scrollLeft);
+    if (thumbRef.current) thumbRef.current.style.transform = thumbAt(el.scrollLeft, el.clientWidth);
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => setScrollLeft(el.scrollLeft), SETTLE_MS);
   };
 
   // Interaction: one roving tab stop, the pressed cell, the multi-select selection. Each belongs
@@ -376,7 +399,9 @@ export function Fretboard({
     const pos = cellOf(event.target);
     if (pos) handle(pos);
   };
-  const release = () => setPressed(null);
+  // Cells slide out from under a still pointer during a pan: nothing pressed means nothing to redo.
+  const release = () =>
+    setPressedState((s) => (s.board === board && s.value === null ? s : { board, value: null }));
 
   const onCellKey = (event: KeyboardEvent, pos: FretPos) => {
     const clampFret = (fret: number) => Math.min(Math.max(fret, from), to);
@@ -429,7 +454,7 @@ export function Fretboard({
             `string ${m.string}`,
           ]
             .filter(Boolean)
-            .concat(`fret ${m.fret}`)
+            .concat(`fret ${m.fret}`, m.note ?? [])
             .join(', ');
           return (
             <Marker
@@ -604,7 +629,12 @@ export function Fretboard({
             </svg>
           </div>
           {showMiniMap && (
-            <MiniMap layout={layout} scrollLeft={scrollLeft} viewportWidth={viewportWidth} />
+            <MiniMap
+              layout={layout}
+              scrollLeft={scrollLeft}
+              viewportWidth={viewportWidth}
+              thumbRef={thumbRef}
+            />
           )}
         </div>
       </div>

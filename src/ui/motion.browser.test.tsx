@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook } from 'vitest-browser-react';
 import '../index.css';
+import { Button } from './Button';
 import { MotionProvider, useReducedMotion } from './motion';
 import { ProgressBar } from './ProgressBar';
 import { Sheet } from './Sheet';
@@ -117,5 +118,92 @@ describe('primitives respect reduceMotion', () => {
     const el = screen.getByTestId(id).element();
     expect(el.getAttribute('data-motion')).toBe('full');
     expect(getComputedStyle(el).animationName).toBe('rise-in');
+  });
+});
+
+// F16.1: CSS only sees the OS setting, so the app setting has to stop transitions itself.
+it('stops color transitions under the app setting to reduce motion', async () => {
+  const screen = await render(
+    <MotionProvider reduceMotion>
+      <Button>Check</Button>
+    </MotionProvider>,
+  );
+  const style = getComputedStyle(screen.getByRole('button').element());
+  expect(parseFloat(style.transitionDuration)).toBe(0);
+});
+
+// F16.7: the new exits. Each runs with motion on and none runs with motion reduced.
+describe('F16.7 exits', () => {
+  function SheetHost({ open }: { open: boolean }) {
+    return (
+      <Sheet open={open} title="Sheet" onClose={() => {}}>
+        <p>Body</p>
+      </Sheet>
+    );
+  }
+
+  it.each([false, true])(
+    'a closing sheet slides out unless motion is reduced (%s)',
+    async (reduce) => {
+      const screen = await render(
+        <MotionProvider reduceMotion={reduce}>
+          <SheetHost open />
+        </MotionProvider>,
+      );
+      await screen.rerender(
+        <MotionProvider reduceMotion={reduce}>
+          <SheetHost open={false} />
+        </MotionProvider>,
+      );
+      const panel = screen.getByTestId('sheet-panel').element();
+      if (reduce) {
+        expect(document.querySelector('dialog')!.open).toBe(false);
+        expect(document.getAnimations()).toEqual([]);
+      } else {
+        expect(getComputedStyle(panel).animationName).toBe('sink-out');
+        await expect.poll(() => document.querySelector('dialog')!.open).toBe(false);
+      }
+    },
+  );
+
+  it.each([false, true])(
+    'a toast fades out before its time is up unless motion is reduced (%s)',
+    async (reduce) => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        const onDismiss = vi.fn();
+        const screen = await render(
+          <MotionProvider reduceMotion={reduce}>
+            <Toast message="Hi" duration={1000} onDismiss={onDismiss} />
+          </MotionProvider>,
+        );
+        vi.advanceTimersByTime(900);
+        // Let React render the state the timer set (frames are not faked).
+        await new Promise((r) => requestAnimationFrame(r));
+        const name = getComputedStyle(screen.getByTestId('toast').element()).animationName;
+        expect(name).toBe(reduce ? 'none' : 'sink-out');
+        expect(onDismiss).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+});
+
+describe('MotionProvider', () => {
+  it('keeps its children mounted when the setting flips, so focus and state survive', async () => {
+    const screen = await render(
+      <MotionProvider reduceMotion={false}>
+        <input aria-label="kept" />
+      </MotionProvider>,
+    );
+    const before = screen.getByRole('textbox').element();
+    await screen.rerender(
+      <MotionProvider reduceMotion>
+        <input aria-label="kept" />
+      </MotionProvider>,
+    );
+    expect(screen.getByRole('textbox').element()).toBe(before);
+    expect(before.closest('[data-motion-root="reduced"]')).not.toBeNull();
   });
 });

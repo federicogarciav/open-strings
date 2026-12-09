@@ -99,7 +99,7 @@ describe('Practice tab', () => {
       .element(
         screen
           .getByRole('button', { name: /^Find the note/ })
-          .getByText('Locked · finish lesson 1.5', { exact: true }),
+          .getByText('Finish lesson 1.5 to open', { exact: true }),
       )
       .toBeVisible();
   });
@@ -126,7 +126,7 @@ describe('Practice tab', () => {
       .element(
         screen
           .getByRole('button', { name: /^Intervals/ })
-          .getByText('Locked · finish lesson 4.1', { exact: true }),
+          .getByText('Finish lesson 4.1 to open', { exact: true }),
       )
       .toBeVisible();
   });

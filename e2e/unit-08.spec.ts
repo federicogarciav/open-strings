@@ -30,7 +30,7 @@ test('every unit 8 card draws its dots', async ({ page }) => {
     await page.goto(`./#/lesson/${lesson.meta.id}?seed=${SEED}`);
     for (let card = 1; card <= lesson.cards; card++) {
       await expect(
-        page.getByText(`Card ${card} of ${lesson.cards}`, { exact: false }),
+        page.getByRole('progressbar', { name: `Card ${card} of ${lesson.cards}` }),
       ).toBeVisible();
       await expect(dots(page), `${name} card ${card}`).toHaveCount(expected[card - 1]!);
       if (card < lesson.cards) await page.getByRole('button', { name: 'Next' }).click();

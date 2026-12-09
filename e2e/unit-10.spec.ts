@@ -30,7 +30,7 @@ test('every unit 10 card draws its dots', async ({ page }) => {
     await page.goto(`./#/lesson/${lesson.meta.id}?seed=${SEED}`);
     for (let card = 1; card <= lesson.cards; card++) {
       await expect(
-        page.getByText(`Card ${card} of ${lesson.cards}`, { exact: false }),
+        page.getByRole('progressbar', { name: `Card ${card} of ${lesson.cards}` }),
       ).toBeVisible();
       await expect(dots(page), `${name} card ${card}`).toHaveCount(expected[card - 1]!);
       if (card < lesson.cards) await page.getByRole('button', { name: 'Next' }).click();
@@ -42,7 +42,7 @@ test('each mode card picks out the one note that makes it a mode', async ({ page
   const lesson = lessonFile(`${UNIT}/06-modes.mdx`);
   await page.goto(`./#/lesson/${lesson.meta.id}?seed=${SEED}`);
   for (const [i, degree] of ['6', 'b2', 'b7', '#4'].entries()) {
-    await expect(page.getByText(`Card ${i + 1} of 4`, { exact: false })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: `Card ${i + 1} of 4` })).toBeVisible();
     const picked = page.locator('[data-highlight]');
     await expect(picked).toHaveCount(1);
     await expect(picked.and(page.locator(`[data-degree="${degree}"]`))).toHaveCount(1);

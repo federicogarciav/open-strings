@@ -81,3 +81,19 @@ it('titles use Libre Caslon Text and body text uses Instrument Sans, both loaded
   expect(loaded.some((family) => family.includes('Libre Caslon Text'))).toBe(true);
   expect(loaded.some((family) => family.includes('Instrument Sans'))).toBe(true);
 });
+
+// F16.1: the heading rule is a base style, so a utility on the heading still wins.
+it('lets font-sans win on a heading', async () => {
+  const screen = await render(<h3 className="font-sans">Accuracy</h3>);
+  expect(getComputedStyle(screen.getByRole('heading').element()).fontFamily).toMatch(
+    /^"?Instrument Sans/,
+  );
+});
+
+it.each([
+  ['--dur-fast', '120ms'],
+  ['--dur-base', '180ms'],
+  ['--dur-slow', '250ms'],
+])('defines the motion token %s as %s', (name, value) => {
+  expect(getComputedStyle(document.documentElement).getPropertyValue(name).trim()).toBe(value);
+});

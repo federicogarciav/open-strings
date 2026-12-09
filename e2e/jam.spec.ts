@@ -29,5 +29,5 @@ test('the jam settings survive a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'F major (FACGCE)' }).click();
   await page.reload();
   await expect(page.getByTestId('fretboard')).toHaveAttribute('data-tuning', 'facgce');
-  await expect(page.getByText('F major · FACGCE')).toBeVisible();
+  await expect(page.getByText('F major in FACGCE')).toBeVisible();
 });

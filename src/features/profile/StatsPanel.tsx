@@ -79,6 +79,9 @@ export function StatsPanel() {
             </li>
           ))}
         </ol>
+        {stats.xpLast30Days === 0 && (
+          <p className="text-body text-muted">Finish a lesson or a drill and your XP shows here.</p>
+        )}
         <div aria-hidden="true" className="flex justify-between text-caption text-muted">
           <span>{shortDay(stats.xpByDay[0]!.day)}</span>
           <span>Today</span>

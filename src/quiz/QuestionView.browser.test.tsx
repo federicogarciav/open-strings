@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 import '../index.css';
 import {
@@ -151,7 +151,11 @@ describe.each(QUESTION_TYPES)('%s', (type) => {
     expect(onAnswered.mock.calls[0]![0]).toMatchObject({ correct: true });
     const feedback = screen.getByTestId('feedback').element();
     expect(feedback.getAttribute('data-result')).toBe('correct');
-    expect(getComputedStyle(feedback).animationName).toBe('pulse-once');
+    // F16.2: the pulse is on the answer itself (an option, the chips, or the board's markers).
+    const pulsing = [...screen.getByTestId('question-body').element().querySelectorAll('*')].filter(
+      (el) => ['pulse-answer', 'pulse-once'].includes(getComputedStyle(el).animationName),
+    );
+    expect(pulsing.length).toBeGreaterThan(0);
 
     if (q.sound) expect(played()).toEqual(q.sound.notes);
 
@@ -169,7 +173,7 @@ describe.each(QUESTION_TYPES)('%s', (type) => {
     expect(played()).toEqual([]);
 
     const status = screen.getByRole('status');
-    await expect.element(status.getByText('Not quite.', { exact: true })).toBeVisible();
+    await expect.element(status.getByText('Not quite', { exact: true })).toBeVisible();
     expect(onAnswered.mock.calls[0]![0]).toMatchObject({ correct: false });
     const body = screen.getByTestId('question-body').element();
     expect(body.getAttribute('data-result')).toBe('wrong');
@@ -562,4 +566,230 @@ describe('the board in view', () => {
     const check = screen.getByRole('button', { name: 'Check' }).element().getBoundingClientRect();
     expect(check.top).toBeGreaterThanOrEqual(board.bottom);
   });
+});
+
+describe('F16.2 verdict and answers', () => {
+  const box = (el: Element) => el.getBoundingClientRect();
+
+  it.each(['multipleChoice', 'nameNote', 'findNote'] as const)(
+    '%s: Continue sits where Check was and the verdict sits below the answers',
+    async (type) => {
+      const q = questionOf(type);
+      const { screen } = await renderQuestion(q);
+      await answer(screen, q, false, false);
+      const check = box(screen.getByRole('button', { name: 'Check' }).element());
+      await screen.getByRole('button', { name: 'Check' }).click();
+      const go = box(screen.getByRole('button', { name: 'Continue' }).element());
+      expect(go.top).toBeCloseTo(check.top, 0);
+      expect(go.height).toBeCloseTo(check.height, 0);
+      const verdict = box(screen.getByTestId('feedback').element());
+      const body = box(screen.getByTestId('question-body').element());
+      expect(verdict.top).toBeGreaterThanOrEqual(body.bottom - 0.5);
+      // Fully on screen, above the pinned button.
+      expect(verdict.bottom).toBeLessThanOrEqual(go.top + 0.5);
+      expect(verdict.top).toBeGreaterThanOrEqual(0);
+    },
+  );
+
+  it('a right answer pulses the picked option, not the verdict, and stays 390 px wide', async () => {
+    const q = questionOf('multipleChoice');
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, true);
+    const option = document.querySelector(`[data-option="${q.answer}"]`)!;
+    expect(getComputedStyle(option).animationName).toBe('pulse-answer');
+    expect(getComputedStyle(screen.getByTestId('feedback').element()).animationName).not.toBe(
+      'pulse-once',
+    );
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  it('choice: marks your answer and the correct answer in words', async () => {
+    const q = questionOf('multipleChoice');
+    if (!isChoiceQuestion(q)) throw new Error(q.type);
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, false);
+    const picked = (q.answer + 1) % q.payload.options.length;
+    expect(document.querySelector(`[data-option="${picked}"]`)!.textContent).toContain(
+      'Your answer',
+    );
+    expect(document.querySelector(`[data-option="${q.answer}"]`)!.textContent).toContain(
+      'Correct answer',
+    );
+  });
+
+  it.each(['findNote', 'buildInterval'] as const)(
+    '%s: the board says which tap was yours and which spot was right',
+    async (type) => {
+      const q = questionOf(type);
+      const { screen } = await renderQuestion(q);
+      await answer(screen, q, false);
+      const labels = [...document.querySelectorAll('[data-marker]')].map((m) =>
+        m.getAttribute('aria-label'),
+      );
+      expect(labels.some((l) => l?.endsWith('correct answer'))).toBe(true);
+      if (type === 'buildInterval')
+        expect(labels.some((l) => l?.endsWith('your answer, wrong'))).toBe(true);
+      else expect(labels.some((l) => l?.endsWith('your answer, correct'))).toBe(true);
+    },
+  );
+
+  it('spellChord: the missed note says it is part of the answer', async () => {
+    const q = questionOf('spellChord');
+    if (q.type !== 'spellChord') throw new Error(q.type);
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, false);
+    const missed = q.answer.at(-1)!;
+    await expect
+      .element(screen.getByText(new RegExp(`^${missed}, correct answer, not picked$`)))
+      .toBeInTheDocument();
+  });
+
+  it('spellScale: placed notes say whether they are in the right place', async () => {
+    const q = questionOf('spellScale');
+    if (q.type !== 'spellScale') throw new Error(q.type);
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, false);
+    await expect
+      .element(screen.getByText(new RegExp(`^${q.answer[0]}, wrong place$`)))
+      .toBeInTheDocument();
+    await expect
+      .element(screen.getByText(new RegExp(`^${q.answer[2]}, right place$`)))
+      .toBeInTheDocument();
+  });
+
+  it('an open-string question shows frets 0 to 3', async () => {
+    const q = generateQuestion(
+      'nameNote',
+      { strings: [6], frets: [0, 0] },
+      TUNINGS.standard,
+      createRng(7),
+      2,
+    );
+    await renderQuestion(q);
+    expect(document.querySelector('[data-fret-number="3"]')).not.toBeNull();
+  });
+
+  it('note-name choices are round chips; other choices stay rows', async () => {
+    const notes = await renderQuestion(questionOf('nameNote'));
+    const chip = box(notes.screen.container.querySelector('[data-option="0"]')!);
+    expect(chip.width).toBeGreaterThanOrEqual(64);
+    expect(chip.width).toBeCloseTo(chip.height, 0);
+    await notes.screen.unmount();
+    const words = await renderQuestion(questionOf('multipleChoice'));
+    expect(box(words.screen.container.querySelector('[data-option="0"]')!).width).toBeGreaterThan(
+      300,
+    );
+  });
+});
+
+describe('F16.3 sound timing', () => {
+  it('the first tap starts loading the sound', async () => {
+    engine.init.mockClear();
+    const q = questionOf('multipleChoice');
+    const { screen } = await renderQuestion(q);
+    expect(engine.init).not.toHaveBeenCalled();
+    await answer(screen, q, true, false);
+    expect(engine.init).toHaveBeenCalled();
+  });
+
+  it('leaving a question stops its sound', async () => {
+    const q = questionOf('multipleChoice');
+    const { screen } = await renderQuestion(q);
+    engine.stopAll.mockClear();
+    await screen.unmount();
+    expect(engine.stopAll).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('F16.4 keys', () => {
+  it('2 then Enter answers with option 2; Enter again continues', async () => {
+    const q = questionOf('multipleChoice');
+    if (!isChoiceQuestion(q)) throw new Error(q.type);
+    const { screen, onAnswered, onContinue } = await renderQuestion(q);
+    await userEvent.keyboard('2');
+    await expect
+      .element(screen.getByRole('radio', { name: q.payload.options[1]!, exact: true }))
+      .toBeChecked();
+    await userEvent.keyboard('{Enter}');
+    expect(onAnswered.mock.calls[0]![0]).toMatchObject({ response: { index: 1 } });
+    await userEvent.keyboard('{Enter}');
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it('keys do nothing while a cell on the fretboard has focus', async () => {
+    const q = questionOf('findNote');
+    const { screen, onAnswered } = await renderQuestion(q);
+    const cellEl = screen.container.querySelector<SVGElement>('[data-cell][tabindex="0"]')!;
+    cellEl.focus();
+    await userEvent.keyboard('{Enter}');
+    // Enter on a cell taps it (the board's own key); it must not also check the answer.
+    expect(onAnswered).not.toHaveBeenCalled();
+  });
+
+  it('shows option numbers on a device that can hover', async () => {
+    const q = questionOf('multipleChoice');
+    await renderQuestion(q);
+    const hint = document.querySelector('[data-option="0"] [data-key-hint]')!;
+    expect(hint.textContent).toBe('1');
+    // The test browser has a mouse, so the hint shows.
+    expect(getComputedStyle(hint).display).not.toBe('none');
+  });
+});
+
+describe('F16 review fixes', () => {
+  it('no right-answer pulse grows past 4 %, on options or on board markers', async () => {
+    await renderQuestion(questionOf('findNote'));
+    const rules = (list: CSSRuleList): CSSRule[] =>
+      [...list].flatMap((r) =>
+        r instanceof CSSKeyframesRule
+          ? [r]
+          : 'cssRules' in r
+            ? rules((r as CSSGroupingRule).cssRules)
+            : [],
+      );
+    const frames = [...document.styleSheets]
+      .flatMap((s) => rules(s.cssRules))
+      .filter((r): r is CSSKeyframesRule =>
+        ['pulse-answer', 'pulse-once'].includes((r as CSSKeyframesRule).name),
+      );
+    expect(new Set(frames.map((f) => f.name))).toEqual(new Set(['pulse-answer', 'pulse-once']));
+    for (const f of frames)
+      for (const k of f.cssRules) {
+        const scale = /scale\(([\d.]+)\)/.exec((k as CSSKeyframeRule).style.transform)?.[1];
+        expect(
+          Number(scale ?? 1),
+          `${f.name} ${(k as CSSKeyframeRule).keyText}`,
+        ).toBeLessThanOrEqual(1.04);
+      }
+  });
+
+  it('round note chips name the right answer and the wrong pick for screen readers', async () => {
+    const q = questionOf('nameNote');
+    const { screen } = await renderQuestion(q);
+    await answer(screen, q, false);
+    await expect.element(screen.getByRole('radio', { name: /Correct answer/ })).toBeInTheDocument();
+    await expect.element(screen.getByRole('radio', { name: /Your answer/ })).toBeInTheDocument();
+  });
+
+  it('round note chips show their key number on a device that can hover', async () => {
+    await renderQuestion(questionOf('nameNote'));
+    const hint = document.querySelector('[data-option="0"] [data-key-hint]');
+    expect(hint?.textContent).toBe('1');
+    expect(getComputedStyle(hint!).display).not.toBe('none');
+  });
+});
+
+describe('F16.7 marker pop-in', () => {
+  it.each(['full', 'reduced'] as const)(
+    'the right spots pop in after a wrong tap (motion %s)',
+    async (motion) => {
+      const q = questionOf('buildInterval');
+      const { screen } = await renderQuestion(q, motion);
+      await answer(screen, q, false);
+      const right = [...document.querySelectorAll('[data-marker][data-variant="filled"]')];
+      expect(right.length).toBeGreaterThan(0);
+      for (const m of right)
+        expect(getComputedStyle(m).animationName).toBe(motion === 'full' ? 'pop-in' : 'none');
+    },
+  );
 });

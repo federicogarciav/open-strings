@@ -61,7 +61,7 @@ export async function hiddenDots(
     await page.goto(`./#/lesson/${lesson.meta.id}?seed=${seed}`);
     for (let card = 1; card <= lesson.cards; card++) {
       await expect(
-        page.getByText(`Card ${card} of ${lesson.cards}`, { exact: false }),
+        page.getByRole('progressbar', { name: `Card ${card} of ${lesson.cards}` }),
       ).toBeVisible();
       await onCard?.();
       for (const spot of await markersOutOfView(page)) hidden.push(`${path} card ${card}: ${spot}`);

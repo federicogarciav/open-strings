@@ -37,23 +37,26 @@ export function AppShell() {
 
   return (
     <DockContext.Provider value={dock}>
-      <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
-        <div className="flex-1 pt-[env(safe-area-inset-top)]">
-          <Outlet />
-        </div>
-        {/* A screen's pinned button (the dock) and the tab bar stick to the bottom together. */}
-        <div ref={footer} className="sticky bottom-0 z-10">
-          {reload && showTabs && (
-            <div className="px-3 pb-2">
-              <Toast
-                message="New version available"
-                action={{ label: 'Reload', onClick: reload }}
-                onDismiss={() => usePwaStore.setState({ reload: null })}
-              />
-            </div>
-          )}
-          <div ref={setDock} />
-          {showTabs && <TabBar />}
+      <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+        {showTabs && <TabBar rail />}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex-1 pt-[env(safe-area-inset-top)]">
+            <Outlet />
+          </div>
+          {/* A screen's pinned button (the dock) and the tab bar stick to the bottom together. */}
+          <div ref={footer} className="sticky bottom-0 z-10">
+            {reload && showTabs && (
+              <div className="px-3 pb-2">
+                <Toast
+                  message="New version available"
+                  action={{ label: 'Reload', onClick: reload }}
+                  onDismiss={() => usePwaStore.setState({ reload: null })}
+                />
+              </div>
+            )}
+            <div ref={setDock} />
+            {showTabs && <TabBar />}
+          </div>
         </div>
       </div>
     </DockContext.Provider>

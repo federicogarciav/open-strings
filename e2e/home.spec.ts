@@ -10,7 +10,8 @@ test('home (the Learn tab) loads', async ({ page }) => {
   await page.goto('./');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
-  await expect(page).toHaveTitle('Open Strings');
+  // F16.6: each screen names itself in the title.
+  await expect(page).toHaveTitle('Learn · Open Strings');
   expect(errors).toEqual([]);
 });
 

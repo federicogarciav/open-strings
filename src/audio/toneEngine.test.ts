@@ -347,6 +347,32 @@ describe('ToneSamplerEngine playing', () => {
     expect(shape(fake.sources)).toEqual([['D3', 5]]);
   });
 
+  it('drops a note asked for more than 300 ms before the sound is ready (F16.3)', async () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { engine, fake } = setup();
+    engine.playNote(parseNote('A2'));
+    await samplerCreated(fake);
+    now += 301;
+    fake.loaded();
+    await vi.waitUntil(() => engine.ready);
+    expect(fake.sources).toEqual([]);
+    vi.restoreAllMocks();
+  });
+
+  it('still plays a note asked for 300 ms or less before the sound is ready', async () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { engine, fake } = setup();
+    engine.playNote(parseNote('A2'));
+    await samplerCreated(fake);
+    now += 300;
+    fake.loaded();
+    await vi.waitUntil(() => engine.ready);
+    expect(shape(fake.sources)).toEqual([['A2', 5]]);
+    vi.restoreAllMocks();
+  });
+
   it('drops a waiting request when loading fails', async () => {
     const { engine, fake } = setup();
     engine.playNote(parseNote('A2'));

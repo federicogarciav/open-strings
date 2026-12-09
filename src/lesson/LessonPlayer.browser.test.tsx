@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 import '../index.css';
 import { parseItemId, type QuizSpec } from '../engine';
@@ -196,7 +196,7 @@ describe('cards', () => {
   it('Next moves through the cards and the last one starts the quiz', async () => {
     const screen = await open();
     await expect.element(cardHeading(screen, 'Card one')).toBeVisible();
-    await expect.element(screen.getByText('Card 1 of 3')).toBeVisible();
+    await expect.element(screen.getByRole('progressbar', { name: 'Card 1 of 3' })).toBeVisible();
     expect(progressValue(screen)).toBe('33');
     await screen.getByRole('button', { name: 'Next' }).click();
     await expect.element(cardHeading(screen, 'Card two')).toBeVisible();
@@ -299,9 +299,10 @@ describe('reaching every screen', () => {
   });
 
   it('keeps the hearts and the quit button on screen while the question scrolls', async () => {
-    // A board and four options on a small phone (iPhone SE): taller than the screen. The two
+    // A board and four options on a short screen: taller than the screen. Since F16.2 the note
+    // names sit in one row of round chips, so a whole iPhone SE screen (667 px) fits them. The two
     // short questions of LESSON fit on screen, so the page would have nothing to scroll.
-    await page.viewport(375, 667);
+    await page.viewport(375, 520);
     const tall: Lesson = {
       ...LESSON,
       quiz: [
@@ -475,7 +476,8 @@ describe('quiz, refill and results', () => {
       .elements()
       .find(
         (r) =>
-          r.getAttribute('aria-label') !== 'E' && !r.closest('label')?.textContent?.match(/^E$/),
+          // The label may start with its key-number hint (F16.4), which is aria-hidden.
+          r.getAttribute('aria-label') !== 'E' && !r.closest('label')?.textContent?.match(/^\d?E$/),
       )!;
     (wrong as HTMLElement).click();
     await screen.getByRole('button', { name: 'Check' }).click();
@@ -832,5 +834,108 @@ describe('the fixture lesson', () => {
     await expect
       .element(standard.getByTestId('tuning-badge'))
       .toHaveTextContent('Tuning: Standard');
+  });
+});
+
+describe('F16.2 lesson header', () => {
+  it('says a lost heart in the verdict and animates the emptied heart once', async () => {
+    const screen = await open();
+    await toQuiz(screen);
+    await screen.getByRole('radio', { name: 'wrong', exact: true }).click();
+    await screen.getByRole('button', { name: 'Check' }).click();
+    await expect
+      .element(screen.getByRole('status').getByText('You lost a heart, 4 left.'))
+      .toBeVisible();
+    const lost = hearts(screen, 4).element().querySelector('[data-heart-lost]');
+    expect(lost).not.toBeNull();
+    expect(getComputedStyle(lost!).animationName).toBe('heart-lose');
+  });
+
+  it('draws the quiz header on rosewood', async () => {
+    const screen = await open();
+    await toQuiz(screen);
+    const header = screen.container.querySelector('main > header')!;
+    const wood = document.createElement('div');
+    wood.style.backgroundColor = 'var(--wood)';
+    document.body.append(wood);
+    expect(getComputedStyle(header).backgroundColor).toBe(getComputedStyle(wood).backgroundColor);
+    wood.remove();
+  });
+});
+
+describe('F16.4 keys', () => {
+  it('arrows move between cards and Esc asks to quit', async () => {
+    const screen = await open();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(cardHeading(screen, 'Card two')).toBeVisible();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(cardHeading(screen, 'Card one')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(screen.getByRole('dialog', { name: 'Quit this lesson?' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('a whole lesson plays from the keyboard', async () => {
+    const screen = await open();
+    for (let i = 0; i < LESSON.cards.length - 1; i++) await userEvent.keyboard('{ArrowRight}');
+    // The last card's button starts the quiz; arrows never skip it.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(cardHeading(screen, 'Card three')).toBeVisible();
+    await userEvent.keyboard('{Enter}');
+    for (let i = 0; i < LESSON.quiz.length; i++) {
+      await expect.element(screen.getByRole('button', { name: 'Check' })).toBeVisible();
+      // Options are shuffled: press the number of the right one.
+      const radios = [...document.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+      const right = radios.findIndex((r) => r.closest('label')!.textContent!.includes('right'));
+      await userEvent.keyboard(String(right + 1));
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard('{Enter}');
+    }
+    await expect.poll(() => document.activeElement?.textContent).toBe('Lesson complete');
+  });
+});
+
+describe('F16.5 reading width', () => {
+  it('keeps card text near 65 characters a line on a wide screen', async () => {
+    await page.viewport(1280, 800);
+    onTestFinished(() => page.viewport(390, 844));
+    const screen = await open();
+    const p = screen.getByText('Body one').element();
+    expect(getComputedStyle(p).maxWidth).toMatch(/px$/);
+    expect(p.getBoundingClientRect().width).toBeLessThan(
+      screen.getByTestId('lesson-card').element().getBoundingClientRect().width - 40,
+    );
+  });
+});
+
+describe('F16.6 page title', () => {
+  it('opening a lesson sets the title to its name', async () => {
+    await open();
+    await expect.poll(() => document.title).toBe('Test lesson · Open Strings');
+  });
+});
+
+describe('F16.7 motion', () => {
+  it('slides cards in, fades questions in and staggers the results', async () => {
+    const screen = await render(
+      <MotionProvider reduceMotion={false}>
+        <LessonPlayer lesson={LESSON} seed={1} onExit={onExit} />
+      </MotionProvider>,
+    );
+    await screen.getByRole('button', { name: 'Next' }).click();
+    const body = screen.getByText('Body two').element().parentElement!;
+    expect(getComputedStyle(body).animationName).toBe('card-in');
+    await screen.getByRole('button', { name: 'Next' }).click();
+    await screen.getByRole('button', { name: 'Start quiz' }).click();
+    const prompt = screen.getByRole('heading', { level: 2, name: 'First?' }).element();
+    expect(getComputedStyle(prompt).animationName).toBe('fade-in');
+    await answer(screen, true);
+    await answer(screen, true);
+    const heading = screen.getByRole('heading', { level: 2, name: 'Lesson complete' }).element();
+    const xp = screen.getByText('+15 XP').element().closest('.self-start')!;
+    expect(getComputedStyle(heading).animationName).toBe('rise-in');
+    expect(getComputedStyle(xp).animationName).toBe('rise-in');
+    expect(parseFloat(getComputedStyle(xp).animationDelay)).toBeGreaterThan(0);
   });
 });

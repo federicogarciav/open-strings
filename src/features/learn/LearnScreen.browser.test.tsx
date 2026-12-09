@@ -104,13 +104,13 @@ it('renders each node state, named for screen readers', async () => {
   await expect.element(node(screen, '1.2')).toHaveAccessibleName('1.2 Lesson a2, current');
   // Locked still takes a tap (it explains why), so it says so in words, not by being disabled.
   const caption = (number: string) => node(screen, number).element().textContent;
-  expect(caption('2.2')).toMatch(/2\.2 · Locked$/);
-  expect(caption('1.2')).toMatch(/1\.2 · Up next$/);
-  expect(caption('2.1')).toMatch(/2\.1 · Open$/);
-  expect(caption('1.1')).toMatch(/1\.1 · Done$/);
+  expect(caption('2.2')).toMatch(/2\.2 Locked$/);
+  expect(caption('1.2')).toMatch(/1\.2 Up next$/);
+  expect(caption('2.1')).toMatch(/2\.1 Open$/);
+  expect(caption('1.1')).toMatch(/1\.1 Done$/);
 });
 
-it('unit headers show the unit, its color and how much of it is done', async () => {
+it('unit headers show the unit and how much of it is done', async () => {
   await complete('a1', 'a3');
   const screen = await openLearn(MIXED);
   const unitA = screen.getByRole('region', { name: 'Unit 1: Unit A' });
@@ -120,13 +120,8 @@ it('unit headers show the unit, its color and how much of it is done', async () 
   const unitB = screen.getByRole('region', { name: 'Unit 2: Unit B' });
   await expect.element(unitB.getByText('0 of 2 done')).toBeVisible();
 
-  // The swatch takes the unit's color token.
-  const probe = document.createElement('div');
-  probe.style.color = 'var(--degree-fifth)';
-  document.body.append(probe);
-  const swatch = unitB.getByTestId('unit-swatch').element();
-  expect(getComputedStyle(swatch).backgroundColor).toBe(getComputedStyle(probe).color);
-  probe.remove();
+  // F16.7: the unit number in the header names the unit; there is no color swatch.
+  expect(unitB.getByTestId('unit-swatch').query()).toBeNull();
 });
 
 it('Start opens the current lesson', async () => {

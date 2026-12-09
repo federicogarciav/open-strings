@@ -13,7 +13,15 @@ export function MotionProvider({
   reduceMotion?: boolean;
   children: ReactNode;
 }) {
-  return <MotionContext.Provider value={reduceMotion}>{children}</MotionContext.Provider>;
+  return (
+    <MotionContext.Provider value={reduceMotion}>
+      {/* CSS only sees the OS setting; this lets the app setting stop transitions too. */}
+      {/* Always the same wrapper: swapping it would remount the app when the setting flips. */}
+      <div data-motion-root={reduceMotion ? 'reduced' : 'full'} className="contents">
+        {children}
+      </div>
+    </MotionContext.Provider>
+  );
 }
 
 function subscribe(onChange: () => void) {

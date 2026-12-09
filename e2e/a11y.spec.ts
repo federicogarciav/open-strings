@@ -178,3 +178,28 @@ for (const [result, option] of [
     expect(await axeViolations(page)).toEqual([]);
   });
 }
+
+// F16.2: the lesson quiz on its rosewood stage, before and after a wrong answer.
+test('lesson quiz on the wood stage has no axe violations', async ({ page }) => {
+  await page.goto('./#/lesson/u2-l1-low-e?seed=3');
+  for (;;) {
+    const next = page.getByRole('button', { name: /^(Next|Start quiz)$/ });
+    const label = await next.innerText();
+    await next.click();
+    if (label === 'Start quiz') break;
+  }
+  await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole('radio').first().click({ force: true });
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+// F16.5: the desktop layout, rail and Up next column.
+test('learn at 1280x800 has no axe violations', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./#/learn');
+  await expect(page.getByRole('complementary', { name: 'Up next' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+});

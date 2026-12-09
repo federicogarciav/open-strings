@@ -53,7 +53,7 @@ test('every unit 3 card draws its dots, all in view without panning', async ({ p
     await page.goto(`./#/lesson/${lesson.meta.id}?seed=${SEED}`);
     for (let card = 1; card <= lesson.cards; card++) {
       await expect(
-        page.getByText(`Card ${card} of ${lesson.cards}`, { exact: false }),
+        page.getByRole('progressbar', { name: `Card ${card} of ${lesson.cards}` }),
       ).toBeVisible();
       const { total, hidden } = await dotsOnCard(page);
       if (total !== expected[card - 1]) {

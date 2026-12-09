@@ -12,7 +12,7 @@ type ChipProps = {
 };
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-ui border px-3.5 text-body font-medium';
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-ui border px-3.5 text-body font-medium';
 
 function Swatch({ degree }: { degree: string | number }) {
   // Roots are square-ish everywhere (section 7), so the swatch is too.
@@ -43,7 +43,9 @@ export function Chip({ children, degree, selected = false, onClick }: ChipProps)
       aria-pressed={selected}
       onClick={onClick}
       className={`${BASE} min-h-11 min-w-11 transition-colors duration-150 ease-out ${FOCUS_RING} ${
-        selected ? 'border-text bg-text text-on-primary' : 'border-border bg-surface text-text'
+        selected
+          ? 'border-text bg-text text-on-primary'
+          : 'border-border bg-surface text-text hover:bg-surface-2'
       }`}
     >
       {swatch}

@@ -10,7 +10,7 @@ import {
 } from '../../engine';
 import { currentStorage, useProgressStore, useSettingsStore } from '../../storage';
 import type { TuningId } from '../../theory';
-import { Button, LockIcon, Sheet } from '../../ui';
+import { Button, LockIcon, PAGE, Sheet, useTitle } from '../../ui';
 import { FOCUS_RING } from '../../ui/Button';
 import { drillLocks, type DrillLock } from './locks';
 import { TuningBadge, tuningShortName } from './TuningBadge';
@@ -70,7 +70,7 @@ function DrillCard({ lock, onOpen }: { lock: DrillLock; onOpen: () => void }) {
       <button
         type="button"
         onClick={onOpen}
-        className={`flex min-h-16 w-full items-center gap-3 rounded-ui border border-border bg-surface p-4 text-left transition-colors duration-150 ease-out active:bg-surface-2 ${FOCUS_RING}`}
+        className={`flex min-h-16 w-full items-center gap-3 rounded-ui border border-border bg-surface p-4 text-left transition-colors duration-(--dur-fast) ease-out hover:bg-surface-2 active:bg-surface-2 ${FOCUS_RING}`}
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="font-display text-heading leading-snug">{drill.title}</span>
@@ -80,7 +80,7 @@ function DrillCard({ lock, onOpen }: { lock: DrillLock; onOpen: () => void }) {
           >
             {open > 0
               ? `${open} of ${LEVELS} levels open`
-              : `Locked · finish lesson ${first.unlockedBy}`}
+              : `Finish lesson ${first.unlockedBy} to open`}
           </span>
         </span>
         {open === 0 && <LockIcon size={18} className="shrink-0 text-muted" />}
@@ -221,6 +221,7 @@ function LevelSheet({
  * to the run so e2e tests know its questions.
  */
 export function PracticeScreen() {
+  useTitle('Practice');
   const progress = useProgressStore((s) => s.progress);
   const tuning = useSettingsStore((s) => s.settings.tuning);
   const [query] = useSearchParams();
@@ -229,14 +230,9 @@ export function PracticeScreen() {
   const open = locks.find((l) => l.drill.id === openId) ?? null;
 
   return (
-    <main className="flex flex-col gap-2 px-5 pt-8 pb-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-2">
-          <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
-            Open Strings
-          </p>
-          <h1 className="text-title leading-tight">Practice</h1>
-        </div>
+    <main className={`${PAGE} gap-2`}>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-title leading-tight">Practice</h1>
         <TuningBadge tuning={tuning} />
       </div>
       <p className="text-body text-muted">

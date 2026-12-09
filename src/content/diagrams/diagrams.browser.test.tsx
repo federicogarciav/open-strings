@@ -620,6 +620,18 @@ describe('PlayButton', () => {
     );
   });
 
+  it('plays once a slow first load ends, so the first tap is never silent', async () => {
+    let loaded!: () => void;
+    engine.init.mockImplementationOnce(() => new Promise<void>((resolve) => (loaded = resolve)));
+    engine.playNote.mockClear();
+    const screen = await draw('PlayButton', { notes: ['E2'] });
+    await screen.getByRole('button', { name: 'Play E2' }).click();
+    // Asked before the sound is ready, the engine would drop a note this late (F16.3).
+    expect(engine.playNote).not.toHaveBeenCalled();
+    loaded();
+    await expect.poll(() => engine.playNote.mock.calls.length).toBe(1);
+  });
+
   it('is a full-size tap target', async () => {
     const screen = await draw('PlayButton', { notes: ['E2'], mode: 'chord' });
     expect(countTapTargets(screen.container)).toBe(1);

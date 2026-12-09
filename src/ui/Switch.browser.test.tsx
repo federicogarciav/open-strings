@@ -31,3 +31,18 @@ describe('Switch motion', () => {
     expect(durations(screen.getByRole('switch').element()).every((d) => d === 0)).toBe(true);
   });
 });
+
+// F16.1: the thumb slides on the compositor, never by animating `left`.
+it('moves its thumb with transform only', async () => {
+  const screen = await render(
+    <MotionProvider reduceMotion={false}>
+      <Switch label="Sound" checked={false} onChange={() => {}} />
+    </MotionProvider>,
+  );
+  const root = screen.getByRole('switch').element();
+  const props = [root, ...root.querySelectorAll('*')].flatMap((el) =>
+    getComputedStyle(el).transitionProperty.split(', '),
+  );
+  expect(props).toContain('transform');
+  expect(props).not.toContain('left');
+});

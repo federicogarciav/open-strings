@@ -12,7 +12,7 @@ import {
 import { QuestionView } from '../../quiz';
 import { currentStorage, useSettingsStore, type SrsItem } from '../../storage';
 import { TUNINGS, type TuningId } from '../../theory';
-import { CloseIcon, IconButton, ProgressBar } from '../../ui';
+import { CloseIcon, IconButton, ProgressBar, useTitle } from '../../ui';
 import { PracticeResults } from './PracticeResults';
 import { TuningBadge } from './TuningBadge';
 import { usePracticeRecorder, type PracticeOutcome } from './usePracticeRecorder';
@@ -24,6 +24,7 @@ import { useSrsItems } from './useSrsItems';
  * goes back to the Practice tab. Leaving replaces it in the history, as a practice run does.
  */
 export function ReviewRoute() {
+  useTitle('Review');
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const tuning = useSettingsStore((s) => s.settings.tuning);

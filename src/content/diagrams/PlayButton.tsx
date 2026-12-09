@@ -16,10 +16,12 @@ export const PlayButton = defineDiagram('PlayButton', schema, function PlayButto
   const audio = useAudio();
   const notes = p.notes.map((n) => toNote(n)!);
   const play = () => {
-    // Called from the tap: init unlocks the audio on iOS, and the engine plays once it has loaded.
-    void audio.init();
-    if (notes.length === 1) audio.playNote(notes[0]!);
-    else audio.playNotes(notes, p.mode ?? 'arp');
+    // Called from the tap: init unlocks the audio on iOS. Play after the load, since the engine
+    // drops a note that waits on it too long (F16.3) and a Play tap should always sound.
+    void audio.init().then(() => {
+      if (notes.length === 1) audio.playNote(notes[0]!);
+      else audio.playNotes(notes, p.mode ?? 'arp');
+    });
   };
   return (
     <Button

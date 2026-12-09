@@ -3,6 +3,9 @@ import { IconButton } from './IconButton';
 import { CloseIcon } from './icons';
 import { useMotionAttr } from './motion';
 
+/** --dur-base: how long the sheet takes to slide out. */
+const EXIT_MS = 180;
+
 type SheetProps = {
   open: boolean;
   title: string;
@@ -23,9 +26,21 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (open) {
+      delete dialog.dataset.closing;
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    if (!dialog.open) return;
+    if (motion !== 'full') return dialog.close();
+    // F16.7: slide out first. A timer, not animationend: CSS may turn the animation off.
+    dialog.dataset.closing = '';
+    const timer = setTimeout(() => {
+      delete dialog.dataset.closing;
+      dialog.close();
+    }, EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [open, motion]);
 
   return (
     // The backdrop tap is a pointer shortcut only: keyboard users close with Escape (onCancel) or
@@ -48,7 +63,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
       <div
         data-testid="sheet-panel"
         data-motion={motion}
-        className={`absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[12px] border-t border-text bg-surface px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] ${
+        className={`absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-ui border-t border-text bg-surface pt-2 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-[max(1rem,env(safe-area-inset-bottom))] ${
           motion === 'full' ? 'animate-[rise-in_250ms_ease-out]' : ''
         }`}
       >

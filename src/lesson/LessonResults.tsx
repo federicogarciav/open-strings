@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { sessionSummary } from '../engine';
 import { Button, Confetti, XpBadge } from '../ui';
+import { useMotionAttr } from '../ui/motion';
 import type { LessonOutcome } from './useLessonRecorder';
 
 type Summary = ReturnType<typeof sessionSummary>;
@@ -30,17 +31,30 @@ export function LessonResults({
   const titleId = useId();
   const { xp, goalReached, milestone, unitCompleted } = outcome;
   const big = unitCompleted || milestone !== null;
+  // F16.7: the parts rise in one after another; `both` keeps each hidden until its turn.
+  const full = useMotionAttr() === 'full';
+  const rise = (step: number) =>
+    full
+      ? {
+          className: 'animate-[rise-in_var(--dur-slow)_var(--ease-out)_both]',
+          style: { animationDelay: `${step * 80}ms` },
+        }
+      : {};
   return (
     <section
       aria-labelledby={titleId}
       className="flex flex-1 flex-col gap-6 px-4 pt-[max(2rem,env(safe-area-inset-top))]"
     >
       <Confetti size={big ? 'big' : 'small'} seed={seed} />
-      <h2 id={titleId} className="text-title leading-tight">
+      <h2
+        id={titleId}
+        className={`text-title leading-tight ${rise(0).className ?? ''}`}
+        style={rise(0).style}
+      >
         Lesson complete
       </h2>
       {(unitCompleted || milestone !== null || goalReached) && (
-        <ul className="flex flex-col gap-1">
+        <ul className={`flex flex-col gap-1 ${rise(1).className ?? ''}`} style={rise(1).style}>
           {unitCompleted && <li className="font-display text-heading">Unit complete</li>}
           {milestone !== null && (
             <li className="font-display text-heading">{`${milestone}-day streak`}</li>
@@ -50,10 +64,10 @@ export function LessonResults({
           )}
         </ul>
       )}
-      <div className="self-start">
+      <div className={`self-start ${rise(2).className ?? ''}`} style={rise(2).style}>
         <XpBadge xp={xp} gain />
       </div>
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className={`grid grid-cols-2 gap-3 ${rise(3).className ?? ''}`} style={rise(3).style}>
         <div className="rounded-ui border border-border bg-surface p-4">
           <dt className="text-caption text-muted">Accuracy</dt>
           <dd data-testid="result-accuracy" className="font-display text-title tabular-nums">

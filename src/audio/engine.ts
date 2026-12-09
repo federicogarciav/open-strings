@@ -25,6 +25,8 @@ export type Strike = { note: Note; offset: number; duration: number; velocity: n
 export const DEFAULT_VELOCITY = 0.8;
 export const DEFAULT_DURATION = 1.5;
 export const DEFAULT_GAP_MS = 150;
+/** A note still waiting this long after it was asked for is late enough to sound wrong: drop it. */
+export const STALE_MS = 300;
 
 /**
  * Shared behaviour of the real engines: load on first use, unlock the context on every gesture,
@@ -34,6 +36,7 @@ export abstract class LazyEngine implements AudioEngine {
   private current: EngineState = 'idle';
   private loading: Promise<void> | null = null;
   private waiting: Strike[] | null = null;
+  private waitingSince = 0;
   private readonly listeners = new Set<() => void>();
   private level = 1;
 
@@ -90,7 +93,7 @@ export abstract class LazyEngine implements AudioEngine {
         this.setState('ready');
         const strikes = this.waiting;
         this.waiting = null;
-        if (strikes) this.strike(strikes);
+        if (strikes && performance.now() - this.waitingSince <= STALE_MS) this.strike(strikes);
       },
       () => {
         this.loading = null;
@@ -137,6 +140,7 @@ export abstract class LazyEngine implements AudioEngine {
       return;
     }
     this.waiting = strikes;
+    this.waitingSince = performance.now();
     void this.init();
   }
 

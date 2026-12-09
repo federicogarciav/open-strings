@@ -356,5 +356,9 @@ describe('stats', () => {
     await expect.element(region.getByTestId('stat-streak')).toHaveTextContent('0');
     await expect.element(region.getByTestId('stat-lessons')).toHaveTextContent('0');
     await expect.element(region.getByText('No answers yet.')).toBeVisible();
+    // F16.7: the empty chart says how to fill it.
+    await expect
+      .element(region.getByText('Finish a lesson or a drill and your XP shows here.'))
+      .toBeVisible();
   });
 });

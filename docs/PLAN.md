@@ -250,6 +250,8 @@ Gotchas: iOS needs a user gesture before audio starts; the iPhone silent switch 
 
 **Rules:** hairline borders, no drop shadows. 6 px corners. Primary buttons are black with ivory text. Gold is kept for achievement: done lessons, XP and progress. The one ornament is the body binding, a black, cream, black stripe, used above the tab bar and on unit headers. No gradients, no emoji.
 
+**F16 additions:** units read like songbook chapters, headed by a large Caslon unit number. In a lesson, the header is rosewood (`--wood`) with an ivory progress string, and on phones the question's board runs edge to edge under it. Note-name answers are round chips, the one shape besides 6 px corners. Wide screens (1024 px and up) swap the bottom tab bar for a left rail. Motion uses the `--dur-*` and `--ease-*` tokens and animates only `transform` and `opacity`.
+
 ### Tokens
 
 | Token | Value | Use |
@@ -659,6 +661,7 @@ Milestone A (usable on phone before the trip): **F0 to F10 + C1 to C3**. Everyth
 | F13 Jam mode | F13.1 to F13.2 |
 | F14 Tunings everywhere | F14.1 |
 | F15 PWA + polish | F15.1 to F15.3 |
+| F16 Frontend refresh | F16.1 to F16.7 |
 | C1 to C12 Content units | section 13 |
 
 ### F0. Foundation
@@ -1455,6 +1458,130 @@ Status: shipped
 - [ ] **You:** mutation workflow green on the shipped commit
 
 
+### F16. Frontend refresh
+
+Direction A ("Songbook") from the December 2026 UI audit, plus two pieces of direction B: the wood lesson header with the board edge to edge under it on phones, and round chips for note-name answers. Mockups: https://claude.ai/artifact/TPwUsfSgtvF2KQres5LfC7
+
+#### F16.1 Foundation: tokens and shared chrome
+Status: shipped · Read: section 7
+
+**Tasks**
+- [x] The heading font rule lives in `@layer base`, so `font-*` utilities on a heading win
+- [x] Motion tokens in `tokens.css` (`--dur-fast` 120 ms, `--dur-base` 180 ms, `--dur-slow` 250 ms, `--ease-out`, `--ease-spring`); ProgressBar fills with `scaleX` and the Switch thumb moves with `translateX`
+- [x] Disabled buttons are drawn in `surface-2`, `muted` and `border`, not faded ink; no letter-spacing on buttons
+- [x] Hover styles on buttons, chips, icon buttons, lesson rows, drill cards and tabs, for pointers that can hover
+- [x] Chips keep their width in a scrolling row; the Sheet has 6 px corners and side safe-area padding
+- [x] Tab screens share one page wrapper (`max-w-xl`, `text-title` h1) and drop the repeated "Open Strings" eyebrow; Jam keeps its full-width neck
+
+**Tests**
+- [x] component: a heading with `font-sans` renders in Instrument Sans
+- [x] component: ProgressBar and Switch animate `transform`, never `width` or `left`
+- [x] component: a disabled primary button has the `surface-2` background
+- [x] e2e: no horizontal overflow on the four tabs at 320 and 360 px wide; Learn, Practice and Profile content is at most 576 px wide at 1440x900
+
+**Done when**
+- [x] `npm run check:full` green
+
+#### F16.2 Lesson and quiz flow
+Status: shipped · Read: section 7, F6.4, F7.3
+
+**Tasks**
+- [x] The Check / Continue bar keeps one height; the verdict slides up into the page just above it, so it never covers the answer; the verdict and the bar scroll into view when it shows (phone landscape included)
+- [x] The correct pulse is on the picked answer (scale 1.04 at most), not the verdict panel, and never widens the page
+- [x] Right and wrong answers are marked with an icon and words, not color alone, in every question type
+- [x] The lesson header is `--wood` with an ivory progress string and the hearts; on phones the question's fretboard runs edge to edge under it
+- [x] Choices that are all note names show as round note chips (at least 64 px)
+- [x] Losing a heart is said in the verdict ("You lost a heart, 3 left") and the emptied heart animates once
+- [x] Open-string questions show frets 0 to 3 with the nut and fret numbers
+
+**Tests**
+- [x] component: the Continue button sits where Check was, and the verdict does not overlap the question body
+- [x] component: a correct answer pulses the picked option and the page stays 390 px wide
+- [x] component: after a wrong answer the picked option says "your answer" and the right one says "correct answer", in each type (words on choice rows, screen-reader words on chips and board markers)
+- [x] component: note-name choices render as round chips; other choices stay rows
+- [x] component: the lesson player announces a lost heart
+- [x] e2e: in portrait and landscape, after Check the verdict and Continue are fully on screen
+
+**Done when**
+- [ ] **You:** a lesson feels right on your phone, both ways up
+
+#### F16.3 Audio timing
+Status: shipped · Read: section 6
+
+**Tasks**
+- [x] The first tap or key on a question starts loading the sound, so it is ready by Check
+- [x] A note asked for while the sound loads is dropped if it is more than 300 ms old when loading ends
+- [x] Sound stops when a question goes away (Continue, quit, end)
+
+**Tests**
+- [x] unit: a stale note is dropped and a fresh one plays
+- [x] component: leaving a question calls `stopAll`
+
+**Done when**
+- [ ] **You:** the first right answer in a lesson sounds on time on your phone
+
+#### F16.4 Keyboard and fretboard scroll
+Status: shipped · Read: section 7
+
+**Tasks**
+- [x] Keys in lessons and quizzes: 1 to 9 pick an option, Enter checks and continues, Esc asks to quit, arrows move between cards; ignored while typing or on the fretboard
+- [x] Option numbers show on devices that can hover
+- [x] Scrolling the board moves the minimap thumb with `transform` and re-renders the board only when scrolling stops
+
+**Tests**
+- [x] component: 2 then Enter answers with option 2; Enter again continues; Esc opens the quit sheet
+- [x] component: keys do nothing while the fretboard has focus
+- [x] perf: scrolling the board does not re-render it every frame
+
+**Done when**
+- [x] A whole lesson can be played on a laptop without a mouse
+
+#### F16.5 Desktop layout
+Status: shipped · Read: section 7
+
+**Tasks**
+- [x] On wide screens (1024 px and up) the tab bar becomes a left rail with the app name
+- [x] On wide screens Learn shows an "Up next" column with Start, today's goal, the streak and Review
+- [x] Lesson card text is capped at about 65 characters a line; diagrams and the neck keep the wider column
+
+**Tests**
+- [x] e2e: at 1280x800 the rail is shown and the bottom bar is not; Start works from the Up next column; axe has zero violations
+
+**Done when**
+- [x] `npm run check:full` green
+
+#### F16.6 Metadata and page titles
+Status: shipped
+
+**Tasks**
+- [x] `index.html` has a description, canonical URL, Open Graph and Twitter tags, a 1200x630 share image and a 32 px favicon
+- [x] The manifest has an `id`
+- [x] Each screen sets the page title ("Practice · Open Strings", the lesson name in a lesson)
+
+**Tests**
+- [x] unit: the head tags Vite injects are all there, and the share image URL is absolute
+- [x] component: opening a lesson sets the title to its name
+
+**Done when**
+- [ ] **You:** a shared link shows the card in a chat app
+
+#### F16.7 Motion and copy polish
+Status: shipped · Read: section 7
+
+**Tasks**
+- [x] Question enter, card slide, marker pop-in, "+N XP" float, a staggered results screen, Sheet and Toast exits: `transform` and `opacity` only, off when motion is reduced (a toast fades out when its time runs out; Dismiss stays instant)
+- [x] "Loading the lesson" shows only after 150 ms
+- [x] Plain copy: no mid-dot strings, no "Card 4 of 4" eyebrow, matching verdict words; the unit swatch goes (the unit number carries the header)
+- [x] An empty Profile chart says how to fill it
+
+**Tests**
+- [x] component: with reduced motion none of the new animations run
+- [x] component: the loading text is not shown before 150 ms
+
+**Done when**
+- [x] `npm run check:full` green; visual baselines regenerated on purpose
+
+
 ---
 
 ## 13. Content track
@@ -1713,6 +1840,7 @@ Scope changes agreed with Federico. `/feature-start` adds a row when you approve
 | 2026-12-08 | C3, section 9 (Unit 3) | Lesson 3.5 has 6 places for C up to fret 12 instead of 5 | Standard tuning has one C on each string from the nut to fret 12 |
 | 2026-12-07 | C4, F6.2 | `nameInterval` names the root as `buildInterval` does (G# up to A, not Ab up to A), and its test checks the spelling rule instead of the neck's default name | The theory review of unit 4 found prompts whose right answer was wrong on paper |
 | 2026-12-08 | F15.3 | "Mutation workflow green; all suites green on `main`" is now two boxes: all suites green on `main`, and a **You:** box for the mutation workflow, checked after shipping | The workflow only tests pushed code, and `/ship-commit` won't push while a box is open |
+| 2026-12-09 | Section 7, F16 | Added F16 Frontend refresh: direction A (Songbook) from the UI audit, plus the wood lesson header with an edge-to-edge board on phones and round note chips; section 7 gains motion tokens, a second shape (round) for note chips, wood behind the lesson header, and a desktop rail | Federico picked direction A plus those two pieces of B from the audit mockups |
 
 ---
 

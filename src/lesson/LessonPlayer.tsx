@@ -14,7 +14,16 @@ import { TuningBadge } from '../features/practice/TuningBadge';
 import { QuestionView } from '../quiz';
 import { useSettingsStore, type SrsItem } from '../storage';
 import { TUNINGS } from '../theory';
-import { Button, CloseIcon, HeartBar, IconButton, ProgressBar, Sheet } from '../ui';
+import {
+  Button,
+  CloseIcon,
+  HeartBar,
+  IconButton,
+  ProgressBar,
+  Sheet,
+  useShortcuts,
+  useTitle,
+} from '../ui';
 import { CardsView } from './CardsView';
 import { LessonResults } from './LessonResults';
 import type { Lesson } from './types';
@@ -55,6 +64,9 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: 
   );
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
   const [quitting, setQuitting] = useState(false);
+  useTitle(lesson.title);
+  // The verdict's extra line when a wrong answer cost a heart (F16.2).
+  const [note, setNote] = useState<string | null>(null);
   const outId = useId();
   const shown = currentQuestion(session);
 
@@ -93,15 +105,25 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: 
     const at = recorder.clock().getTime();
     const { before, next } = dispatch({ type: 'answer', correct, ms: at - shownAt.current, at });
     if (next !== before) recorder.answered(next.answers.at(-1)!, next.hearts);
+    setNote(next.hearts < before.hearts ? `You lost a heart, ${next.hearts} left.` : null);
   };
 
   const proceed = () => {
+    setNote(null);
     const { before, next } = dispatch({ type: 'continue' });
     if (next.phase === 'results' && before.phase !== 'results') {
       const { accuracy, mistakes } = sessionSummary(next);
       setOutcome(recorder.finished({ accuracy, mistakes, hearts: next.hearts }));
     }
   };
+
+  // F16.4: Esc asks to quit, as the close button does. In the sheet, Esc closes it (the dialog's).
+  useShortcuts((e) => {
+    if (e.key !== 'Escape' || session.phase === 'results') return;
+    // The sheet opens before this key's default action, which would close it again at once.
+    e.preventDefault();
+    setQuitting(true);
+  });
 
   const inCards = session.phase === 'cards';
   const progress = inCards ? (session.cardIndex + 1) / session.cardCount : quizProgress(session);
@@ -116,12 +138,19 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: 
       className="mx-auto flex min-h-dvh w-full max-w-xl flex-col landscape:max-w-5xl pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
     >
       {session.phase !== 'results' && (
-        <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-4 pb-2">
-          <IconButton label="Quit lesson" onClick={() => setQuitting(true)}>
+        // Rosewood in the quiz, so the question's neck joins it (F16.2); the cards stay on paper.
+        <header
+          className={`sticky top-0 z-10 flex items-center gap-3 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-4 pb-2 ${inCards ? 'bg-bg' : 'on-wood'}`}
+        >
+          <IconButton
+            label="Quit lesson"
+            onClick={() => setQuitting(true)}
+            className={inCards ? '' : 'text-on-primary! enabled:hover:bg-text/40!'}
+          >
             <CloseIcon />
           </IconButton>
           <div className="flex-1">
-            <ProgressBar value={progress} label={progressLabel} />
+            <ProgressBar value={progress} label={progressLabel} onWood={!inCards} />
           </div>
           {lesson.tuning && lesson.tuning !== settingsTuning && (
             <TuningBadge tuning={lesson.tuning} />
@@ -173,6 +202,8 @@ export function LessonPlayer({ lesson, seed, onExit, unitLessonIds, srsItems }: 
             question={shown.question}
             onAnswered={({ correct }) => answered(correct)}
             onContinue={proceed}
+            stage
+            note={note}
           />
         </div>
       )}

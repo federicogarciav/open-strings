@@ -58,6 +58,8 @@ describe('new version toast', () => {
     await screen.getByRole('button', { name: 'Erase everything' }).click();
     const notice = screen.getByText('Everything was erased.');
     await expect.element(notice).toBeVisible();
+    // The reset sheet slides out first (F16.7); measure once it has gone.
+    await expect.poll(() => document.querySelector('dialog[open]')).toBeNull();
 
     const box = notice.element().getBoundingClientRect();
     const onTop = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);

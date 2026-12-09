@@ -13,11 +13,19 @@ export const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text';
 
 // Section 7: black primary with ivory text, hairline secondary, 6 px corners, no shadows.
+// Hover only applies on pointers that can hover (Tailwind wraps it in @media (hover: hover)).
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-text text-on-primary border border-text enabled:active:bg-wood',
-  secondary: 'bg-surface text-text border border-text enabled:active:bg-surface-2',
-  ghost: 'bg-transparent text-text border border-transparent enabled:active:bg-surface-2',
+  primary:
+    'bg-text text-on-primary border border-text enabled:hover:bg-wood enabled:active:bg-wood',
+  secondary:
+    'bg-surface text-text border border-text enabled:hover:bg-surface-2 enabled:active:bg-surface-2',
+  ghost:
+    'bg-transparent text-text border border-transparent enabled:hover:bg-surface-2 enabled:active:bg-surface-2',
 };
+
+// Disabled reads as inert paper, not faded ink (F16.1).
+const DISABLED =
+  'disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-2 disabled:text-muted';
 
 export function Button({
   variant = 'primary',
@@ -30,7 +38,7 @@ export function Button({
     <button
       type={type}
       data-variant={variant}
-      className={`inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-ui px-5 text-body font-semibold tracking-[0.01em] transition-colors duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING} ${VARIANTS[variant]} ${block ? 'w-full' : ''} ${className}`}
+      className={`inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-ui px-5 text-body font-semibold transition-colors duration-(--dur-fast) ease-out ${FOCUS_RING} ${VARIANTS[variant]} ${DISABLED} ${block ? 'w-full' : ''} ${className}`}
       {...rest}
     />
   );

@@ -26,6 +26,12 @@ export function LessonRoute() {
   const known = contentRegistry.lessonSummary(lessonId) !== undefined;
   const [loading, setLoading] = useState<Loading>({ id: lessonId });
   const [attempt, setAttempt] = useState(0);
+  // F16.7: a lesson that loads within 150 ms never flashes the loading text.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 150);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!known) return;
@@ -69,7 +75,7 @@ export function LessonRoute() {
   if (!current.lesson) {
     return (
       <main className="flex min-h-dvh items-center justify-center" aria-busy="true">
-        <p className="text-body text-muted">Loading the lesson…</p>
+        {slow && <p className="text-body text-muted">Loading the lesson…</p>}
       </main>
     );
   }

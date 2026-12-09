@@ -10,7 +10,7 @@ type SwitchProps = {
 /** An on/off setting: the label on the left, the track on the right, the whole row tappable. */
 export function Switch({ label, checked, onChange }: SwitchProps) {
   // The app setting, not just the phone's: CSS only sees the phone's.
-  const animate = useReducedMotion() ? '' : 'duration-150 ease-out';
+  const animate = useReducedMotion() ? '' : 'duration-(--dur-base) ease-(--ease-out)';
   return (
     <button
       type="button"
@@ -27,8 +27,8 @@ export function Switch({ label, checked, onChange }: SwitchProps) {
         }`}
       >
         <span
-          className={`absolute top-0.5 size-[22px] rounded-full ${animate && `transition-[left] ${animate}`} ${
-            checked ? 'left-[22px] bg-on-primary' : 'left-0.5 bg-muted'
+          className={`absolute top-0.5 left-0.5 size-[22px] rounded-full ${animate && `transition-transform ${animate}`} ${
+            checked ? 'translate-x-5 bg-on-primary' : 'bg-muted'
           }`}
         />
       </span>

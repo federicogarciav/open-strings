@@ -52,12 +52,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+/* A base style, so a utility on a heading (font-sans) still wins over it. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 }
 
 /* Les Paul body binding: black, cream, black. The one ornament (section 7). */
@@ -65,6 +68,19 @@ h3 {
   height: 6px;
   border-block: 1px solid var(--text);
   background: var(--surface);
+}
+
+/* F16.2: rosewood behind the lesson header and the question's board. Muted text and hairlines
+   turn to nickel so they read on the wood; ink (marker labels) is left alone. */
+.on-wood {
+  background: var(--wood);
+  color: var(--on-primary);
+  --text-muted: var(--fret);
+  --border: color-mix(in srgb, var(--fret) 35%, var(--wood));
+}
+
+.on-wood :focus-visible {
+  outline-color: var(--on-primary);
 }
 
 /* Section 7: motion is 150 to 250 ms ease-out, and off when the OS asks for less motion. */
@@ -86,11 +102,77 @@ h3 {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.12);
+    transform: scale(1.04);
   }
   100% {
     transform: scale(1);
   }
+}
+
+/* F16.2: a right answer swells a little; it never widens the page (4 % of a 358 px row is 7 px). */
+@keyframes pulse-answer {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+/* F16.2: the verdict comes up from under the button. */
+@keyframes verdict-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* F16.2: the heart that just emptied. */
+@keyframes heart-lose {
+  40% {
+    transform: scale(1.25);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* F16.7: Sheet and Toast leave the way they came. */
+@keyframes sink-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* F16.7: the next card comes in from the side it was swiped from. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* F16.7: the prompt and answers of a new question. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* F16.7: the right answer's markers, drawn after a wrong one. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+[data-motion='full'][data-result='wrong'] .mk-filled {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in var(--dur-base) var(--ease-out);
+}
+
+dialog[data-closing] [data-testid='sheet-panel'] {
+  animation: sink-out var(--dur-base) var(--ease-out) forwards;
 }
 
 @keyframes rise-in {
@@ -133,4 +215,12 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The app's own reduce-motion setting (MotionProvider), for phones whose OS setting is off. */
+[data-motion-root='reduced'] *,
+[data-motion-root='reduced'] *::before,
+[data-motion-root='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
 }

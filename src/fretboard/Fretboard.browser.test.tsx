@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Profiler } from 'react';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import '../index.css';
@@ -582,6 +583,37 @@ describe('windowing', () => {
     const thumb = screen.container.querySelector<HTMLElement>('[data-minimap-thumb]')!;
     const track = thumb.parentElement!;
     expect(box(thumb).right).toBeCloseTo(box(track).right, 0);
+  });
+
+  it('perf: a pan moves the mini-map without re-rendering the board every frame (F16.4)', async () => {
+    let renders = 0;
+    const screen = await render(
+      <Profiler id="board" onRender={() => renders++}>
+        <Fretboard tuning={TUNINGS.standard} fretRange={[0, 24]} />
+      </Profiler>,
+    );
+    const el = scroller(screen.container);
+    const thumb = screen.container.querySelector<HTMLElement>('[data-minimap-thumb]')!;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+    await frame();
+    renders = 0;
+    // A loaded test machine can space frames past the settle time; a real pan at 60 Hz cannot.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => void vi.useRealTimers());
+    for (let i = 0; i < 20; i++) {
+      // The player's own pan, a frame at a time.
+      el.dispatchEvent(new WheelEvent('wheel', { deltaX: 10 }));
+      el.scrollLeft += 10;
+      await frame();
+    }
+    expect(thumb.style.transform).not.toBe('');
+    expect(renders).toBeLessThan(5);
+    vi.advanceTimersByTime(200);
+    vi.useRealTimers();
+    // Once the pan stops, the board catches up (the mini-map's label says where it is).
+    await expect
+      .element(screen.getByRole('img', { name: /^Frets [1-9]\d* to \d+ of 0 to 24 in view$/ }))
+      .toBeInTheDocument();
   });
 
   it('shows 0 to 12 with no scroll in landscape, and no mini-map', async () => {

@@ -1,3 +1,4 @@
+import { PAGE, useTitle } from '../../ui';
 import { About } from './About';
 import { BackupPanel } from './BackupPanel';
 import { InstallHint } from './InstallHint';
@@ -6,11 +7,9 @@ import { StatsPanel } from './StatsPanel';
 
 // Stats are docs/PLAN.md F10.3; settings and backup are F5.3.
 export function ProfileScreen() {
+  useTitle('Profile');
   return (
-    <main className="flex flex-col gap-2 px-5 pt-8 pb-6">
-      <p className="text-caption font-semibold tracking-[0.12em] text-gold-text uppercase">
-        Open Strings
-      </p>
+    <main className={`${PAGE} gap-2`}>
       <h1 className="text-title leading-tight">Profile</h1>
       <InstallHint />
       <section aria-labelledby="profile-stats" className="mt-6 flex flex-col gap-4">

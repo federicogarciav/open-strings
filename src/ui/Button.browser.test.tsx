@@ -143,3 +143,12 @@ describe('IconButton', () => {
     expect(smallTapTargets(screen.container)).toEqual([]);
   });
 });
+
+// F16.1: disabled reads as inert paper, not faded ink.
+it('draws a disabled primary button in surface-2 and muted text', async () => {
+  const screen = await render(<Button disabled>Check</Button>);
+  const style = getComputedStyle(screen.getByRole('button', { name: 'Check' }).element());
+  expect(style.backgroundColor).toBe(resolve('var(--surface-2)', 'backgroundColor'));
+  expect(style.color).toBe(resolve('var(--text-muted)', 'color'));
+  expect(style.opacity).toBe('1');
+});

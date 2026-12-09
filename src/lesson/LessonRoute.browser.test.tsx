@@ -187,3 +187,14 @@ it("the refill round asks the player's strongest SRS items first", async () => {
   await screen.getByRole('button', { name: 'Start refill round' }).click();
   await expect.element(screen.getByRole('heading', { level: 2, name: /G major/ })).toBeVisible();
 });
+
+it('F16.7: the loading text shows only after 150 ms', async () => {
+  // A lesson that never finishes loading.
+  vi.spyOn(contentRegistry, 'loadLesson').mockReturnValue(new Promise(() => {}));
+  const screen = await openAt(`/lesson/${FIXTURE_LESSON_ID}?seed=3`);
+  expect(screen.getByText('Loading the lesson…').query()).toBeNull();
+  await new Promise((r) => setTimeout(r, 100));
+  expect(screen.getByText('Loading the lesson…').query()).toBeNull();
+  await expect.element(screen.getByText('Loading the lesson…')).toBeVisible();
+  vi.restoreAllMocks();
+});
