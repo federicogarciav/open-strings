@@ -178,10 +178,10 @@ describe('F16.7 exits', () => {
           </MotionProvider>,
         );
         vi.advanceTimersByTime(900);
-        // Let React render the state the timer set (frames are not faked).
-        await new Promise((r) => requestAnimationFrame(r));
-        const name = getComputedStyle(screen.getByTestId('toast').element()).animationName;
-        expect(name).toBe(reduce ? 'none' : 'sink-out');
+        // React renders the state the timer set on its own schedule (frames are not faked).
+        await expect
+          .poll(() => getComputedStyle(screen.getByTestId('toast').element()).animationName)
+          .toBe(reduce ? 'none' : 'sink-out');
         expect(onDismiss).not.toHaveBeenCalled();
       } finally {
         vi.useRealTimers();
